@@ -29,6 +29,7 @@ import {
   Download
 } from 'lucide-react';
 import { useApp } from '@/lib/context/app-context';
+import { Header } from '@/components/Header';
 
 // =============================================================================
 // БАЗА СПЕЦИАЛИСТОВ: СТРОГО СЕМЕЙНЫЕ И ПЕРИНАТАЛЬНЫЕ ПСИХОЛОГИ И МЕДИАТОРЫ
@@ -197,7 +198,7 @@ export default function PsychologyPage() {
   const [chatMessages, setChatMessages] = useState<Array<{ sender: 'user' | 'bot'; text: string; time: string }>>([
     {
       sender: 'bot',
-      text: 'Здравствуйте! Вы подключились к анонимной кризисной психологической линии «Родные люди». Напишите, что вас сейчас тревожит. Мы рядом и готовы выслушать.',
+      text: 'Здравствуйте! Вы подключились к анонимной кризисной психологической линии «Родныя». Напишите, что вас сейчас тревожит. Мы рядом и готовы выслушать.',
       time: 'Сейчас'
     }
   ]);
@@ -208,6 +209,28 @@ export default function PsychologyPage() {
   const [consultationFormat, setConsultationFormat] = useState<'online' | 'in_person'>('online');
   const [appointmentTopic, setAppointmentTopic] = useState<string>('');
   const [bookingToastSuccess, setBookingToastSuccess] = useState<boolean>(false);
+
+  // Deep-linking URL query & hash effect
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const urlParams = new URLSearchParams(window.location.search);
+    const tabParam = urlParams.get('tab');
+    const hash = window.location.hash.replace('#', '');
+
+    if (tabParam === 'sos' || hash === 'sos') {
+      setShowSosModal(true);
+    }
+
+    const targetId = hash || tabParam;
+    if (targetId) {
+      setTimeout(() => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 200);
+    }
+  }, []);
 
   // Обработчик отправки сообщения в анонимный чат
   const handleSendChatMessage = (e: React.FormEvent) => {
@@ -243,7 +266,7 @@ export default function PsychologyPage() {
       doctor_name: selectedSpecialist.fullName,
       specialty_label: selectedSpecialist.roleTitle,
       institution_name: consultationFormat === 'online'
-        ? 'Онлайн-консультация «Родные люди» (Психологическая помощь)'
+        ? 'Онлайн-консультация «Родныя» (Психологическая помощь)'
         : 'Центр семейной медиации и психологической поддержки г. Минска',
       child_name: user?.full_name ? `${user.full_name} (Семья)` : 'Анна (Индивидуальная консультация)',
       date: new Date(Date.now() + 2 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
@@ -305,19 +328,8 @@ export default function PsychologyPage() {
         </svg>
       </div>
 
-      {/* 1. Верхняя панель со стрелочкой возврата: ← Психология */}
-      <div className="flex items-center gap-3 pt-2">
-        <Link 
-          href="/" 
-          className="w-9 h-9 rounded-full flex items-center justify-center text-[#1E3029] hover:bg-[#F0E4D7] transition-colors -ml-1 cursor-pointer"
-          title="На главную"
-        >
-          <ArrowLeft className="w-6 h-6 stroke-[2.2]" />
-        </Link>
-        <h1 className="text-2xl font-extrabold text-[#1E3029] tracking-tight">
-          Психология
-        </h1>
-      </div>
+      {/* 1. Верхняя панель: Единая мобильная шапка и Drawer */}
+      <Header mode="mobile" title="Семейный щит" backHref="/services" />
 
       {/* 2. НЕЖНО-ЗЕЛЕНЫЙ ВЕРХНИЙ БАННЕР (по sosTel.jpg) */}
       <div className="bg-[#D7EFE6]/70 rounded-[28px] p-5 border border-[#C5E5D8] space-y-3.5 relative overflow-hidden shadow-2xs">
@@ -339,7 +351,7 @@ export default function PsychologyPage() {
         </div>
 
         {/* Большая оранжево-розовая кнопка: SOS — Экстренная помощь */}
-        <div className="space-y-1.5 pt-1">
+        <div id="sos" className="space-y-1.5 pt-1">
           <button
             onClick={() => setShowSosModal(true)}
             className="w-full py-3.5 px-5 rounded-full bg-[#D77468] hover:bg-[#c96256] text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition-transform active:scale-95 cursor-pointer"
@@ -364,7 +376,7 @@ export default function PsychologyPage() {
       </div>
 
       {/* 3. РАЗДЕЛ: УПРАЖНЕНИЯ ДЛЯ ГАРМОНИИ (по sosTel.jpg) */}
-      <div className="space-y-3 pt-1">
+      <div id="mediation" className="space-y-3 pt-1">
         <div>
           <h3 className="text-xl font-extrabold text-[#1E3029] tracking-tight">
             Упражнения для гармонии
@@ -433,7 +445,7 @@ export default function PsychologyPage() {
       </div>
 
       {/* 4. СПЕЦИАЛИСТЫ НА ТЕЛЕФОНЕ (Елена Ковалёва и Ольга Савицкая) */}
-      <div className="space-y-3 pt-2">
+      <div id="specialists" className="space-y-3 pt-2">
         <div>
           <h3 className="text-xl font-extrabold text-[#1E3029] tracking-tight">
             Семейные специалисты
@@ -534,7 +546,7 @@ export default function PsychologyPage() {
           <span className="text-[10px] mt-1 font-medium">Главная</span>
         </Link>
 
-        <Link href="/health" className="flex flex-col items-center justify-center text-[#8C9C96] hover:text-[#283D38] transition-colors">
+        <Link href="/services" className="flex flex-col items-center justify-center text-[#8C9C96] hover:text-[#283D38] transition-colors">
           <LayoutGrid className="w-5 h-5 stroke-[1.8]" />
           <span className="text-[10px] mt-1 font-medium">Сервисы</span>
         </Link>
@@ -571,133 +583,7 @@ export default function PsychologyPage() {
       <div className="hidden md:block">
         
         {/* Шапка портала */}
-        <div className="max-w-7xl mx-auto px-6 pt-6 pb-2 relative z-10 space-y-4">
-          <header className="flex items-center justify-between pb-1">
-            {/* Слева: Логотип-сердце со слоганом (чистый векторный SVG) */}
-            <Link href="/" className="flex items-center gap-3 group shrink-0 select-none" title="Родные люди — Главная">
-              <div className="relative w-10 h-10 transition-transform group-hover:scale-105 shrink-0 flex items-center justify-center">
-                <svg 
-                  viewBox="0 0 64 64" 
-                  fill="none" 
-                  xmlns="http://www.w3.org/2000/svg" 
-                  className="w-10 h-10 drop-shadow-2xs"
-                >
-                  {/* Контур сердца */}
-                  <path 
-                    d="M32 58 C13 42, 3 29, 3 18 C3 7, 12 2, 21 2 C27 2, 30 6, 32 10 C34 6, 37 2, 43 2 C52 2, 61 7, 61 18 C61 29, 51 42, 32 58 Z" 
-                    stroke="#E58A7D" 
-                    strokeWidth="3.5" 
-                    strokeLinecap="round" 
-                    strokeLinejoin="round" 
-                    fill="none"
-                  />
-                  {/* Силуэт мамы (слева) */}
-                  <circle cx="22" cy="20" r="5" stroke="#34785D" strokeWidth="3" fill="#FFFDF9" />
-                  <path d="M12 38 C12 29, 18 27, 22 27 C26 27, 32 29, 32 38" stroke="#34785D" strokeWidth="3" strokeLinecap="round" fill="none" />
-                  {/* Силуэт папы (справа) */}
-                  <circle cx="42" cy="18" r="5" stroke="#245B49" strokeWidth="3" fill="#FFFDF9" />
-                  <path d="M32 38 C32 28, 38 26, 42 26 C46 26, 52 28, 52 38" stroke="#245B49" strokeWidth="3" strokeLinecap="round" fill="none" />
-                  {/* Силуэт ребенка (по центру) */}
-                  <circle cx="32" cy="28" r="3.6" stroke="#E58A7D" strokeWidth="2.6" fill="#FFFDF9" />
-                  <path d="M25 44 C25 37, 28 35, 32 35 C36 35, 39 37, 39 44" stroke="#E58A7D" strokeWidth="2.6" strokeLinecap="round" fill="none" />
-                </svg>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-2xl font-bold tracking-tight text-[#283D38] font-sans">
-                  Родные люди
-                </span>
-                <span className="h-5 w-px bg-[#D6C7B8] inline-block" />
-                <span className="font-handwritten text-lg text-[#6B7C77] italic tracking-wide">
-                  Забота. Поддержка. Будущее.
-                </span>
-              </div>
-            </Link>
-
-            {/* По центру: Статус «Республика Беларусь» с флагом страны */}
-            <div className="flex items-center gap-2 font-medium text-xs text-[#556862] bg-[#F5EFE9]/80 px-3.5 py-1.5 rounded-full border border-[#E8DDD1] shadow-2xs">
-              <span>Республика Беларусь</span>
-              <svg className="w-5 h-3.5 rounded-xs shadow-2xs shrink-0" viewBox="0 0 48 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="12" y="4" width="32" height="16" fill="#C8232A" rx="1"/>
-                <rect x="12" y="20" width="32" height="8" fill="#438C5B" rx="1"/>
-                <rect x="4" y="4" width="8" height="24" fill="#FFFFFF" rx="1"/>
-                <path d="M8 8 L10 10 L8 12 L6 10 Z" fill="#C8232A"/>
-                <path d="M8 14 L10 16 L8 18 L6 16 Z" fill="#C8232A"/>
-                <path d="M8 20 L10 22 L8 24 L6 22 Z" fill="#C8232A"/>
-                <rect x="4" y="4" width="40" height="24" stroke="#D8C8B8" strokeWidth="1" rx="1" fill="none"/>
-              </svg>
-            </div>
-
-            {/* Справа: кнопка Скачать + Войти / Профиль */}
-            <div className="flex items-center gap-2.5 shrink-0">
-              <button
-                onClick={() => setIsDownloadModalOpen(true)}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E5EFE3] hover:bg-[#d5e7d2] text-[#245B49] font-bold text-xs transition-colors shadow-2xs cursor-pointer"
-                title="Скачать приложение (APK / PWA)"
-              >
-                <Download className="w-3.5 h-3.5 text-[#34785D]" />
-                <span>Скачать</span>
-              </button>
-
-              {user ? (
-                <Link
-                  href="/dashboard"
-                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#D5C6B7] bg-white hover:bg-[#F8F1E8] text-[#283D38] font-semibold text-xs transition-colors shadow-2xs"
-                >
-                  <span>{user.full_name.split(' ')[0]}</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#6B7C77]" />
-                </Link>
-              ) : (
-                <Link
-                  href="/login"
-                  className="px-5 py-1.5 rounded-full border border-[#D5C6B7] bg-white hover:bg-[#F8F1E8] text-[#283D38] font-bold text-xs transition-colors shadow-2xs"
-                >
-                  Войти
-                </Link>
-              )}
-            </div>
-          </header>
-
-          {/* Горизонтальное меню навигации */}
-          <div className="bg-white rounded-full border border-[#EFE5DB] shadow-xs px-8 py-3 flex items-center justify-between">
-            <nav className="flex items-center gap-7 xl:gap-9 text-sm">
-              <Link href="/" className="text-[#556862] hover:text-[#1E3029] font-medium transition-colors">
-                Главная
-              </Link>
-              <Link href="/benefits" className="text-[#556862] hover:text-[#1E3029] font-medium transition-colors">
-                Льготы и субсидии
-              </Link>
-              <Link href="/health" className="text-[#556862] hover:text-[#1E3029] font-medium transition-colors">
-                Здоровье
-              </Link>
-              <Link 
-                href="/psychology" 
-                className="font-bold text-[#1E3029] relative pb-0.5 after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-[#1E3029]"
-              >
-                Психология
-              </Link>
-              <Link href="/infrastructure" className="text-[#556862] hover:text-[#1E3029] font-medium transition-colors">
-                Инфраструктура
-              </Link>
-              <Link href="/about" className="text-[#556862] hover:text-[#1E3029] font-medium transition-colors">
-                О проекте
-              </Link>
-            </nav>
-
-            <div className="flex items-center gap-4">
-              <button className="text-[#6B7C77] hover:text-[#283D38] p-1 transition-colors" title="Поиск">
-                <Search className="w-4 h-4" />
-              </button>
-
-              <Link
-                href={user ? "/dashboard" : "/login"}
-                className="flex items-center gap-2 px-4 py-2 rounded-full border border-[#E0D4C8] bg-white hover:bg-[#F8F1E8] text-xs font-semibold text-[#283D38] shadow-2xs transition-colors"
-              >
-                <User className="w-3.5 h-3.5 text-[#6B7C77]" />
-                <span>Личный кабинет</span>
-              </Link>
-            </div>
-          </div>
-        </div>
+        <Header mode="desktop" />
 
         {/* ОСНОВНОЙ КОНТЕНТ ДЕСКТОПА */}
         <main className="max-w-7xl mx-auto px-6 py-8 relative z-10 space-y-10">
@@ -733,7 +619,7 @@ export default function PsychologyPage() {
               </div>
 
               {/* Правая часть: SOS карточка / кнопка */}
-              <div className="md:col-span-4 flex flex-col items-center justify-center space-y-2.5">
+              <div id="sos" className="md:col-span-4 flex flex-col items-center justify-center space-y-2.5">
                 <button
                   onClick={() => setShowSosModal(true)}
                   className="w-full max-w-sm py-4 px-8 rounded-full bg-[#D77468] hover:bg-[#c96256] text-white font-extrabold text-base shadow-md hover:shadow-lg transition-transform active:scale-95 flex items-center justify-center gap-2.5 cursor-pointer"
@@ -751,7 +637,7 @@ export default function PsychologyPage() {
           </div>
 
           {/* 2. РАЗДЕЛ «ИНТЕРАКТИВНАЯ МЕДИАЦИЯ» (СТРОГО ПО sosPC.jpg) */}
-          <section className="space-y-4">
+          <section id="mediation" className="space-y-4">
             <div>
               <span className="bg-[#E2F0E8] text-[#208253] text-[11px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider inline-block">
                 ИНТЕРАКТИВНАЯ МЕДИАЦИЯ
@@ -823,7 +709,7 @@ export default function PsychologyPage() {
           </section>
 
           {/* 3. СЕТКА СПЕЦИАЛИСТОВ (СТРОГО 2 КАРТОЧКИ: ЕЛЕНА КОВАЛЁВА И ОЛЬГА САВИЦКАЯ) */}
-          <section className="space-y-4 pt-4">
+          <section id="specialists" className="space-y-4 pt-4">
             <div>
               <span className="bg-[#EAF3FA] text-[#2F6D9E] text-[11px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider inline-block">
                 ПРОВЕРЕННЫЕ СПЕЦИАЛИСТЫ
@@ -923,12 +809,12 @@ export default function PsychologyPage() {
           {/* Подвал десктопного портала */}
           <footer className="mt-14 pt-8 pb-10 border-t border-[#EFE5DB] text-xs text-[#6B7C77] flex flex-col sm:flex-row items-center justify-between gap-4">
             <div className="flex items-center gap-2">
-              <span className="font-bold text-[#283D38]">Родные люди</span>
+              <span className="font-bold text-[#283D38]">Родныя</span>
               <span>• Семейный щит и психологическая опора Республики Беларусь</span>
             </div>
             <div className="flex items-center gap-2 text-[11px]">
               <Heart className="w-3.5 h-3.5 text-[#E58A7D]" />
-              <span>Конкурс «100 идей для Беларуси»</span>
+              <span>С заботой о каждой семье</span>
             </div>
           </footer>
         </main>

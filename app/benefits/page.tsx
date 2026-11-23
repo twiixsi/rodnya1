@@ -30,6 +30,7 @@ import {
   Download
 } from 'lucide-react';
 import { useApp } from '@/lib/context/app-context';
+import { Header } from '@/components/Header';
 
 // =========================================================================
 // ТОЧНЫЕ ГОСУДАРСТВЕННЫЕ КОНСТАНТЫ МИНТРУДА РБ (01.11.2026 - 31.01.2027)
@@ -144,6 +145,34 @@ export default function BenefitsPage() {
 
   // Filter tabs: 'all' | 'birth' | 'under3'
   const [activeFilterTab, setActiveFilterTab] = useState<'all' | 'birth' | 'under3'>('all');
+
+  // URL query & hash deep-linking effect
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const urlParams = new URLSearchParams(window.location.search);
+    const tabParam = urlParams.get('tab');
+    const hash = window.location.hash.replace('#', '');
+
+    if (tabParam === 'birth') {
+      setActiveFilterTab('birth');
+    } else if (tabParam === 'under3') {
+      setActiveFilterTab('under3');
+    } else if (tabParam === 'calculator') {
+      setActiveFilterTab('all');
+    }
+
+    const targetId = hash || (tabParam === 'calculator' ? 'calculator' : tabParam === 'birth' ? 'tracker' : tabParam === 'laws' ? 'laws' : '');
+    if (targetId) {
+      setTimeout(() => {
+        const el = document.getElementById(targetId) || 
+                   document.getElementById(`desktop-${targetId}-section`) || 
+                   document.getElementById(`${targetId}-mobile-section`);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 200);
+    }
+  }, []);
 
   // Form input states
   const [childOrder, setChildOrder] = useState<'1' | '2' | '3+'>('1');
@@ -288,20 +317,11 @@ export default function BenefitsPage() {
   const renderMobileContent = (isInsideSimulator = false) => (
     <div className={`w-full max-w-md mx-auto bg-[#FFF9F5] flex flex-col relative ${isInsideSimulator ? 'min-h-full pb-20' : 'min-h-screen pb-24'} shadow-sm px-4 pt-3 space-y-4 font-sans text-[#283D38]`}>
       
-      {/* 1. Мобильная шапка: Кнопка назад + Заголовок + векторный колосок */}
-      <div className="flex items-center justify-between pt-1 pb-1">
-        <Link href="/" className="inline-flex items-center gap-2 text-base font-bold text-[#1E3029] hover:text-[#208253] transition-colors">
-          <ArrowLeft className="w-5 h-5 text-[#1E3029]" />
-          <span>Льготы и субсидии</span>
-        </Link>
-
-        <div className="w-8 h-8 rounded-full bg-[#EAF5F0] flex items-center justify-center text-[#208253]">
-          <Heart className="w-4 h-4" />
-        </div>
-      </div>
+      {/* 1. Мобильная шапка и Slide-over Drawer */}
+      <Header mode="mobile" />
 
       {/* 2. Калькулятор пособий (Мобильный вид) */}
-      <div className="bg-white rounded-[32px] p-5 border border-orange-100/50 shadow-sm space-y-4">
+      <div id="calculator" className="bg-white rounded-[32px] p-5 border border-orange-100/50 shadow-sm space-y-4">
         <div>
           <h2 className="text-xl font-extrabold text-[#1E3029]">Калькулятор пособий</h2>
           <p className="text-xs text-[#6B7C77] mt-0.5">
@@ -548,7 +568,7 @@ export default function BenefitsPage() {
       </div>
 
       {/* 3. Блок «Декрет без бюрократии» (Мобильный вид) */}
-      <div className="space-y-3 pt-2">
+      <div id="tracker" className="space-y-3 pt-2">
         <div>
           <h2 className="text-xl font-extrabold text-[#1E3029]">Декрет без бюрократии</h2>
           <p className="text-xs text-[#6B7C77] mt-0.5">
@@ -655,7 +675,7 @@ export default function BenefitsPage() {
       </div>
 
       {/* 5. Законы и документы (Мобильный вид) */}
-      <div id="laws-mobile-section" className="space-y-3 pt-2">
+      <div id="laws" className="space-y-3 pt-2">
         <div>
           <h2 className="text-xl font-extrabold text-[#1E3029]">Законы и документы</h2>
           <p className="text-xs text-[#6B7C77] mt-0.5">
@@ -788,10 +808,10 @@ export default function BenefitsPage() {
           <span className="text-[10px] mt-1 font-medium">Главная</span>
         </Link>
 
-        {/* Сервисы (активная вкладка) */}
-        <Link href="/benefits" className="flex flex-col items-center justify-center text-[#208253] font-bold">
-          <LayoutGrid className="w-5 h-5 stroke-[2.5]" />
-          <span className="text-[10px] mt-1">Сервисы</span>
+        {/* Сервисы */}
+        <Link href="/services" className="flex flex-col items-center justify-center text-[#8C9C96] hover:text-[#208253] transition-colors">
+          <LayoutGrid className="w-5 h-5 stroke-[1.8]" />
+          <span className="text-[10px] mt-1 font-medium">Сервисы</span>
         </Link>
 
         <Link href="/chats" className="flex flex-col items-center justify-center text-[#8C9C96] hover:text-[#283D38] relative transition-colors">
@@ -821,134 +841,8 @@ export default function BenefitsPage() {
       {/* ========================================================================= */}
       <div className="hidden md:block">
         
-        {/* Шапка портала (Header): Логотип «Родные люди», флаг РБ, Войти, Навигация */}
-        <div className="max-w-7xl mx-auto px-6 pt-6 pb-2 space-y-6">
-          <header className="flex items-center justify-between pb-1">
-            {/* Слева: Логотип-сердце со слоганом (чистый векторный SVG) */}
-            <Link href="/" className="flex items-center gap-3 group shrink-0 select-none" title="Родные люди — Главная">
-              <div className="relative w-10 h-10 transition-transform group-hover:scale-105 shrink-0 flex items-center justify-center">
-                <svg 
-                  viewBox="0 0 64 64" 
-                  fill="none" 
-                  xmlns="http://www.w3.org/2000/svg" 
-                  className="w-10 h-10 drop-shadow-2xs"
-                >
-                  {/* Контур сердца */}
-                  <path 
-                    d="M32 58 C13 42, 3 29, 3 18 C3 7, 12 2, 21 2 C27 2, 30 6, 32 10 C34 6, 37 2, 43 2 C52 2, 61 7, 61 18 C61 29, 51 42, 32 58 Z" 
-                    stroke="#E58A7D" 
-                    strokeWidth="3.5" 
-                    strokeLinecap="round" 
-                    strokeLinejoin="round" 
-                    fill="none"
-                  />
-                  {/* Силуэт мамы (слева) */}
-                  <circle cx="22" cy="20" r="5" stroke="#34785D" strokeWidth="3" fill="#FFFDF9" />
-                  <path d="M12 38 C12 29, 18 27, 22 27 C26 27, 32 29, 32 38" stroke="#34785D" strokeWidth="3" strokeLinecap="round" fill="none" />
-                  {/* Силуэт папы (справа) */}
-                  <circle cx="42" cy="18" r="5" stroke="#245B49" strokeWidth="3" fill="#FFFDF9" />
-                  <path d="M32 38 C32 28, 38 26, 42 26 C46 26, 52 28, 52 38" stroke="#245B49" strokeWidth="3" strokeLinecap="round" fill="none" />
-                  {/* Силуэт ребенка (по центру) */}
-                  <circle cx="32" cy="28" r="3.6" stroke="#E58A7D" strokeWidth="2.6" fill="#FFFDF9" />
-                  <path d="M25 44 C25 37, 28 35, 32 35 C36 35, 39 37, 39 44" stroke="#E58A7D" strokeWidth="2.6" strokeLinecap="round" fill="none" />
-                </svg>
-              </div>
-              <div className="flex items-center gap-3">
-                <span className="text-2xl font-bold tracking-tight text-[#283D38] font-sans">
-                  Родные люди
-                </span>
-                <span className="h-5 w-px bg-[#D6C7B8] inline-block" />
-                <span className="font-handwritten text-lg text-[#6B7C77] italic tracking-wide">
-                  Забота. Поддержка. Будущее.
-                </span>
-              </div>
-            </Link>
-
-            {/* По центру: Статус «Республика Беларусь» с флагом страны */}
-            <div className="flex items-center gap-2 font-medium text-xs text-[#556862] bg-[#F5EFE9]/80 px-3.5 py-1.5 rounded-full border border-[#E8DDD1] shadow-2xs">
-              <span>Республика Беларусь</span>
-              <svg className="w-5 h-3.5 rounded-xs shadow-2xs shrink-0" viewBox="0 0 48 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="12" y="4" width="32" height="16" fill="#C8232A" rx="1"/>
-                <rect x="12" y="20" width="32" height="8" fill="#438C5B" rx="1"/>
-                <rect x="4" y="4" width="8" height="24" fill="#FFFFFF" rx="1"/>
-                <path d="M8 8 L10 10 L8 12 L6 10 Z" fill="#C8232A"/>
-                <path d="M8 14 L10 16 L8 18 L6 16 Z" fill="#C8232A"/>
-                <path d="M8 20 L10 22 L8 24 L6 22 Z" fill="#C8232A"/>
-                <rect x="4" y="4" width="40" height="24" stroke="#D8C8B8" strokeWidth="1" rx="1" fill="none"/>
-              </svg>
-            </div>
-
-            {/* Справа: кнопка Скачать + Войти / Профиль */}
-            <div className="flex items-center gap-2.5 shrink-0">
-              <button
-                onClick={() => setIsDownloadModalOpen(true)}
-                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E5EFE3] hover:bg-[#d5e7d2] text-[#245B49] font-bold text-xs transition-colors shadow-2xs cursor-pointer"
-                title="Скачать приложение (APK / PWA)"
-              >
-                <Download className="w-3.5 h-3.5 text-[#34785D]" />
-                <span>Скачать</span>
-              </button>
-
-              {user ? (
-                <Link
-                  href="/dashboard"
-                  className="flex items-center gap-1.5 px-4 py-1.5 rounded-full border border-[#D5C6B7] bg-white hover:bg-[#F8F1E8] text-[#283D38] font-semibold text-xs transition-colors shadow-2xs"
-                >
-                  <span>{user.full_name.split(' ')[0]}</span>
-                  <ChevronDown className="w-3.5 h-3.5 text-[#6B7C77]" />
-                </Link>
-              ) : (
-                <Link
-                  href="/login"
-                  className="px-5 py-1.5 rounded-full border border-[#D5C6B7] bg-white hover:bg-[#F8F1E8] text-[#283D38] font-bold text-xs transition-colors shadow-2xs"
-                >
-                  Войти
-                </Link>
-              )}
-            </div>
-          </header>
-
-          {/* Горизонтальное меню навигации */}
-          <div className="bg-white rounded-full border border-[#EFE5DB] shadow-xs px-8 py-3 flex items-center justify-between">
-            <nav className="flex items-center gap-7 xl:gap-9 text-sm">
-              <Link href="/" className="text-[#556862] hover:text-[#1E3029] font-medium transition-colors">
-                Главная
-              </Link>
-              <Link 
-                href="/benefits" 
-                className="font-bold text-[#1E3029] relative pb-0.5 after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-[#1E3029]"
-              >
-                Льготы и субсидии
-              </Link>
-              <Link href="/health" className="text-[#556862] hover:text-[#1E3029] font-medium transition-colors">
-                Здоровье
-              </Link>
-              <Link href="/psychology" className="text-[#556862] hover:text-[#1E3029] font-medium transition-colors">
-                Психология
-              </Link>
-              <Link href="/infrastructure" className="text-[#556862] hover:text-[#1E3029] font-medium transition-colors">
-                Инфраструктура
-              </Link>
-              <Link href="/about" className="text-[#556862] hover:text-[#1E3029] font-medium transition-colors">
-                О проекте
-              </Link>
-            </nav>
-
-            <div className="flex items-center gap-4">
-              <button className="text-[#6B7C77] hover:text-[#283D38] p-1 transition-colors" title="Поиск">
-                <Search className="w-4 h-4" />
-              </button>
-
-              <Link
-                href={user ? "/dashboard" : "/login"}
-                className="flex items-center gap-2 px-4 py-2 rounded-full border border-[#E0D4C8] bg-white hover:bg-[#F8F1E8] text-xs font-semibold text-[#283D38] shadow-2xs transition-colors"
-              >
-                <User className="w-3.5 h-3.5 text-[#6B7C77]" />
-                <span>Личный кабинет</span>
-              </Link>
-            </div>
-          </div>
-        </div>
+        {/* Шапка портала (Header): Логотип «Родныя», флаг РБ, Войти, Навигация */}
+        <Header mode="desktop" />
 
         {/* ========================================================================= */}
         {/* АДАПТИВНАЯ СТРУКТУРА НА ПК: 12-КОЛОНОЧНАЯ СЕТКА (7 из 12 + 5 из 12)       */}
@@ -956,7 +850,7 @@ export default function BenefitsPage() {
         <div className="hidden md:grid grid-cols-12 gap-8 max-w-7xl mx-auto px-6 py-10 items-start">
           
           {/* ЛЕВАЯ КОЛОНКА (7 из 12): Калькулятор пособий */}
-          <div className="col-span-7 bg-white rounded-[32px] p-6 shadow-sm border border-orange-100/50 space-y-6">
+          <div id="calculator" className="col-span-7 bg-white rounded-[32px] p-6 shadow-sm border border-orange-100/50 space-y-6">
             
             <div>
               <h1 className="text-3xl font-extrabold text-[#1E3029] tracking-tight">
@@ -1243,7 +1137,7 @@ export default function BenefitsPage() {
           </div>
 
           {/* ПРАВАЯ КОЛОНКА (5 из 12): Декрет без бюрократии */}
-          <div className="col-span-5 space-y-6">
+          <div id="tracker" className="col-span-5 space-y-6">
             
             <div>
               <h2 className="text-3xl font-extrabold text-[#1E3029] tracking-tight">
@@ -1381,7 +1275,7 @@ export default function BenefitsPage() {
         {/* ========================================================================= */}
         {/* НИЖНЯЯ ЧАСТЬ: ЗАКОНЫ И ДОКУМЕНТЫ + ЮРИДИЧЕСКАЯ ПОМОЩЬ                     */}
         {/* ========================================================================= */}
-        <div id="desktop-laws-section" className="max-w-7xl mx-auto px-6 py-6">
+        <div id="laws" className="max-w-7xl mx-auto px-6 py-6">
           <div className="mb-6">
             <h2 className="text-3xl font-extrabold text-[#1E3029] tracking-tight">
               Законы и документы
@@ -1556,12 +1450,12 @@ export default function BenefitsPage() {
         {/* Подвал десктопного портала */}
         <footer className="max-w-7xl mx-auto px-6 mt-14 pt-8 pb-10 border-t border-[#EFE5DB] text-xs text-[#6B7C77] flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-[#283D38]">Родные люди</span>
+            <span className="font-bold text-[#283D38]">Родныя</span>
             <span>• Экосистема поддержки материнства и детства Республики Беларусь</span>
           </div>
           <div className="flex items-center gap-2 text-[11px]">
             <Heart className="w-3.5 h-3.5 text-[#E58A7D]" />
-            <span>Конкурс «100 идей для Беларуси»</span>
+            <span>С заботой о каждой семье</span>
           </div>
         </footer>
 

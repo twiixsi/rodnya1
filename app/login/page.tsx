@@ -86,7 +86,7 @@ export default function LoginPage() {
               <path d="M25 44 C25 37, 28 35, 32 35 C36 35, 39 37, 39 44" stroke="#E58A7D" strokeWidth="2.6" strokeLinecap="round" fill="none" />
             </svg>
           </div>
-          <h1 className="text-2xl font-black text-[#283D38]">Вход в систему «Родные люди»</h1>
+          <h1 className="text-2xl font-black text-[#283D38]">Вход в систему «Родныя»</h1>
           <p className="text-xs text-[#6B7C77]">
             Единая экосистема поддержки семьи Республики Беларусь
           </p>

@@ -136,6 +136,11 @@ interface AppContextType {
   canInstallPWA: boolean;
   triggerPWAInstall: () => Promise<void>;
   startCleanAccount: (userName?: string, userEmail?: string, region?: string) => void;
+  loadDemoData: (role?: 'user' | 'admin' | 'specialist') => void;
+
+  // Welcome & Registration modal for new visitors
+  isWelcomeAuthModalOpen: boolean;
+  setIsWelcomeAuthModalOpen: (open: boolean) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -169,6 +174,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [isDownloadModalOpen, setIsDownloadModalOpen] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [canInstallPWA, setCanInstallPWA] = useState(false);
+
+  // Welcome registration modal for new visitors
+  const [isWelcomeAuthModalOpen, setIsWelcomeAuthModalOpen] = useState(false);
 
   // Moderation proposals
   const [moderationProposals, setModerationProposals] = useState<ModerationProposal[]>([
@@ -275,7 +283,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   // Helper to load mock data for demo roles
-  const loadDemoData = (role: 'user' | 'admin' | 'specialist') => {
+  const loadDemoData = (role: 'user' | 'admin' | 'specialist' = 'user') => {
+    sessionStorage.setItem('rodnya_active_session', role === 'user' ? 'demo' : role);
+    localStorage.setItem('rodnya_demo_user', role === 'user' ? 'demo' : role);
     setIsDemoUser(true);
     setChildrenList(INITIAL_CHILDREN);
     setFamilyMembers(INITIAL_FAMILY_MEMBERS);
@@ -483,16 +493,39 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         subscription.unsubscribe();
       };
     } else {
-      // Default: clean unauthenticated guest (not logged in)
-      if (savedDemo === 'user') {
-        localStorage.removeItem('rodnya_demo_user');
+      // Режим без Supabase: при входе сайт открывается БЕЗ аккаунта и БЕЗ данных,
+      // и сразу распахивает модальное окно регистрации с кнопкой «Открыть в тестовой версии»
+      const activeSession = sessionStorage.getItem('rodnya_active_session');
+      
+      if (activeSession === 'demo') {
+        loadDemoData('user');
+      } else if (activeSession === 'admin') {
+        loadDemoData('admin');
+      } else if (activeSession === 'specialist') {
+        loadDemoData('specialist');
+      } else if (activeSession === 'clean') {
+        const savedClean = localStorage.getItem('rodnya_clean_user');
+        if (savedClean) {
+          try {
+            setUser(JSON.parse(savedClean));
+            setIsDemoUser(false);
+          } catch {
+            setUser(null);
+          }
+        }
+      } else {
+        // Чистый вход без аккаунта и без данных пользователя
+        setUser(null);
+        setIsDemoUser(false);
+        setChildrenList([]);
+        setFamilyMembers([]);
+        setDocuments([]);
+        setEvents([]);
+        setNotifications([]);
+
+        // Сразу открываем регистрационное окно с возможностью тестового входа
+        setIsWelcomeAuthModalOpen(true);
       }
-      setUser(null);
-      setIsDemoUser(false);
-      setChildrenList([]);
-      setDocuments([]);
-      setEvents([]);
-      setNotifications([]);
     }
   }, []);
 
@@ -500,16 +533,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // Actions
   const startCleanAccount = (userName = 'Новый пользователь', userEmail = 'user@rodnya.by', region = 'г. Минск') => {
+    sessionStorage.setItem('rodnya_active_session', 'clean');
     localStorage.setItem('rodnya_demo_user', 'clean');
     setIsDemoUser(false);
-    setUser({
+    const freshUser: UserProfile = {
       id: `usr-fresh-${Date.now()}`,
       email: userEmail,
       full_name: userName,
       role: 'user',
       region: region,
       created_at: new Date().toISOString()
-    });
+    };
+    localStorage.setItem('rodnya_clean_user', JSON.stringify(freshUser));
+    setUser(freshUser);
     setChildrenList([]);
     setFamilyMembers([]);
     setDocuments([]);
@@ -519,7 +555,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setNotifications([{
       id: `notif-welcome-${Date.now()}`,
       user_id: `usr-fresh-${Date.now()}`,
-      title: 'Добро пожаловать в «Родные люди»!',
+      title: 'Добро пожаловать в «Родныя»!',
       message: 'Ваш чистый рабочий кабинет создан. Добавьте членов семьи и ваших детей для персонального расчёта пособий и отслеживания детских садов.',
       type: 'system',
       is_read: false,
@@ -533,6 +569,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const logout = async () => {
+    sessionStorage.removeItem('rodnya_active_session');
+    localStorage.removeItem('rodnya_clean_user');
     localStorage.setItem('rodnya_demo_user', 'none');
     setUser(null);
     setIsDemoUser(false);
@@ -542,6 +580,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setFamilyMembers([]);
     setFavorites([]);
     setNotifications([]);
+    setIsWelcomeAuthModalOpen(true);
 
     if (isSupabaseConfigured && supabase) {
       try {
@@ -878,7 +917,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setIsDownloadModalOpen,
         canInstallPWA,
         triggerPWAInstall,
-        startCleanAccount
+        startCleanAccount,
+        loadDemoData,
+        isWelcomeAuthModalOpen,
+        setIsWelcomeAuthModalOpen
       }}
     >
       {children}

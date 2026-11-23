@@ -27,7 +27,11 @@ import {
   FileText,
   Building,
   Sparkles,
-  MessageSquare
+  MessageSquare,
+  ArrowLeft,
+  Home,
+  LayoutGrid,
+  User
 } from 'lucide-react';
 import { useApp } from '@/lib/context/app-context';
 import { Institution } from '@/types';
@@ -95,6 +99,36 @@ export default function InfrastructurePage() {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3000);
   };
+
+  // Deep-linking URL query & hash effect
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const urlParams = new URLSearchParams(window.location.search);
+    const catParam = urlParams.get('category');
+    const hash = window.location.hash.replace('#', '');
+
+    if (catParam) {
+      if (catParam === 'kindergarten') {
+        setSelectedCategory('kindergarten');
+      } else if (catParam === 'accessible_space' || catParam === 'accessible') {
+        setSelectedCategory('all');
+      } else if (catParam === 'leisure' || catParam === 'rewards') {
+        setSelectedCategory('leisure');
+      } else {
+        setSelectedCategory(catParam);
+      }
+    }
+
+    const targetId = hash || (catParam ? 'map' : '');
+    if (targetId) {
+      setTimeout(() => {
+        const el = document.getElementById(targetId);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+      }, 200);
+    }
+  }, []);
 
   // 1. Fetch real institutions from Supabase table 'institutions' if connected
   useEffect(() => {
@@ -251,7 +285,7 @@ export default function InfrastructurePage() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF4EC] text-[#283D38] relative selection:bg-[#34785D] selection:text-white flex flex-col justify-between">
+    <div className="min-h-screen bg-[#FFF9F5] text-[#283D38] relative selection:bg-[#34785D] selection:text-white flex flex-col justify-between">
       {/* Botanical branch decorative watermarks on left and right borders matching infrastr.jpg */}
       <div 
         className="pointer-events-none absolute left-0 top-36 bottom-20 w-24 sm:w-32 opacity-25 hidden md:block bg-repeat-y bg-contain"
@@ -262,12 +296,12 @@ export default function InfrastructurePage() {
         style={{ backgroundImage: `url('/images/botanical-branch.svg')` }}
       />
 
-      {/* 1. Global Header from Header.tsx */}
-      <div>
-        <Header />
+      {/* Global Unified Header & Navigation */}
+      <Header />
 
-        {/* 2. Main Page Content */}
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-16 space-y-6 relative z-10">
+      <div>
+        {/* 3. Main Page Content */}
+        <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-24 md:pb-16 space-y-6 relative z-10">
           
           {/* Page Heading & Subtitle matching infrastr.jpg */}
           <div className="space-y-1.5 pt-2">
@@ -328,7 +362,7 @@ export default function InfrastructurePage() {
           </div>
 
           {/* 3. Middle Double-Card Widget matching infrastr.jpg */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div id="queue" className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
             {/* Left Card: Electronic Kindergarten Queue (Служба «Одно окно») */}
             <div className="lg:col-span-8 bg-white rounded-3xl p-5 border border-[#EDE2D5] shadow-xs flex flex-col justify-between">
               <div>
@@ -408,7 +442,7 @@ export default function InfrastructurePage() {
           </div>
 
           {/* 4. Main 2-Column Content: Left Real Map (65%) | Right Cards (35%) matching infrastr.jpg */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div id="map" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             
             {/* LEFT COLUMN: Real Interactive Map */}
             <div className="lg:col-span-8 bg-white rounded-3xl p-3 border border-[#EDE2D5] shadow-xs">
@@ -691,12 +725,59 @@ export default function InfrastructurePage() {
         </main>
       </div>
 
-      {/* 5. Footer */}
-      <Footer />
+      {/* 5. Footer (hidden on mobile) */}
+      <div className="hidden md:block">
+        <Footer />
+      </div>
+
+      {/* 6. Mobile Bottom Navigation (block md:hidden) */}
+      <nav className="block md:hidden fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-slate-100 h-16 flex justify-around items-center z-50 px-2 shadow-lg rounded-b-[36px]">
+        {/* Главная */}
+        <Link
+          href="/"
+          className="flex flex-col items-center justify-center text-[#8C9C96] hover:text-[#283D38] transition-colors"
+        >
+          <Home className="w-5 h-5 stroke-[1.8]" />
+          <span className="text-[10px] mt-1 font-medium">Главная</span>
+        </Link>
+
+        {/* Сервисы (активная, зеленая) */}
+        <Link
+          href="/services"
+          className="flex flex-col items-center justify-center text-[#208253] font-bold relative"
+        >
+          <LayoutGrid className="w-5 h-5 stroke-[2.5]" />
+          <span className="text-[10px] mt-1 font-bold text-[#208253]">Сервисы</span>
+          <span className="w-1.5 h-1.5 rounded-full bg-[#208253] absolute -bottom-1" />
+        </Link>
+
+        {/* Сообщения (с красным индикатором «1») */}
+        <Link
+          href="/chats"
+          className="flex flex-col items-center justify-center text-[#8C9C96] hover:text-[#283D38] relative transition-colors"
+        >
+          <div className="relative">
+            <MessageSquare className="w-5 h-5 stroke-[1.8]" />
+            <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] bg-[#E58A7D] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
+              1
+            </span>
+          </div>
+          <span className="text-[10px] mt-1 font-medium">Сообщения</span>
+        </Link>
+
+        {/* Профиль */}
+        <Link
+          href="/dashboard"
+          className="flex flex-col items-center justify-center text-[#8C9C96] hover:text-[#283D38] transition-colors"
+        >
+          <User className="w-5 h-5 stroke-[1.8]" />
+          <span className="text-[10px] mt-1 font-medium">Профиль</span>
+        </Link>
+      </nav>
 
       {/* Floating Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#1E3029] text-white px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2 animate-in fade-in slide-in-from-bottom duration-300">
+        <div className="fixed bottom-20 md:bottom-6 right-4 sm:right-6 z-50 bg-[#1E3029] text-white px-5 py-3 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2 animate-in fade-in slide-in-from-bottom duration-300">
           <CheckCircle2 className="w-4 h-4 text-[#438C5B]" />
           <span>{toastMessage}</span>
         </div>
@@ -812,7 +893,7 @@ export default function InfrastructurePage() {
                 <CheckCircle2 className="w-12 h-12 text-[#208253] mx-auto animate-bounce" />
                 <h4 className="font-bold text-sm text-[#1E3029]">Спасибо за вашу инициативу!</h4>
                 <p className="text-xs text-[#6B7C77] max-w-sm mx-auto">
-                  Объект направлен на модерацию. После подтверждения он появится на карте экосистемы «Родные люди».
+                  Объект направлен на модерацию. После подтверждения он появится на карте экосистемы «Родныя».
                 </p>
               </div>
             ) : (

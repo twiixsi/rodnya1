@@ -41,7 +41,7 @@ export function Footer() {
                 </svg>
               </div>
               <div>
-                <span className="text-2xl font-bold tracking-tight text-[#283D38]">Родные люди</span>
+                <span className="text-2xl font-bold tracking-tight text-[#283D38]">Родныя</span>
                 <p className="font-handwritten text-base text-[#6B7C77]">Забота. Поддержка. Будущее.</p>
               </div>
             </Link>
@@ -63,7 +63,7 @@ export function Footer() {
                   <Download className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-[#283D38]">Установите приложение «Родные люди»</h4>
+                  <h4 className="text-xs font-bold text-[#283D38]">Установите приложение «Родныя»</h4>
                   <p className="text-[11px] text-[#6B7C77]">Android APK (4.8 МБ) + iOS PWA</p>
                 </div>
               </div>
@@ -106,8 +106,8 @@ export function Footer() {
                 </Link>
               </li>
               <li>
-                <Link href="/documents" className="hover:text-[#34785D] transition-colors">
-                  Цифровая папка семьи
+                <Link href="/assistant" className="hover:text-[#34785D] transition-colors">
+                  Умный ИИ-помощник
                 </Link>
               </li>
             </ul>
@@ -180,7 +180,7 @@ export function Footer() {
           <div className="flex items-center gap-2">
             <ShieldCheck className="w-4 h-4 text-[#34785D]" />
             <span>
-              Проект разработан в рамках республиканского конкурса «100 идей для Беларуси — 2027».
+              Единая цифровая платформа комплексной поддержки семьи в Республике Беларусь.
             </span>
           </div>
           <p className="text-[11px]">

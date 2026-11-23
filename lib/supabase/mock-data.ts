@@ -627,7 +627,7 @@ export const MOCK_INSTITUTIONS: Institution[] = [
     has_mother_child_room: true,
     rating: 4.8,
     reviews_count: 53,
-    badge_text: 'Карта лояльности «Родные люди»',
+    badge_text: 'Карта лояльности «Родныя»',
     website_url: 'https://mothercare.by',
     has_online_admin: false
   },
@@ -1210,7 +1210,7 @@ export const MOCK_DOCTOR_APPOINTMENTS: DoctorAppointment[] = [
     specialist_id: 'spec-01',
     doctor_name: 'Елена Михайловна Ковалёва',
     specialty_label: 'Перинатальный и семейный психолог',
-    institution_name: 'Онлайн-консультация в «Родные люди»',
+    institution_name: 'Онлайн-консультация в «Родныя»',
     child_name: 'Анечка (3 года)',
     date: '2026-11-15',
     time: '16:00',
