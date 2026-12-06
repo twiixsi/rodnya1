@@ -210,28 +210,6 @@ export default function PsychologyPage() {
   const [appointmentTopic, setAppointmentTopic] = useState<string>('');
   const [bookingToastSuccess, setBookingToastSuccess] = useState<boolean>(false);
 
-  // Deep-linking URL query & hash effect
-  React.useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const urlParams = new URLSearchParams(window.location.search);
-    const tabParam = urlParams.get('tab');
-    const hash = window.location.hash.replace('#', '');
-
-    if (tabParam === 'sos' || hash === 'sos') {
-      setShowSosModal(true);
-    }
-
-    const targetId = hash || tabParam;
-    if (targetId) {
-      setTimeout(() => {
-        const el = document.getElementById(targetId);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }, 200);
-    }
-  }, []);
-
   // Обработчик отправки сообщения в анонимный чат
   const handleSendChatMessage = (e: React.FormEvent) => {
     e.preventDefault();
@@ -351,7 +329,7 @@ export default function PsychologyPage() {
         </div>
 
         {/* Большая оранжево-розовая кнопка: SOS — Экстренная помощь */}
-        <div id="sos" className="space-y-1.5 pt-1">
+        <div className="space-y-1.5 pt-1">
           <button
             onClick={() => setShowSosModal(true)}
             className="w-full py-3.5 px-5 rounded-full bg-[#D77468] hover:bg-[#c96256] text-white font-extrabold text-sm shadow-md flex items-center justify-center gap-2 transition-transform active:scale-95 cursor-pointer"
@@ -376,7 +354,7 @@ export default function PsychologyPage() {
       </div>
 
       {/* 3. РАЗДЕЛ: УПРАЖНЕНИЯ ДЛЯ ГАРМОНИИ (по sosTel.jpg) */}
-      <div id="mediation" className="space-y-3 pt-1">
+      <div className="space-y-3 pt-1">
         <div>
           <h3 className="text-xl font-extrabold text-[#1E3029] tracking-tight">
             Упражнения для гармонии
@@ -445,7 +423,7 @@ export default function PsychologyPage() {
       </div>
 
       {/* 4. СПЕЦИАЛИСТЫ НА ТЕЛЕФОНЕ (Елена Ковалёва и Ольга Савицкая) */}
-      <div id="specialists" className="space-y-3 pt-2">
+      <div className="space-y-3 pt-2">
         <div>
           <h3 className="text-xl font-extrabold text-[#1E3029] tracking-tight">
             Семейные специалисты
@@ -619,7 +597,7 @@ export default function PsychologyPage() {
               </div>
 
               {/* Правая часть: SOS карточка / кнопка */}
-              <div id="sos" className="md:col-span-4 flex flex-col items-center justify-center space-y-2.5">
+              <div className="md:col-span-4 flex flex-col items-center justify-center space-y-2.5">
                 <button
                   onClick={() => setShowSosModal(true)}
                   className="w-full max-w-sm py-4 px-8 rounded-full bg-[#D77468] hover:bg-[#c96256] text-white font-extrabold text-base shadow-md hover:shadow-lg transition-transform active:scale-95 flex items-center justify-center gap-2.5 cursor-pointer"
@@ -637,7 +615,7 @@ export default function PsychologyPage() {
           </div>
 
           {/* 2. РАЗДЕЛ «ИНТЕРАКТИВНАЯ МЕДИАЦИЯ» (СТРОГО ПО sosPC.jpg) */}
-          <section id="mediation" className="space-y-4">
+          <section className="space-y-4">
             <div>
               <span className="bg-[#E2F0E8] text-[#208253] text-[11px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider inline-block">
                 ИНТЕРАКТИВНАЯ МЕДИАЦИЯ
@@ -709,7 +687,7 @@ export default function PsychologyPage() {
           </section>
 
           {/* 3. СЕТКА СПЕЦИАЛИСТОВ (СТРОГО 2 КАРТОЧКИ: ЕЛЕНА КОВАЛЁВА И ОЛЬГА САВИЦКАЯ) */}
-          <section id="specialists" className="space-y-4 pt-4">
+          <section className="space-y-4 pt-4">
             <div>
               <span className="bg-[#EAF3FA] text-[#2F6D9E] text-[11px] font-extrabold px-3 py-1 rounded-full uppercase tracking-wider inline-block">
                 ПРОВЕРЕННЫЕ СПЕЦИАЛИСТЫ

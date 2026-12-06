@@ -146,34 +146,6 @@ export default function BenefitsPage() {
   // Filter tabs: 'all' | 'birth' | 'under3'
   const [activeFilterTab, setActiveFilterTab] = useState<'all' | 'birth' | 'under3'>('all');
 
-  // URL query & hash deep-linking effect
-  React.useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const urlParams = new URLSearchParams(window.location.search);
-    const tabParam = urlParams.get('tab');
-    const hash = window.location.hash.replace('#', '');
-
-    if (tabParam === 'birth') {
-      setActiveFilterTab('birth');
-    } else if (tabParam === 'under3') {
-      setActiveFilterTab('under3');
-    } else if (tabParam === 'calculator') {
-      setActiveFilterTab('all');
-    }
-
-    const targetId = hash || (tabParam === 'calculator' ? 'calculator' : tabParam === 'birth' ? 'tracker' : tabParam === 'laws' ? 'laws' : '');
-    if (targetId) {
-      setTimeout(() => {
-        const el = document.getElementById(targetId) || 
-                   document.getElementById(`desktop-${targetId}-section`) || 
-                   document.getElementById(`${targetId}-mobile-section`);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }, 200);
-    }
-  }, []);
-
   // Form input states
   const [childOrder, setChildOrder] = useState<'1' | '2' | '3+'>('1');
   const [earlyRegistration, setEarlyRegistration] = useState<'yes' | 'no'>('yes');
@@ -321,7 +293,7 @@ export default function BenefitsPage() {
       <Header mode="mobile" />
 
       {/* 2. Калькулятор пособий (Мобильный вид) */}
-      <div id="calculator" className="bg-white rounded-[32px] p-5 border border-orange-100/50 shadow-sm space-y-4">
+      <div className="bg-white rounded-[32px] p-5 border border-orange-100/50 shadow-sm space-y-4">
         <div>
           <h2 className="text-xl font-extrabold text-[#1E3029]">Калькулятор пособий</h2>
           <p className="text-xs text-[#6B7C77] mt-0.5">
@@ -568,7 +540,7 @@ export default function BenefitsPage() {
       </div>
 
       {/* 3. Блок «Декрет без бюрократии» (Мобильный вид) */}
-      <div id="tracker" className="space-y-3 pt-2">
+      <div className="space-y-3 pt-2">
         <div>
           <h2 className="text-xl font-extrabold text-[#1E3029]">Декрет без бюрократии</h2>
           <p className="text-xs text-[#6B7C77] mt-0.5">
@@ -675,7 +647,7 @@ export default function BenefitsPage() {
       </div>
 
       {/* 5. Законы и документы (Мобильный вид) */}
-      <div id="laws" className="space-y-3 pt-2">
+      <div id="laws-mobile-section" className="space-y-3 pt-2">
         <div>
           <h2 className="text-xl font-extrabold text-[#1E3029]">Законы и документы</h2>
           <p className="text-xs text-[#6B7C77] mt-0.5">
@@ -850,7 +822,7 @@ export default function BenefitsPage() {
         <div className="hidden md:grid grid-cols-12 gap-8 max-w-7xl mx-auto px-6 py-10 items-start">
           
           {/* ЛЕВАЯ КОЛОНКА (7 из 12): Калькулятор пособий */}
-          <div id="calculator" className="col-span-7 bg-white rounded-[32px] p-6 shadow-sm border border-orange-100/50 space-y-6">
+          <div className="col-span-7 bg-white rounded-[32px] p-6 shadow-sm border border-orange-100/50 space-y-6">
             
             <div>
               <h1 className="text-3xl font-extrabold text-[#1E3029] tracking-tight">
@@ -1137,7 +1109,7 @@ export default function BenefitsPage() {
           </div>
 
           {/* ПРАВАЯ КОЛОНКА (5 из 12): Декрет без бюрократии */}
-          <div id="tracker" className="col-span-5 space-y-6">
+          <div className="col-span-5 space-y-6">
             
             <div>
               <h2 className="text-3xl font-extrabold text-[#1E3029] tracking-tight">
@@ -1275,7 +1247,7 @@ export default function BenefitsPage() {
         {/* ========================================================================= */}
         {/* НИЖНЯЯ ЧАСТЬ: ЗАКОНЫ И ДОКУМЕНТЫ + ЮРИДИЧЕСКАЯ ПОМОЩЬ                     */}
         {/* ========================================================================= */}
-        <div id="laws" className="max-w-7xl mx-auto px-6 py-6">
+        <div id="desktop-laws-section" className="max-w-7xl mx-auto px-6 py-6">
           <div className="mb-6">
             <h2 className="text-3xl font-extrabold text-[#1E3029] tracking-tight">
               Законы и документы

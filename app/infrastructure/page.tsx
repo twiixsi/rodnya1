@@ -100,36 +100,6 @@ export default function InfrastructurePage() {
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  // Deep-linking URL query & hash effect
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const urlParams = new URLSearchParams(window.location.search);
-    const catParam = urlParams.get('category');
-    const hash = window.location.hash.replace('#', '');
-
-    if (catParam) {
-      if (catParam === 'kindergarten') {
-        setSelectedCategory('kindergarten');
-      } else if (catParam === 'accessible_space' || catParam === 'accessible') {
-        setSelectedCategory('all');
-      } else if (catParam === 'leisure' || catParam === 'rewards') {
-        setSelectedCategory('leisure');
-      } else {
-        setSelectedCategory(catParam);
-      }
-    }
-
-    const targetId = hash || (catParam ? 'map' : '');
-    if (targetId) {
-      setTimeout(() => {
-        const el = document.getElementById(targetId);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }, 200);
-    }
-  }, []);
-
   // 1. Fetch real institutions from Supabase table 'institutions' if connected
   useEffect(() => {
     async function loadInstitutionsFromDatabase() {
@@ -241,7 +211,6 @@ export default function InfrastructurePage() {
     inst.id === 'inst-polyclinic-1' || 
     inst.id === 'inst-hobby-sections' || 
     inst.id === 'inst-polyclinic-pediatric' ||
-    inst.id === 'inst-buslik' ||
     inst.id === 'inst-development-genius'
   );
 
@@ -362,7 +331,7 @@ export default function InfrastructurePage() {
           </div>
 
           {/* 3. Middle Double-Card Widget matching infrastr.jpg */}
-          <div id="queue" className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
             {/* Left Card: Electronic Kindergarten Queue (Служба «Одно окно») */}
             <div className="lg:col-span-8 bg-white rounded-3xl p-5 border border-[#EDE2D5] shadow-xs flex flex-col justify-between">
               <div>
@@ -442,7 +411,7 @@ export default function InfrastructurePage() {
           </div>
 
           {/* 4. Main 2-Column Content: Left Real Map (65%) | Right Cards (35%) matching infrastr.jpg */}
-          <div id="map" className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             
             {/* LEFT COLUMN: Real Interactive Map */}
             <div className="lg:col-span-8 bg-white rounded-3xl p-3 border border-[#EDE2D5] shadow-xs">

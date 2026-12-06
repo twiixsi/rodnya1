@@ -183,9 +183,9 @@ export const MOCK_BENEFITS: Benefit[] = [
     id: 'b-05',
     code: 'BEN-05',
     title: 'Семейный капитал при рождении третьего или последующих детей',
-    short_description: 'Безналичная выплата многодетным семьям в размере 31 426 BYN с правом досрочного использования на жилье, медицину или образование.',
+    short_description: 'Безналичная выплата многодетным семьям в размере 31 480 BYN с правом досрочного использования на жилье, медицину или образование.',
     category: 'family_capital',
-    base_amount_byn: 31426.00,
+    base_amount_byn: 31480.00,
     payment_period: 'целевое финансирование',
     target_group: 'Многодетные семьи (3 и более несовершеннолетних детей)',
     eligibility_conditions: [
@@ -212,7 +212,7 @@ export const MOCK_BENEFITS: Benefit[] = [
     title: 'Единовременное пособие женщинам, ставшим на учет до 12 недель',
     short_description: 'Поощрительная выплата в размере 100% БПМ за своевременную заботу о здоровье будущего малыша.',
     category: 'birth',
-    base_amount_byn: 437.80,
+    base_amount_byn: 530.37,
     payment_period: 'единовременно',
     target_group: 'Женщины, ставшие на медицинский учет до 12-недельного срока',
     eligibility_conditions: [
@@ -451,7 +451,7 @@ export const MOCK_INSTITUTIONS: Institution[] = [
   },
   {
     id: '00000000-0000-0000-0000-000000000004',
-    name: 'Супермаркет для мам и малышей «Буслик»',
+    name: 'Центр товаров для мам и малышей «МамаМаркет»',
     type: 'maternity_store',
     address: 'пр-т Независимости, 44',
     city: 'г. Минск',
@@ -460,8 +460,8 @@ export const MOCK_INSTITUTIONS: Institution[] = [
     coordinates: [53.9110, 27.5815],
     phone: '+375 (17) 284-55-10',
     work_hours: 'Пн-Вс 10:00 - 21:00',
-    description: 'Одежда для будущих мам, коляски, детское питание («Беллакт» и ведущие бренды), автокресла, средства гигиены и развивающие игрушки.',
-    image_url: '/images/institutions/buslik-store.avif',
+    description: 'Одежда для будущих мам, коляски, детское питание («Беллакт» и ведущие бренды), автокресла, готовые сумки в роддом и средства гигиены.',
+    image_url: '/images/institutions/baby-store-minsk.avif',
     specialties: ['Товары для мам', 'Коляски и автокресла', 'Детское питание'],
     tags: ['Скидки многодетным', 'Комната матери'],
     has_ramp: true,
@@ -470,7 +470,7 @@ export const MOCK_INSTITUTIONS: Institution[] = [
     rating: 4.8,
     reviews_count: 92,
     badge_text: 'Скидки по семейной карте 10%',
-    website_url: 'https://buslik.by',
+    website_url: 'https://mamamarket.by',
     has_online_admin: false
   },
   {

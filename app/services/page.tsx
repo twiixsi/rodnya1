@@ -93,19 +93,19 @@ export default function ServicesPage() {
       buttons: [
         {
           label: 'Калькулятор пособий РБ',
-          href: '/benefits?tab=calculator#calculator',
+          href: '/benefits',
           icon: Calculator,
           iconColor: '#208253',
         },
         {
           label: 'Декрет без бюрократии',
-          href: '/benefits?tab=birth#tracker',
+          href: '/benefits',
           icon: FileCheck,
           iconColor: '#208253',
         },
         {
           label: 'Законы и документы',
-          href: '/benefits?tab=laws#laws',
+          href: '/benefits',
           icon: Scale,
           iconColor: '#208253',
         },
@@ -126,31 +126,31 @@ export default function ServicesPage() {
       buttons: [
         {
           label: 'Врачи и запись',
-          href: '/health?tab=doctors#doctors',
+          href: '/health',
           icon: Stethoscope,
           iconColor: '#E26D5C',
         },
         {
           label: 'Календарь беременности',
-          href: '/health?tab=pregnancy#pregnancy',
+          href: '/health',
           icon: Calendar,
           iconColor: '#E26D5C',
         },
         {
           label: 'Прививки РБ',
-          href: '/health?tab=vaccines#vaccines',
+          href: '/health',
           icon: Syringe,
           iconColor: '#E26D5C',
         },
         {
           label: 'Подготовка к родам',
-          href: '/health?tab=birth#birth',
+          href: '/health',
           icon: Heart,
           iconColor: '#E26D5C',
         },
         {
           label: 'Дневник малыша',
-          href: '/health?tab=pregnancy#pregnancy',
+          href: '/health',
           icon: Baby,
           iconColor: '#E26D5C',
         },
@@ -171,20 +171,20 @@ export default function ServicesPage() {
       buttons: [
         {
           label: 'SOS — Экстренная помощь',
-          href: '/psychology?tab=sos#sos',
+          href: '/psychology',
           icon: LifeBuoy,
           iconColor: '#E54B4B',
           badge: 'SOS',
         },
         {
           label: 'Интерактивная медиация',
-          href: '/psychology?tab=mediation#mediation',
+          href: '/psychology',
           icon: Flower2,
           iconColor: '#A66B38',
         },
         {
           label: 'Консультации специалистов',
-          href: '/psychology?tab=specialists#specialists',
+          href: '/psychology',
           icon: UserCheck,
           iconColor: '#A66B38',
         },
@@ -205,19 +205,19 @@ export default function ServicesPage() {
       buttons: [
         {
           label: 'Детские сады',
-          href: '/infrastructure?category=kindergarten#map',
+          href: '/infrastructure',
           icon: ToyBrick,
           iconColor: '#7A5BA3',
         },
         {
           label: 'Карта доступной среды',
-          href: '/infrastructure?category=accessible_space#map',
+          href: '/infrastructure',
           icon: MapPin,
           iconColor: '#7A5BA3',
         },
         {
           label: 'Бонусные «Сердечки»',
-          href: '/dashboard#bonuses',
+          href: '/infrastructure',
           icon: Gift,
           iconColor: '#7A5BA3',
         },
@@ -284,21 +284,19 @@ export default function ServicesPage() {
               </p>
             </div>
 
-            {/* Декоративное аккуратное сердечко вместо петли */}
-            <div className="shrink-0 flex items-center justify-center pr-1">
+            {/* Декоративная тонкая линия-сердечко строго как на макете TelService.png */}
+            <div className="shrink-0 -mr-1">
               <svg
-                viewBox="0 0 36 36"
+                viewBox="0 0 110 50"
                 fill="none"
                 xmlns="http://www.w3.org/2000/svg"
-                className="w-8 h-8 text-[#E58A7D] drop-shadow-2xs"
+                className="w-20 h-10 text-[#4D7C66] stroke-current"
               >
                 <path
-                  d="M18 31 C8 21, 2 15, 2 9 C2 4, 6.5 1.5 12 1.5 C15.5 1.5 17 3.5 18 5 C19 3.5 20.5 1.5 24 1.5 C29.5 1.5 34 4 34 9 C34 15, 28 21, 18 31 Z"
-                  stroke="#E58A7D"
-                  strokeWidth="2.4"
+                  d="M 6 36 C 26 34, 46 38, 62 25 C 70 18, 77 9, 87 14 C 92 17, 91 26, 84 29 C 77 32, 72 26, 75 18 C 79 9, 90 7, 97 16 C 104 25, 96 38, 86 41 C 77 44, 69 41, 67 38"
+                  strokeWidth="1.5"
                   strokeLinecap="round"
                   strokeLinejoin="round"
-                  fill="#FEECEB"
                 />
               </svg>
             </div>
@@ -486,24 +484,20 @@ export default function ServicesPage() {
                 <h1 className="text-4xl lg:text-5xl font-black text-[#193226] tracking-tight">
                   Сервисы
                 </h1>
-                {/* Декоративное аккуратное сердечко вместо петли */}
-                <div className="flex items-center justify-center">
-                  <svg
-                    viewBox="0 0 36 36"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="w-10 h-10 text-[#E58A7D] drop-shadow-2xs"
-                  >
-                    <path
-                      d="M18 31 C8 21, 2 15, 2 9 C2 4, 6.5 1.5 12 1.5 C15.5 1.5 17 3.5 18 5 C19 3.5 20.5 1.5 24 1.5 C29.5 1.5 34 4 34 9 C34 15, 28 21, 18 31 Z"
-                      stroke="#E58A7D"
-                      strokeWidth="2.5"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      fill="#FEECEB"
-                    />
-                  </svg>
-                </div>
+                {/* Декоративная линия-сердечко */}
+                <svg
+                  viewBox="0 0 110 50"
+                  fill="none"
+                  xmlns="http://www.w3.org/2000/svg"
+                  className="w-24 h-12 text-[#4D7C66] stroke-current"
+                >
+                  <path
+                    d="M 6 36 C 26 34, 46 38, 62 25 C 70 18, 77 9, 87 14 C 92 17, 91 26, 84 29 C 77 32, 72 26, 75 18 C 79 9, 90 7, 97 16 C 104 25, 96 38, 86 41 C 77 44, 69 41, 67 38"
+                    strokeWidth="1.6"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
               </div>
               <p className="text-lg text-[#4E6257] font-medium mt-1">
                 Забота о семье — в одном месте ♡

@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>«Родныя» — 100 идей для Беларуси (15 слайдов)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --c-bg: #FFFDF9;
+      --c-card: #FFFFFF;
+      --c-card-warm: #F9F6F0;
+      --c-text: #1F1D1B;
+      --c-text-muted: #6B6560;
+      --c-terra: #E07A5F;
+      --c-terra-light: #FBEFEA;
+      --c-sage: #52B788;
+      --c-sage-dark: #2D6A4F;
+      --c-sage-light: #EBF7F1;
+      --c-border: #EAE2D8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #18221D;
+      color: var(--c-text);
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      user-select: none;
+    }
+
+    .deck-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 56.25vw; /* 16:9 */
+      max-height: 100vh;
+      max-width: 177.78vh;
+      background: var(--c-bg);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      border-radius: 8px;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 2.5% 4.5% 3.2%;
+      display: none;
+      flex-direction: column;
+      opacity: 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .slide.active { display: flex; opacity: 1; }
+
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5%;
+      padding-bottom: 0.8%;
+      border-bottom: 1.5px solid var(--c-border);
+      flex-shrink: 0;
+    }
+
+    .pill-cat {
+      background: var(--c-sage-light);
+      color: var(--c-sage-dark);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding: 3px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+      display: inline-block;
+    }
+
+    .slide-title {
+      font-size: 1.55rem;
+      font-weight: 800;
+      color: var(--c-text);
+      margin-top: 3px;
+    }
+
+    .slide-num {
+      padding: 4px 12px;
+      border-radius: 14px;
+      background: var(--c-card);
+      border: 1px solid var(--c-border);
+      font-weight: 800;
+      color: var(--c-text-muted);
+      font-size: 0.85rem;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      gap: 3%;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--c-card);
+      border-radius: 12px;
+      border: 1px solid var(--c-border);
+      padding: 16px;
+      box-shadow: 0 4px 16px rgba(0,0,0,0.02);
+    }
+
+    .app-screenshot {
+      border-radius: 12px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+      border: 2px solid var(--c-border);
+      object-fit: cover;
+      max-height: 100%;
+    }
+
+    .controls-bar {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(29, 48, 40, 0.94);
+      backdrop-filter: blur(8px);
+      padding: 7px 18px;
+      border-radius: 40px;
+      color: white;
+      z-index: 1000;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      font-size: 0.85rem;
+    }
+
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.16);
+      border: none;
+      color: white;
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.3); }
+
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--c-border);
+    }
+    .comp-table th { background: #1C2E26; color: white; padding: 9px 12px; text-align: left; }
+    .comp-table th.high { background: var(--c-sage-dark); text-align: center; }
+    .comp-table td { padding: 9px 12px; border-bottom: 1px solid var(--c-border); }
+    .comp-table tr:nth-child(even) td { background: #FAF7F2; }
+    .comp-table td.center { text-align: center; }
+  </style>
+</head>
+<body>
+
+  <div class="deck-wrapper">
+
+    <!-- СЛАЙД 1. ТИТУЛЬНЫЙ -->
+    <div class="slide active" id="slide-1">
+      <div style="flex: 1; display: flex; gap: 3.5%; align-items: center;">
+        <div class="card" style="flex: 1.5; height: 100%; display: flex; flex-direction: column; justify-content: center; padding: 24px;">
+          <div style="background: var(--c-terra-light); color: var(--c-terra); font-size: 0.78rem; font-weight: 800; padding: 5px 14px; border-radius: 20px; width: fit-content; margin-bottom: 12px;">
+            🌟 «100 ИДЕЙ ДЛЯ БЕЛАРУСИ» • НОМИНАЦИЯ «ОБЩЕСТВО И СОЦИАЛЬНАЯ СФЕРА»
+          </div>
+          <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 8px;">
+            <img src="icon-512x512.png" style="width: 58px; height: 58px; border-radius: 12px;" alt="Logo">
+            <h1 style="font-size: 3.4rem; font-weight: 900; letter-spacing: 2px; color: var(--c-text);">«РОДНЫЯ»</h1>
+          </div>
+          <div style="font-size: 1.15rem; color: var(--c-text-muted); line-height: 1.4; margin-bottom: 12px;">
+            Единая цифровая экосистема комплексной поддержки семьи, материнства и детства в Республике Беларусь
+          </div>
+          <div style="display: inline-block; background: var(--c-sage-light); border: 1.5px solid var(--c-sage); color: var(--c-sage-dark); padding: 6px 18px; border-radius: 30px; font-size: 1rem; font-style: italic; font-weight: 700; width: fit-content; margin-bottom: 14px;">
+            «Забота. Поддержка. Будущее.»
+          </div>
+          <div style="background: var(--c-card-warm); padding: 6px 14px; border-radius: 8px; font-size: 0.84rem; font-weight: 700; color: var(--c-terra); width: fit-content; margin-bottom: 14px;">
+            🌸 Приурочено к Году белорусской женщины (2026)
+          </div>
+          <div style="font-size: 0.84rem; color: var(--c-text-muted); line-height: 1.4;">
+            <strong>Авторы:</strong> Емельяненко Юлия, Гречко Анастасия (УО «ГГМК», группа РП-31)<br>
+            <strong>Руководитель:</strong> Полякова Елена Владимировна
+          </div>
+        </div>
+
+        <div class="card" style="flex: 0.8; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 20px;">
+          <img src="assets_100ideas/mascot_robot.png" style="width: 135px; height: 135px; margin-bottom: 8px;" alt="Маскот">
+          <img src="assets_100ideas/qr_rodnya_app.png" style="width: 125px; height: 125px; border-radius: 8px;" alt="QR-код">
+          <div style="font-weight: 800; font-size: 0.85rem; color: var(--c-terra); margin-top: 8px;">rodnya1.vercel.app</div>
+          <div style="font-size: 0.72rem; color: var(--c-text-muted);">Наведите камеру на живой MVP</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- СЛАЙД 2. ГОД БЕЛОРУССКОЙ ЖЕНЩИНЫ -->
+    <div class="slide" id="slide-2">
+      <div class="slide-header">
+        <div>
+          <span class="pill-cat">Актуальность • 2026 год</span>
+          <h2 class="slide-title">Почему мы создали проект «Родныя»?</h2>
+        </div>
+        <div class="slide-num">02 / 15</div>
+      </div>
+      <div class="slide-body">
+        <div class="card" style="flex: 1.5; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="background: var(--c-terra-light); color: var(--c-terra); font-weight: 800; font-size: 0.85rem; padding: 6px 14px; border-radius: 8px; width: fit-content; margin-bottom: 14px;">
+              🌸 2026 ГОД — ГОД БЕЛОРУССКОЙ ЖЕНЩИНЫ
+            </div>
+            <div style="font-weight: 800; font-size: 1.05rem; margin-bottom: 12px; color: var(--c-text);">Что мы исследовали перед стартом разработки:</div>
+            <div style="display: flex; flex-direction: column; gap: 10px; font-size: 0.88rem; color: var(--c-text);">
+              <div>• <strong>Изучили демографическую ситуацию</strong> и государственные программы стимулирования рождаемости в Беларуси.</div>
+              <div>• <strong>Проанализировали 15+ законов и постановлений</strong> (детские пособия, семейный капитал, декретный отпуск).</div>
+              <div>• <strong>Пообщались с реальными молодыми мамами</strong> г. Гомеля о страхах, трудностях с документами и нехватке времени.</div>
+            </div>
+          </div>
+          <div style="background: var(--c-sage-light); border-left: 4px solid var(--c-sage); padding: 14px 18px; border-radius: 8px; font-size: 0.95rem; font-weight: 700; color: var(--c-sage-dark);">
+            💡 ГЛАВНЫЙ ВЫВОД: Государственная помощь в Беларуси огромна, но ей необходим единый, тёплый и понятный цифровой мостик к каждой женщине!
+          </div>
+        </div>
+        <div class="card" style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;">
+          <img src="public/images/services/health.png" style="max-height: 220px; border-radius: 12px; margin-bottom: 8px;" alt="Мама и малыш">
+          <div style="font-weight: 700; font-size: 0.88rem; color: var(--c-text); font-style: italic;">
+            «Родныя» — цифровая рука помощи для каждой семьи Беларуси
+          </div>
+          <div style="background: var(--c-terra-light); color: var(--c-terra); padding: 4px 12px; border-radius: 6px; font-size: 0.8rem; font-weight: 800; margin-top: 8px;">
+            100% бесплатно для семей
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- СЛАЙД 3. ПРОБЛЕМА РЫНКА -->
+    <div class="slide" id="slide-3">
+      <div class="slide-header">
+        <div>
+          <span class="pill-cat">Проблема рынка • Барьеры родителей</span>
+          <h2 class="slide-title">Почему семьи откладывают рождение детей?</h2>
+        </div>
+        <div class="slide-num">03 / 15</div>
+      </div>
+      <div class="slide-body">
+        <div class="card" style="flex: 1; border-top: 4px solid var(--c-terra); display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="background: var(--c-terra-light); color: var(--c-terra); font-weight: 900; font-size: 1.5rem; width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">01</div>
+            <div style="font-weight: 800; font-size: 1.05rem; margin-bottom: 6px;">Информационный хаос</div>
+            <div style="font-size: 0.84rem; color: var(--c-text-muted); line-height: 1.45;">Данные о пособиях, очередях в детские сады, поликлиниках и кружках разбросаны более чем по 10+ сайтам.</div>
+          </div>
+          <img src="public/images/services/benefits.png" style="height: 100px; object-fit: contain; align-self: center;" alt="Льготы">
+        </div>
+
+        <div class="card" style="flex: 1; border-top: 4px solid var(--c-sage-dark); display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="background: var(--c-sage-light); color: var(--c-sage-dark); font-weight: 900; font-size: 1.5rem; width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">02</div>
+            <div style="font-weight: 800; font-size: 1.05rem; margin-bottom: 6px;">Бюрократия и стресс</div>
+            <div style="font-size: 0.84rem; color: var(--c-text-muted); line-height: 1.45;">Сложный юридический язык законов и путаница в справках. Страх допустить ошибку при оформлении господдержки.</div>
+          </div>
+          <img src="public/images/services/guide.png" style="height: 100px; object-fit: contain; align-self: center;" alt="Гид">
+        </div>
+
+        <div class="card" style="flex: 1; border-top: 4px solid #3B60E4; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="background: #EEF2FF; color: #3B60E4; font-weight: 900; font-size: 1.5rem; width: 46px; height: 46px; border-radius: 10px; display: flex; align-items: center; justify-content: center; margin-bottom: 10px;">03</div>
+            <div style="font-weight: 800; font-size: 1.05rem; margin-bottom: 6px;">Тревожность и одиночество</div>
+            <div style="font-size: 0.84rem; color: var(--c-text-muted); line-height: 1.45;">Молодой маме трудно тянуть весь быт одной. Не хватает быстрой связи с экспертами и поддержки близких.</div>
+          </div>
+          <img src="public/images/services/shield.png" style="height: 100px; object-fit: contain; align-self: center;" alt="Щит">
+        </div>
+      </div>
+    </div>
+
+    <!-- СЛАЙД 4. НАШЕ РЕШЕНИЕ: БЫЛО / СТАЛО -->
+    <div class="slide" id="slide-4">
+      <div class="slide-header">
+        <div>
+          <span class="pill-cat">Концепция решения • Трансформация</span>
+          <h2 class="slide-title">Как «Родныя» решает проблемы семьи (Было → Стало)</h2>
+        </div>
+        <div class="slide-num">04 / 15</div>
+      </div>
+      <div class="slide-body" style="flex-direction: column; gap: 10px;">
+        <div class="card" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 18px;">
+          <div style="background: var(--c-terra-light); color: var(--c-terra); font-weight: 700; font-size: 0.86rem; padding: 8px 14px; border-radius: 6px; width: 44%;">❌ БЫЛО: Непонятные законы и сложные формулы</div>
+          <div style="font-weight: 900; font-size: 1.4rem; color: var(--c-sage);">➔</div>
+          <div style="background: var(--c-sage-light); color: var(--c-sage-dark); font-weight: 700; font-size: 0.86rem; padding: 8px 14px; border-radius: 6px; width: 48%;">✔ СТАЛО: Точный расчёт выплат за 1 минуту по законам РБ</div>
+        </div>
+
+        <div class="card" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 18px;">
+          <div style="background: var(--c-terra-light); color: var(--c-terra); font-weight: 700; font-size: 0.86rem; padding: 8px 14px; border-radius: 6px; width: 44%;">❌ БЫЛО: Путаница в справках и страх пропустить сроки</div>
+          <div style="font-weight: 900; font-size: 1.4rem; color: var(--c-sage);">➔</div>
+          <div style="background: var(--c-sage-light); color: var(--c-sage-dark); font-weight: 700; font-size: 0.86rem; padding: 8px 14px; border-radius: 6px; width: 48%;">✔ СТАЛО: Готовый чек-лист документов «Декрет без бюрократии»</div>
+        </div>
+
+        <div class="card" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 18px;">
+          <div style="background: var(--c-terra-light); color: var(--c-terra); font-weight: 700; font-size: 0.86rem; padding: 8px 14px; border-radius: 6px; width: 44%;">❌ БЫЛО: Тревога, кризис и отсутствие помощи рядом</div>
+          <div style="font-weight: 900; font-size: 1.4rem; color: var(--c-sage);">➔</div>
+          <div style="background: var(--c-sage-light); color: var(--c-sage-dark); font-weight: 700; font-size: 0.86rem; padding: 8px 14px; border-radius: 6px; width: 48%;">✔ СТАЛО: Связь с психологом, юристом и ИИ-помощником 24/7</div>
+        </div>
+
+        <div class="card" style="display: flex; align-items: center; justify-content: space-between; padding: 12px 18px;">
+          <div style="background: var(--c-terra-light); color: var(--c-terra); font-weight: 700; font-size: 0.86rem; padding: 8px 14px; border-radius: 6px; width: 44%;">❌ БЫЛО: Мама тянет весь быт и уход в одиночку</div>
+          <div style="font-weight: 900; font-size: 1.4rem; color: var(--c-sage);">➔</div>
+          <div style="background: var(--c-sage-light); color: var(--c-sage-dark); font-weight: 700; font-size: 0.86rem; padding: 8px 14px; border-radius: 6px; width: 48%;">✔ СТАЛО: Общий семейный контур для папы, бабушек и дедушек</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- СЛАЙД 5. АРХИТЕКТУРА ЭКОСИСТЕМЫ -->
+    <div class="slide" id="slide-5">
+      <div class="slide-header">
+        <div>
+          <span class="pill-cat">Архитектура экосистемы • Взаимодействие 360°</span>
+          <h2 class="slide-title">Единое окно для всей семьи и специалистов</h2>
+        </div>
+        <div class="slide-num">05 / 15</div>
+      </div>
+      <div class="slide-body">
+        <div class="card" style="flex: 1; border-left: 4px solid var(--c-terra); display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="background: var(--c-terra-light); color: var(--c-terra); font-weight: 800; font-size: 0.82rem; padding: 5px 12px; border-radius: 6px; width: fit-content; margin-bottom: 10px;">👨‍👩‍👧‍👦 ВСЯ СЕМЬЯ (B2C)</div>
+            <div style="font-size: 0.85rem; color: var(--c-text); line-height: 1.55;">
+              • <strong>Будущие мамы</strong><br>
+              • <strong>Молодые родители</strong><br>
+              • <strong>Папы в декрете</strong><br>
+              • <strong>Бабушки и дедушки</strong><br><br>
+              <span style="color: var(--c-sage-dark); font-weight: 700;">100% бесплатный доступ</span>
+            </div>
+          </div>
+          <img src="public/images/services/shield.png" style="height: 110px; object-fit: contain; align-self: center;" alt="Семья">
+        </div>
+
+        <div class="card" style="flex: 1.3; background: var(--c-card-warm); border: 2px solid var(--c-sage); display: flex; flex-direction: column; align-items: center; text-align: center; justify-content: center;">
+          <img src="icon-512x512.png" style="width: 58px; height: 58px; border-radius: 12px; margin-bottom: 6px;" alt="Logo">
+          <div style="font-size: 1.15rem; font-weight: 800; color: var(--c-sage-dark);">ПЛАТФОРМА «РОДНЫЯ»</div>
+          <div style="font-size: 0.78rem; color: var(--c-text-muted); margin-bottom: 10px;">Единое цифровое ядро</div>
+          <div style="font-size: 0.78rem; color: var(--c-text); line-height: 1.5; text-align: left; background: white; padding: 10px 14px; border-radius: 8px; border: 1px solid var(--c-border); width: 92%;">
+            ✔ Навигатор льгот и пособий РБ<br>
+            ✔ Здоровое поколение и календарь<br>
+            ✔ Социальный гид и карта садов<br>
+            ✔ Семейный щит и SOS-чат<br>
+            ✔ Цифровая папка документов<br>
+            ✔ Умный ИИ-помощник
+          </div>
+        </div>
+
+        <div class="card" style="flex: 1; border-left: 4px solid var(--c-sage); display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="background: var(--c-sage-light); color: var(--c-sage-dark); font-weight: 800; font-size: 0.82rem; padding: 5px 12px; border-radius: 6px; width: fit-content; margin-bottom: 10px;">🩺 ИНСТИТУТЫ И B2B</div>
+            <div style="font-size: 0.85rem; color: var(--c-text); line-height: 1.55;">
+              • <strong>Детские сады и школы</strong><br>
+              • <strong>Поликлиники и врачи</strong><br>
+              • <strong>Психологи и медиаторы</strong><br>
+              • <strong>Развивающие кружки</strong><br>
+              • <strong>Служба «Одно окно», ТЦСОН</strong>
+            </div>
+          </div>
+          <img src="public/images/services/guide.png" style="height: 110px; object-fit: contain; align-self: center;" alt="Инфраструктура">
+        </div>
+      </div>
+    </div>
+
+    <!-- СЛАЙД 6. СУТЬ ПРОДУКТА — СУПЕРАПП -->
+    <div class="slide" id="slide-6">
+      <div class="slide-header">
+        <div>
+          <span class="pill-cat">Продукт • Семейный суперапп</span>
+          <h2 class="slide-title">6 ключевых сервисов в одном приложении</h2>
+        </div>
+        <div class="slide-num">06 / 15</div>
+      </div>
+      <div class="slide-body">
+        <div class="card" style="flex: 1.1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="font-size: 1.1rem; font-weight: 800; color: var(--c-text); margin-bottom: 10px;">Кроссплатформенная экосистема:</div>
+            <div style="font-size: 0.86rem; color: var(--c-text); line-height: 1.5; display: flex; flex-direction: column; gap: 8px;">
+              <div>• <strong>Адаптивный веб-портал:</strong> удобная среда для детального оформления документов на компьютере.</div>
+              <div>• <strong>Мобильное приложение (iOS PWA & Android APK 4.8 МБ):</strong> всё необходимое под рукой у мамы в любой момент.</div>
+              <div>• <strong>Единый тёплый интерфейс:</strong> сопровождает семью от планирования беременности до школы.</div>
+            </div>
+          </div>
+          <div style="background: var(--c-sage-light); padding: 12px 16px; border-radius: 8px; font-weight: 800; color: var(--c-sage-dark); font-size: 0.9rem;">
+            🌟 Готовый работающий MVP доступен онлайн: rodnya1.vercel.app
+          </div>
+        </div>
+        <div class="card" style="flex: 1.2; display: flex; align-items: center; justify-content: center; padding: 10px;">
+          <img class="app-screenshot" src="assets_100ideas/preview_web_mobile.jpg" alt="Веб и мобильный макет">
+        </div>
+      </div>
+    </div>
+
+    <!-- СЛАЙД 7. МОДУЛЬ 1: НАВИГАТОР ЛЬГОТ -->
+    <div class="slide" id="slide-7">
+      <div class="slide-header">
+        <div>
+          <span class="pill-cat">Модуль 1 • Финансовая уверенность</span>
+          <h2 class="slide-title">«Навигатор льгот и пособий»</h2>
+        </div>
+        <div class="slide-num">07 / 15</div>
+      </div>
+      <div class="slide-body">
+        <div class="card" style="flex: 1.3; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="font-size: 1.05rem; font-weight: 800; color: var(--c-text); margin-bottom: 10px;">Точный расчет выплат для семьи:</div>
+            <div style="font-size: 0.86rem; color: var(--c-text); line-height: 1.55; display: flex; flex-direction: column; gap: 8px;">
+              <div>• <strong>Персональный калькулятор выплат:</strong> рассчитывает единовременное пособие в связи с рождением (10–14 БПМ) и ежемесячные выплаты до 3 лет.</div>
+              <div>• <strong>Семейный капитал:</strong> расчет и условия назначения (31 426 BYN).</div>
+              <div>• <strong>Официальные источники:</strong> нормативы Минтруда и соцзащиты РБ, ФСЗН и АСБ Беларусбанк.</div>
+              <div>• <strong>Интерактивный чек-лист:</strong> «Декрет без бюрократии» с пошаговой инструкцией.</div>
+            </div>
+          </div>
+          <div style="display: flex; gap: 12px;">
+            <div style="background: var(--c-sage-light); padding: 8px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; color: var(--c-sage-dark);">БПМ: 437.80 BYN</div>
+            <div style="background: var(--c-terra-light); padding: 8px 14px; border-radius: 8px; font-size: 0.82rem; font-weight: 800; color: var(--c-terra);">Семейный капитал: 31 426 BYN</div>
+          </div>
+        </div>
+        <div class="card" style="flex: 0.9; display: flex; align-items: center; justify-content: center; padding: 10px;">
+          <img class="app-screenshot" src="assets_100ideas/calc_benefits.png" alt="Скриншот калькулятора">
+        </div>
+      </div>
+    </div>
+
+    <!-- СЛАЙД 8. МОДУЛЬ 2: ЗДОРОВОЕ ПОКОЛЕНИЕ -->
+    <div class="slide" id="slide-8">
+      <div class="slide-header">
+        <div>
+          <span class="pill-cat">Модуль 2 • Здоровье мамы и малыша</span>
+          <h2 class="slide-title">«Здоровое поколение»</h2>
+        </div>
+        <div class="slide-num">08 / 15</div>
+      </div>
+      <div class="slide-body">
+        <div class="card" style="flex: 1.1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="font-size: 1.05rem; font-weight: 800; color: var(--c-text); margin-bottom: 10px;">Медицинская забота каждый день:</div>
+            <div style="font-size: 0.86rem; color: var(--c-text); line-height: 1.55; display: flex; flex-direction: column; gap: 8px;">
+              <div>• <strong>Календарь беременности по неделям:</strong> размер малыша, триместры, рекомендации по стандартам Минздрава РБ.</div>
+              <div>• <strong>Календарь профилактических прививок Беларуси:</strong> умные напоминания о визитах к врачу.</div>
+              <div>• <strong>Бытовые таймеры:</strong> фиксация сна и кормлений в одно касание.</div>
+              <div>• <strong>Онлайн-запись:</strong> к проверенным педиатрам и профильным врачам.</div>
+            </div>
+          </div>
+          <div style="background: var(--c-sage-light); padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; color: var(--c-sage-dark);">
+            🩺 Стандарты клинических протоколов Минздрава Республики Беларусь
+          </div>
+        </div>
+        <div class="card" style="flex: 1.2; display: flex; gap: 12px; align-items: center; justify-content: center; padding: 10px;">
+          <img class="app-screenshot" src="assets_100ideas/pregnancy_calendar_garnet.jpg" style="height: 95%;" alt="Календарь беременности">
+          <img class="app-screenshot" src="assets_100ideas/health_doctors.png" style="height: 95%;" alt="Запись к врачу">
+        </div>
+      </div>
+    </div>
+
+    <!-- СЛАЙД 9. МОДУЛЬ 3: СОЦИАЛЬНЫЙ ГИД -->
+    <div class="slide" id="slide-9">
+      <div class="slide-header">
+        <div>
+          <span class="pill-cat">Модуль 3 • Инфраструктура города</span>
+          <h2 class="slide-title">«Социальный гид» и карта свободных мест</h2>
+        </div>
+        <div class="slide-num">09 / 15</div>
+      </div>
+      <div class="slide-body">
+        <div class="card" style="flex: 1.1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="font-size: 1.05rem; font-weight: 800; color: var(--c-text); margin-bottom: 10px;">Вся семейная среда на одной карте:</div>
+            <div style="font-size: 0.86rem; color: var(--c-text); line-height: 1.55; display: flex; flex-direction: column; gap: 8px;">
+              <div>• <strong>Уникально для РБ:</strong> отображение свободных мест в яслях и детских садах в реальном времени.</div>
+              <div>• <strong>Поликлиники, кружки и секции:</strong> развивающие центры и студии рядом с домом.</div>
+              <div>• <strong>Магазины и сервисы:</strong> товары для мам и малышей («Буслик», аптеки, «Одно окно»).</div>
+              <div>• <strong>Доступная среда:</strong> пандусы, лифты и комнаты матери и ребёнка.</div>
+            </div>
+          </div>
+          <div style="background: var(--c-terra-light); padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; color: var(--c-terra);">
+            🌟 Свободные места в детсадах видны прямо на карте в 1 клик!
+          </div>
+        </div>
+        <div class="card" style="flex: 1.2; display: flex; gap: 12px; align-items: center; justify-content: center; padding: 10px;">
+          <img class="app-screenshot" src="assets_100ideas/social_guide_kindergarten.jpg" style="height: 95%;" alt="Детсад со свободными местами">
+          <img class="app-screenshot" src="assets_100ideas/social_guide_recommendations.png" style="height: 95%;" alt="Рекомендованные учреждения">
+        </div>
+      </div>
+    </div>
+
+    <!-- СЛАЙД 10. МОДУЛЬ 4: СЕМЕЙНЫЙ ЩИТ & SOS -->
+    <div class="slide" id="slide-10">
+      <div class="slide-header">
+        <div>
+          <span class="pill-cat">Модуль 4 • Психологическая и правовая защита</span>
+          <h2 class="slide-title">«Семейный щит & SOS»</h2>
+        </div>
+        <div class="slide-num">10 / 15</div>
+      </div>
+      <div class="slide-body">
+        <div class="card" style="flex: 1.1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="font-size: 1.05rem; font-weight: 800; color: var(--c-text); margin-bottom: 10px;">Защита и психологическая опора:</div>
+            <div style="font-size: 0.86rem; color: var(--c-text); line-height: 1.55; display: flex; flex-direction: column; gap: 8px;">
+              <div>• <strong>Кнопка SOS в 1 касание:</strong> мгновенный доступ к экстренным линиям РБ (8-801-100-8801, 8-801-100-1611, 103).</div>
+              <div>• <strong>Онлайн-чат со специалистами:</strong> проверенные перинатальные и семейные психологи.</div>
+              <div>• <strong>Упражнения для гармонии:</strong> методики семейных медиаторов для преодоления кризисов.</div>
+              <div>• <strong>Юридическая помощь:</strong> защита прав мамы при выходе из декрета.</div>
+            </div>
+          </div>
+          <div style="background: var(--c-sage-light); padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; color: var(--c-sage-dark);">
+            🕊️ В Год белорусской женщины — максимальное внимание душевному покою матери!
+          </div>
+        </div>
+        <div class="card" style="flex: 1.2; display: flex; gap: 12px; align-items: center; justify-content: center; padding: 10px;">
+          <img class="app-screenshot" src="assets_100ideas/family_shield_sos.png" style="height: 95%;" alt="Семейный щит SOS">
+          <img class="app-screenshot" src="assets_100ideas/chat_psychologist.png" style="height: 95%;" alt="Чат с психологом">
+        </div>
+      </div>
+    </div>
+
+    <!-- СЛАЙД 11. МОДУЛЬ 5: ЛИЧНЫЙ КАБИНЕТ -->
+    <div class="slide" id="slide-11">
+      <div class="slide-header">
+        <div>
+          <span class="pill-cat">Модуль 5 • Связь поколений</span>
+          <h2 class="slide-title">«Личный кабинет и связь поколений»</h2>
+        </div>
+        <div class="slide-num">11 / 15</div>
+      </div>
+      <div class="slide-body">
+        <div class="card" style="flex: 1.1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="font-size: 1.05rem; font-weight: 800; color: var(--c-text); margin-bottom: 10px;">Объединяем мам, пап, бабушек и дедушек:</div>
+            <div style="font-size: 0.86rem; color: var(--c-text); line-height: 1.55; display: flex; flex-direction: column; gap: 8px;">
+              <div>• <strong>«Цифровая папка семьи»:</strong> защищённое хранилище справок и документов.</div>
+              <div>• <strong>«Копилка первых моментов»:</strong> фотодневник памятных событий малыша.</div>
+              <div>• <strong>Семейный доступ:</strong> общий календарь заботы и список покупок для папы и бабушек.</div>
+              <div>• <strong>Бонусные «Сердечки»:</strong> обмен активности на скидки в магазинах партнёров.</div>
+            </div>
+          </div>
+          <div style="background: var(--c-terra-light); padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; color: var(--c-terra);">
+            ❤️ Бабушки и дедушки легко участвуют в жизни внука со своего смартфона!
+          </div>
+        </div>
+        <div class="card" style="flex: 1.2; display: flex; gap: 12px; align-items: center; justify-content: center; padding: 10px;">
+          <img class="app-screenshot" src="assets_100ideas/profile_family_access.png" style="height: 95%;" alt="Семейный доступ">
+          <img class="app-screenshot" src="assets_100ideas/family_cabinet_dashboard.jpg" style="height: 95%;" alt="Кабинет заботы">
+        </div>
+      </div>
+    </div>
+
+    <!-- СЛАЙД 12. МОДУЛЬ 6: УМНЫЙ ИИ-ПОМОЩНИК -->
+    <div class="slide" id="slide-12">
+      <div class="slide-header">
+        <div>
+          <span class="pill-cat">Модуль 6 • Искусственный интеллект</span>
+          <h2 class="slide-title">«Умный ИИ-помощник»</h2>
+        </div>
+        <div class="slide-num">12 / 15</div>
+      </div>
+      <div class="slide-body">
+        <div class="card" style="flex: 1.1; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="font-size: 1.05rem; font-weight: 800; color: var(--c-text); margin-bottom: 10px;">Круглосуточный наставник родителей 24/7:</div>
+            <div style="font-size: 0.86rem; color: var(--c-text); line-height: 1.55; display: flex; flex-direction: column; gap: 8px;">
+              <div>• <strong>Простой и тёплый язык:</strong> переводит сложные законы на понятные ответы.</div>
+              <div>• <strong>Только законы Беларуси:</strong> база ответов сформирована по нормам законодательства РБ.</div>
+              <div>• <strong>Помощь в сборе справок:</strong> пошагово объясняет, какие документы нужны и куда идти.</div>
+              <div>• <strong>Развитие:</strong> планируется отдельный бот в Telegram для мгновенного доступа.</div>
+            </div>
+          </div>
+          <div style="background: var(--c-sage-light); padding: 10px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; color: var(--c-sage-dark);">
+            🤖 Дружелюбный маскот-робот сопровождает маму 24 часа в сутки!
+          </div>
+        </div>
+        <div class="card" style="flex: 1.2; display: flex; gap: 12px; align-items: center; justify-content: center; padding: 10px;">
+          <img src="assets_100ideas/mascot_robot.png" style="height: 80%;" alt="Маскот робот">
+          <img class="app-screenshot" src="assets_100ideas/chats_dialogs.jpg" style="height: 95%;" alt="Диалоги и чаты">
+        </div>
+      </div>
+    </div>
+
+    <!-- СЛАЙД 13. СРАВНЕНИЕ С АНАЛОГАМИ -->
+    <div class="slide" id="slide-13">
+      <div class="slide-header">
+        <div>
+          <span class="pill-cat">Анализ рынка • Конкурентные преимущества</span>
+          <h2 class="slide-title">Почему «Родныя» лучше существующих сервисов?</h2>
+        </div>
+        <div class="slide-num">13 / 15</div>
+      </div>
+      <div class="slide-body" style="flex-direction: column; justify-content: space-between;">
+        <table class="comp-table">
+          <thead>
+            <tr>
+              <th>Функция / Возможность</th>
+              <th style="text-align: center;">MAMA PRO и гос. сайты РБ</th>
+              <th style="text-align: center;">Зарубежные (Flo, amma)</th>
+              <th class="high">«РОДНЫЯ»</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Точный калькулятор пособий РБ</strong></td>
+              <td class="center" style="color: #B45309;">Частично (сухой текст)</td>
+              <td class="center" style="color: #DC2626;">❌ Нет (не знают законов РБ)</td>
+              <td class="center" style="color: var(--c-sage-dark); font-weight: 800; background: var(--c-sage-light);">✔ ДА (актуальные БПМ)</td>
+            </tr>
+            <tr>
+              <td><strong>Трекер беременности и быта малыша</strong></td>
+              <td class="center" style="color: #B45309;">Частично</td>
+              <td class="center" style="color: #16A34A;">✔ Да</td>
+              <td class="center" style="color: var(--c-sage-dark); font-weight: 800; background: var(--c-sage-light);">✔ ДА (по Минздраву РБ)</td>
+            </tr>
+            <tr>
+              <td><strong>Карта садов со свободными местами</strong></td>
+              <td class="center" style="color: #DC2626;">❌ Нет единой карты</td>
+              <td class="center" style="color: #DC2626;">❌ Нет объектов в Беларуси</td>
+              <td class="center" style="color: var(--c-sage-dark); font-weight: 800; background: var(--c-sage-light);">✔ ДА («Социальный гид»)</td>
+            </tr>
+            <tr>
+              <td><strong>Кризисный SOS-чат (психолог/юрист)</strong></td>
+              <td class="center" style="color: #B45309;">Отдельные телефонные линии</td>
+              <td class="center" style="color: #DC2626;">❌ Нет специалистов в РБ</td>
+              <td class="center" style="color: var(--c-sage-dark); font-weight: 800; background: var(--c-sage-light);">✔ ДА (в 1 касание 24/7)</td>
+            </tr>
+            <tr>
+              <td><strong>ИИ-помощник по законам Беларуси</strong></td>
+              <td class="center" style="color: #DC2626;">❌ Нет</td>
+              <td class="center" style="color: #B45309;">Базовый зарубежный</td>
+              <td class="center" style="color: var(--c-sage-dark); font-weight: 800; background: var(--c-sage-light);">✔ ДА (+ бот Telegram)</td>
+            </tr>
+            <tr>
+              <td><strong>Семейный доступ (мама, папа, бабушка)</strong></td>
+              <td class="center" style="color: #DC2626;">❌ Нет</td>
+              <td class="center" style="color: #DC2626;">❌ Нет</td>
+              <td class="center" style="color: var(--c-sage-dark); font-weight: 800; background: var(--c-sage-light);">✔ ДА (общий контур семьи)</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="card" style="border-left: 4px solid var(--c-terra); padding: 12px 18px;">
+          <div style="font-weight: 800; font-size: 0.9rem; color: var(--c-terra); margin-bottom: 2px;">🌟 ГЛАВНОЕ ПРЕИМУЩЕСТВО:</div>
+          <div style="font-size: 0.85rem; color: var(--c-text); line-height: 1.4;">
+            Конкуренты закрывают лишь одну узкую задачу, а «Родныя» ведёт всю белорусскую семью комплексно и строго по законам нашей страны!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- СЛАЙД 14. СТАДИЯ И ПЛАН РАЗВИТИЯ -->
+    <div class="slide" id="slide-14">
+      <div class="slide-header">
+        <div>
+          <span class="pill-cat">Roadmap • Стратегия масштабирования</span>
+          <h2 class="slide-title">Что сделано и куда мы движемся дальше</h2>
+        </div>
+        <div class="slide-num">14 / 15</div>
+      </div>
+      <div class="slide-body" style="flex-direction: column; gap: 10px;">
+        <div class="card" style="display: flex; gap: 14px; align-items: center; padding: 12px 16px;">
+          <div style="background: var(--c-sage-light); color: var(--c-sage-dark); font-weight: 900; font-size: 1.4rem; width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">1</div>
+          <div>
+            <div style="font-size: 0.75rem; font-weight: 800; color: var(--c-sage-dark);">ГОТОВО СЕЙЧАС</div>
+            <div style="font-weight: 800; font-size: 0.95rem; color: var(--c-text);">UI/UX-дизайн и работающий прототип</div>
+            <div style="font-size: 0.8rem; color: var(--c-text-muted);">Разработан весь интерфейс, собран MVP на rodnya1.vercel.app с демо-профилем и базой нормативов РБ.</div>
+          </div>
+        </div>
+
+        <div class="card" style="display: flex; gap: 14px; align-items: center; padding: 12px 16px;">
+          <div style="background: var(--c-terra-light); color: var(--c-terra); font-weight: 900; font-size: 1.4rem; width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">2</div>
+          <div>
+            <div style="font-size: 0.75rem; font-weight: 800; color: var(--c-terra);">БЛИЖАЙШИЙ ШАГ</div>
+            <div style="font-weight: 800; font-size: 0.95rem; color: var(--c-text);">Telegram-бот и полный перенос кода</div>
+            <div style="font-size: 0.8rem; color: var(--c-text-muted);">Перенос обновлённого дизайна в продакшн и запуск отдельного Telegram-бота «Родныя» для быстрого входа.</div>
+          </div>
+        </div>
+
+        <div class="card" style="display: flex; gap: 14px; align-items: center; padding: 12px 16px;">
+          <div style="background: #EEF2FF; color: #3B60E4; font-weight: 900; font-size: 1.4rem; width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">3</div>
+          <div>
+            <div style="font-size: 0.75rem; font-weight: 800; color: #3B60E4);">БЕЗОПАСНОСТЬ И ТЕСТ</div>
+            <div style="font-weight: 800; font-size: 0.95rem; color: var(--c-text);">Защита персональных данных и фокус-группа</div>
+            <div style="font-size: 0.8rem; color: var(--c-text-muted);">Размещение в контуре beCloud по Закону РБ № 99-З; закрытое тестирование на фокус-группе молодых семей.</div>
+          </div>
+        </div>
+
+        <div class="card" style="display: flex; gap: 14px; align-items: center; padding: 12px 16px;">
+          <div style="background: var(--c-card-warm); color: var(--c-text); font-weight: 900; font-size: 1.4rem; width: 44px; height: 44px; border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">4</div>
+          <div>
+            <div style="font-size: 0.75rem; font-weight: 800; color: var(--c-text-muted);">МАСШТАБИРОВАНИЕ</div>
+            <div style="font-weight: 800; font-size: 0.95rem; color: var(--c-text);">Вся Беларусь при поддержке ОО «БРСМ»</div>
+            <div style="font-size: 0.8rem; color: var(--c-text-muted);">100% бесплатный доступ; размещение QR-кодов в женских консультациях, роддомах, ЗАГСах и ТЦСОН во всех регионах.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- СЛАЙД 15. КОМАНДА И ФИНАЛ -->
+    <div class="slide" id="slide-15">
+      <div style="background: var(--c-sage-light); border: 1.5px solid var(--c-sage); padding: 12px 20px; border-radius: 10px; text-align: center; margin-bottom: 16px;">
+        <h2 style="font-size: 1.45rem; font-weight: 900; color: var(--c-sage-dark);">Счастливая женщина — крепкая семья — сильная Беларусь!</h2>
+      </div>
+      <div class="slide-body">
+        <div class="card" style="flex: 1.5; display: flex; flex-direction: column; justify-content: space-between;">
+          <div style="font-size: 1.05rem; font-weight: 800; color: var(--c-text); margin-bottom: 8px;">Команда проекта (УО «ГГМК», группа РП-31):</div>
+
+          <div style="display: flex; flex-direction: column; gap: 10px;">
+            <div style="background: var(--c-card-warm); padding: 10px 14px; border-radius: 8px; border-left: 3px solid var(--c-sage-dark);">
+              <div style="font-weight: 800; font-size: 0.95rem;">Юлия Емельяненко</div>
+              <div style="font-size: 0.8rem; font-weight: 700; color: var(--c-terra);">Тимлид, системная архитектура, аналитика и разработка</div>
+              <div style="font-size: 0.75rem; color: var(--c-text-muted);">База данных, алгоритмы калькуляторов выплат РБ, интеграция API, Next.js</div>
+            </div>
+
+            <div style="background: var(--c-card-warm); padding: 10px 14px; border-radius: 8px; border-left: 3px solid var(--c-terra);">
+              <div style="font-weight: 800; font-size: 0.95rem;">Анастасия Гречко</div>
+              <div style="font-size: 0.8rem; font-weight: 700; color: var(--c-terra);">UI/UX-дизайн, пользовательские сценарии и тестирование</div>
+              <div style="font-size: 0.75rem; color: var(--c-text-muted);">Дизайн-система Figma, сценарии заботы, тестирование на фокус-группах</div>
+            </div>
+
+            <div style="background: var(--c-card-warm); padding: 10px 14px; border-radius: 8px;">
+              <div style="font-weight: 800; font-size: 0.95rem;">Елена Владимировна Полякова</div>
+              <div style="font-size: 0.8rem; font-weight: 700; color: var(--c-text-muted);">Руководитель проекта, преподаватель колледжа</div>
+              <div style="font-size: 0.75rem; color: var(--c-text-muted);">Методическое сопровождение, координация и стандарты</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" style="flex: 0.9; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 16px;">
+          <img src="assets_100ideas/qr_rodnya_dashboard.png" style="width: 145px; height: 145px; border-radius: 8px; margin-bottom: 8px;" alt="QR-код дашборд">
+          <div style="font-weight: 800; font-size: 0.82rem; color: var(--c-terra);">rodnya1.vercel.app/dashboard</div>
+          <div style="font-weight: 800; font-size: 0.95rem; color: var(--c-sage-dark); margin-top: 8px;">Спасибо за внимание!</div>
+          <div style="font-size: 0.78rem; color: var(--c-text-muted);">Будем рады ответить на ваши вопросы</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="controls-bar">
+    <button class="ctrl-btn" onclick="prevSlide()">← Назад</button>
+    <div id="slide-indicator" style="font-weight: 700; min-width: 60px; text-align: center;">1 / 15</div>
+    <button class="ctrl-btn" onclick="nextSlide()">Вперёд →</button>
+    <div style="width: 1px; height: 18px; background: rgba(255,255,255,0.2); margin: 0 4px;"></div>
+    <button class="ctrl-btn" onclick="toggleFullScreen()">⛶ На весь экран</button>
+  </div>
+
+  <script>
+    let currentSlide = 1;
+    const totalSlides = 15;
+    const slides = document.querySelectorAll('.slide');
+    const indicator = document.getElementById('slide-indicator');
+
+    function showSlide(index) {
+      if (index < 1) index = 1;
+      if (index > totalSlides) index = totalSlides;
+      slides.forEach((s, idx) => {
+        if (idx === index - 1) s.classList.add('active');
+        else s.classList.remove('active');
+      });
+      currentSlide = index;
+      indicator.textContent = `${currentSlide} / ${totalSlides}`;
+    }
+
+    function nextSlide() { if (currentSlide < totalSlides) showSlide(currentSlide + 1); }
+    function prevSlide() { if (currentSlide > 1) showSlide(currentSlide - 1); }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+      else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') toggleFullScreen();
+    });
+  </script>
+</body>
+</html>

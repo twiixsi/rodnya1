@@ -1,0 +1,736 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>«РОДНЫЯ» — Визуальная презентация | StartUp GSU 2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --c-dark: #15332A;
+      --c-forest: #245B49;
+      --c-emerald: #34785D;
+      --c-mint-light: #E6F3EC;
+      --c-coral: #E58A7D;
+      --c-coral-light: #FDF2EF;
+      --c-bg: #F6F3EE;
+      --c-card: #FFFFFF;
+      --c-text: #1F352E;
+      --c-text-muted: #6B7C77;
+      --c-border: #E3DCD3;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0E221B;
+      color: var(--c-text);
+      font-family: 'Inter', system-ui, sans-serif;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      user-select: none;
+    }
+
+    .deck-wrapper {
+      position: relative;
+      width: 100vw;
+      height: 56.25vw; /* 16:9 */
+      max-height: 100vh;
+      max-width: 177.78vh;
+      background: var(--c-bg);
+      box-shadow: 0 25px 70px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+      border-radius: 8px;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 2.8% 4.5% 3.2%;
+      display: none;
+      flex-direction: column;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .slide.active { display: flex; opacity: 1; }
+
+    /* Modern Slide Header */
+    .slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.8%;
+      padding-bottom: 1%;
+      border-bottom: 1.5px solid var(--c-border);
+      flex-shrink: 0;
+    }
+
+    .pill-category {
+      background: var(--c-mint-light);
+      color: var(--c-emerald);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.5px;
+      padding: 4px 12px;
+      border-radius: 20px;
+      text-transform: uppercase;
+    }
+
+    .slide-title {
+      font-size: 1.6rem;
+      font-weight: 800;
+      color: var(--c-dark);
+      margin-top: 4px;
+    }
+
+    .slide-num {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: white;
+      border: 1px solid var(--c-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: var(--c-dark);
+      font-size: 0.9rem;
+    }
+
+    .slide-body {
+      flex: 1;
+      display: flex;
+      gap: 3%;
+      min-height: 0;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--c-card);
+      border-radius: 12px;
+      border: 1px solid var(--c-border);
+      padding: 14px;
+    }
+
+    /* Hero Slide */
+    .slide-1 {
+      background: linear-gradient(135deg, #132E25 0%, #204E3F 100%);
+      color: white;
+      position: relative;
+    }
+
+    /* Controls Bar */
+    .controls-bar {
+      position: fixed;
+      bottom: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(19, 46, 37, 0.92);
+      backdrop-filter: blur(8px);
+      padding: 8px 18px;
+      border-radius: 40px;
+      color: white;
+      z-index: 1000;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.4);
+      font-size: 0.85rem;
+    }
+
+    .ctrl-btn {
+      background: rgba(255, 255, 255, 0.15);
+      border: none;
+      color: white;
+      padding: 6px 14px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .ctrl-btn:hover { background: rgba(255, 255, 255, 0.28); }
+
+    .timer-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      padding: 4px 12px;
+      background: rgba(0,0,0,0.3);
+      border-radius: 14px;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .timer-badge.danger { color: #FF5252; }
+    .timer-badge.warning { color: #FFC107; }
+
+    /* Mockups */
+    .phone-mockup {
+      border-radius: 16px;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.25);
+      border: 4px solid #1E2925;
+      object-fit: cover;
+    }
+
+    .desktop-mockup {
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+      border: 2px solid var(--c-border);
+      width: 100%;
+      object-fit: cover;
+    }
+
+    /* Comparison Table */
+    .comp-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      background: white;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .comp-table th { background: var(--c-dark); color: white; padding: 8px 10px; text-align: left; }
+    .comp-table th.high { background: var(--c-emerald); text-align: center; }
+    .comp-table td { padding: 8px 10px; border-bottom: 1px solid var(--c-border); }
+    .comp-table tr:nth-child(even) td { background: #FAF7F2; }
+    .comp-table td.center { text-align: center; }
+  </style>
+</head>
+<body>
+
+  <div class="deck-wrapper">
+
+    <!-- SLIDE 1 -->
+    <div class="slide slide-1 active" id="slide-1">
+      <div style="flex: 1.3; display: flex; flex-direction: column; justify-content: center;">
+        <div style="background: rgba(255,255,255,0.12); padding: 5px 14px; border-radius: 20px; font-size: 0.8rem; width: fit-content; margin-bottom: 12px; color: #D2ECE0; font-weight: 600;">
+          ★ Финал StartUp GSU 2026 | Акселератор Space University & ПВТ
+        </div>
+        <div style="display: flex; align-items: center; gap: 14px; margin-bottom: 10px;">
+          <img src="icon-512x512.png" style="width: 64px; height: 64px; border-radius: 14px;" alt="Logo">
+          <h1 style="font-size: 3.8rem; font-weight: 900; letter-spacing: 2px; line-height: 1;">РОДНЫЯ</h1>
+        </div>
+        <div style="font-size: 1.25rem; color: #D8EDE3; line-height: 1.4; max-width: 520px; margin-bottom: 16px;">
+          Единая цифровая экосистема поддержки семьи, материнства и детства в Республике Беларусь
+        </div>
+        <div style="display: inline-block; background: rgba(229,138,125,0.22); border: 1.5px solid var(--c-coral); padding: 8px 20px; border-radius: 30px; font-size: 1.05rem; font-style: italic; font-weight: 700; width: fit-content; margin-bottom: 24px;">
+          «Забота. Поддержка. Будущее»
+        </div>
+        <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+          <span style="background: rgba(255,255,255,0.1); padding: 6px 14px; border-radius: 6px; font-size: 0.82rem; color: #A9DFC7; font-weight: 700;">✔ Готовый MVP (4.8 МБ)</span>
+          <span style="background: rgba(255,255,255,0.1); padding: 6px 14px; border-radius: 6px; font-size: 0.82rem; color: #A9DFC7; font-weight: 700;">✔ Год белорусской женщины</span>
+        </div>
+        <div style="font-size: 0.85rem; color: #95BDB0; line-height: 1.4;">
+          <strong>Команда УО «ГГМК», гр. РП-31:</strong> Юлия Емельяненко (тимлид/dev), Анастасия Гречко (UI/UX) • <strong>Науч. рук.:</strong> Полякова Е.В.
+        </div>
+      </div>
+
+      <!-- Hero Visuals -->
+      <div style="flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 20px;">
+        <img class="phone-mockup" src="glavnayaTel.jpg" style="height: 82%;" alt="Экран приложения">
+        <div style="background: white; border-radius: 14px; padding: 18px; text-align: center; color: var(--c-dark); width: 170px; box-shadow: 0 15px 40px rgba(0,0,0,0.3);">
+          <img src="public/images/qr-prototype.png" style="width: 130px; height: 130px;" alt="QR-код">
+          <div style="font-weight: 800; font-size: 0.78rem; margin-top: 8px;">ОТСКАНИРУЙТЕ</div>
+          <div style="font-size: 0.68rem; color: var(--c-text-muted);">Живой MVP супераппа</div>
+          <div style="background: var(--c-coral); color: white; padding: 4px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; margin-top: 6px;">rodnya.by/prototype</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 2 -->
+    <div class="slide" id="slide-2">
+      <div class="slide-header">
+        <div>
+          <span class="pill-category">Пункт в • Актуальность и рынок</span>
+          <h2 class="slide-title">Проблема, цель и целевая аудитория</h2>
+        </div>
+        <div class="slide-num">02</div>
+      </div>
+      <div style="background: white; border-left: 4px solid var(--c-emerald); border-radius: 6px; padding: 10px 16px; margin-bottom: 14px; font-size: 0.88rem;">
+        <strong>🎯 ЦЕЛЬ:</strong> Укрепление института семьи и поддержка рождаемости в РБ через единую цифровую экосистему для семей и специалистов.
+      </div>
+      <div class="slide-body">
+        <div style="flex: 1.1; display: flex; flex-direction: column; gap: 10px;">
+          <div class="card" style="display: flex; gap: 14px; align-items: center;">
+            <div style="background: var(--c-coral-light); color: var(--c-coral); font-weight: 900; font-size: 1.8rem; width: 65px; height: 65px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-direction: column;">
+              10+ <span style="font-size: 0.55rem; font-weight: 700;">САЙТОВ</span>
+            </div>
+            <div>
+              <div style="font-weight: 800; font-size: 0.95rem; color: var(--c-dark);">Информационный хаос</div>
+              <div style="font-size: 0.78rem; color: var(--c-text-muted);">Выплаты, сады и врачи разбросаны без единого окна.</div>
+            </div>
+          </div>
+
+          <div class="card" style="display: flex; gap: 14px; align-items: center;">
+            <div style="background: var(--c-coral-light); color: var(--c-coral); font-weight: 900; font-size: 1.8rem; width: 65px; height: 65px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-direction: column;">
+              3× <span style="font-size: 0.55rem; font-weight: 700;">СТРЕССА</span>
+            </div>
+            <div>
+              <div style="font-weight: 800; font-size: 0.95rem; color: var(--c-dark);">Стресс и разобщённость</div>
+              <div style="font-size: 0.78rem; color: var(--c-text-muted);">Родители одни в быту, а бабушки оторваны от участия.</div>
+            </div>
+          </div>
+
+          <div class="card" style="display: flex; gap: 14px; align-items: center;">
+            <div style="background: var(--c-coral-light); color: var(--c-coral); font-weight: 900; font-size: 1.8rem; width: 65px; height: 65px; border-radius: 10px; display: flex; align-items: center; justify-content: center; flex-direction: column;">
+              0 <span style="font-size: 0.55rem; font-weight: 700;">ПЛАТФОРМ</span>
+            </div>
+            <div>
+              <div style="font-weight: 800; font-size: 0.95rem; color: var(--c-dark);">Дефицит проверенных экспертов</div>
+              <div style="font-size: 0.78rem; color: var(--c-text-muted);">Нет быстрого выхода на психологов и юристов в кризисе.</div>
+            </div>
+          </div>
+        </div>
+
+        <div style="flex: 1.1; display: flex; flex-direction: column; gap: 10px;">
+          <div class="card" style="border-left: 4px solid var(--c-emerald); flex: 1;">
+            <div style="font-weight: 800; font-size: 0.92rem; color: var(--c-dark); margin-bottom: 6px;">👨‍👩‍👧‍👦 ВСЯ СЕМЬЯ (ПОЛЬЗОВАТЕЛИ B2C)</div>
+            <div style="font-size: 0.8rem; color: var(--c-text); line-height: 1.45;">
+              • <strong>Будущие мамы:</strong> календарь по неделям, клинические протоколы Минздрава РБ.<br>
+              • <strong>Молодые родители:</strong> калькулятор пособий, таймеры сна, прививки.<br>
+              • <strong>Бабушки и дедушки:</strong> общий семейный доступ к фотодневнику и заботе.
+            </div>
+          </div>
+
+          <div class="card" style="border-left: 4px solid var(--c-coral); flex: 1;">
+            <div style="font-weight: 800; font-size: 0.92rem; color: var(--c-dark); margin-bottom: 6px;">🩺 ВРАЧИ И ЭКСПЕРТЫ (ПАРТНЁРЫ B2B)</div>
+            <div style="font-size: 0.8rem; color: var(--c-text); line-height: 1.45;">
+              • Педиатры, психологи, юристы и логопеды Беларуси.<br>
+              • Удобный личный кабинет для записей и онлайн-консультаций.<br>
+              • Легальный доход и постоянный поток проверенных пациентов.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 3 -->
+    <div class="slide" id="slide-3">
+      <div class="slide-header">
+        <div>
+          <span class="pill-category">Пункт б • Продукт и функционал</span>
+          <h2 class="slide-title">Суть решения — семейный суперапп «Родныя»</h2>
+        </div>
+        <div class="slide-num">03</div>
+      </div>
+      <div class="slide-body">
+        <div style="flex: 1.1; display: flex; flex-direction: column; gap: 8px;">
+          <div class="card" style="padding: 10px 14px;">
+            <div style="font-weight: 800; font-size: 0.88rem; color: var(--c-dark);">💰 Навигатор льгот и пособий</div>
+            <div style="font-size: 0.74rem; color: var(--c-text-muted);">Калькулятор выплат РБ (БПМ 437.80 BYN, семейный капитал 31 426 BYN).</div>
+          </div>
+          <div class="card" style="padding: 10px 14px;">
+            <div style="font-weight: 800; font-size: 0.88rem; color: var(--c-dark);">🩺 Здоровое поколение</div>
+            <div style="font-size: 0.74rem; color: var(--c-text-muted);">Календарь беременности Минздрава РБ, прививки, таймеры сна/кормлений.</div>
+          </div>
+          <div class="card" style="padding: 10px 14px;">
+            <div style="font-weight: 800; font-size: 0.88rem; color: var(--c-dark);">🗺️ Социальный гид</div>
+            <div style="font-size: 0.74rem; color: var(--c-text-muted);">Интерактивная карта: детсады со свободными местами, поликлиники, пандусы.</div>
+          </div>
+          <div class="card" style="padding: 10px 14px;">
+            <div style="font-weight: 800; font-size: 0.88rem; color: var(--c-dark);">🛡️ Семейный щит & SOS</div>
+            <div style="font-size: 0.74rem; color: var(--c-text-muted);">Кнопка SOS, психологи и горячие линии РБ (8-801-100-8801) в 1 клик.</div>
+          </div>
+          <div class="card" style="padding: 10px 14px;">
+            <div style="font-weight: 800; font-size: 0.88rem; color: var(--c-dark);">📁 Цифровая папка семьи</div>
+            <div style="font-size: 0.74rem; color: var(--c-text-muted);">Чек-лист документов («Декрет без бюрократии») и фотодневник малыша.</div>
+          </div>
+          <div class="card" style="padding: 10px 14px;">
+            <div style="font-weight: 800; font-size: 0.88rem; color: var(--c-dark);">🤖 Умный ИИ-помощник</div>
+            <div style="font-size: 0.74rem; color: var(--c-text-muted);">Консультант 24/7 по законодательству РБ + будущий бот в Telegram.</div>
+          </div>
+        </div>
+
+        <!-- 2 Visual Mockups -->
+        <div style="flex: 1.2; display: flex; flex-direction: column; gap: 12px;">
+          <div style="position: relative;">
+            <img class="desktop-mockup" src="calculatorPC.jpg" style="height: 180px;" alt="Десктоп калькулятор">
+            <span style="position: absolute; top: 10px; left: 10px; background: var(--c-dark); color: white; padding: 3px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 700;">ВЕБ-ПОРТАЛ: РАСЧЁТ ВЫПЛАТ РБ</span>
+          </div>
+          <div style="display: flex; gap: 12px; justify-content: center;">
+            <img class="phone-mockup" src="glavnayaTel.jpg" style="height: 140px;" alt="Телефон главная">
+            <img class="phone-mockup" src="calculatorTel.jpg" style="height: 140px;" alt="Телефон калькулятор">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 4 -->
+    <div class="slide" id="slide-4">
+      <div class="slide-header">
+        <div>
+          <span class="pill-category">Пункты г, д • Инновационность и Архитектура</span>
+          <h2 class="slide-title">Новизна, удержание пользователей и техническая база</h2>
+        </div>
+        <div class="slide-num">04</div>
+      </div>
+      <div class="slide-body">
+        <div style="flex: 1.3; display: flex; flex-direction: column; gap: 10px;">
+          <div class="card" style="border-left: 4px solid var(--c-emerald);">
+            <div style="font-size: 0.72rem; font-weight: 800; color: var(--c-emerald); text-transform: uppercase;">Впервые в Беларуси</div>
+            <div style="font-weight: 800; font-size: 0.92rem; color: var(--c-dark); margin: 2px 0;">Комплексная экосистема 4-в-1</div>
+            <div style="font-size: 0.78rem; color: var(--c-text-muted);">Финансы, медицина, право и быт объединены для всех поколений семьи.</div>
+          </div>
+
+          <div class="card" style="border-left: 4px solid var(--c-coral);">
+            <div style="font-size: 0.72rem; font-weight: 800; color: var(--c-coral); text-transform: uppercase;">Retention & Геймификация</div>
+            <div style="font-weight: 800; font-size: 0.92rem; color: var(--c-dark); margin: 2px 0;">Ежедневные привычки и «сердечки»</div>
+            <div style="font-size: 0.78rem; color: var(--c-text-muted);">Утренние подсказки дня, семейный доступ и баллы на скидки белорусских партнеров.</div>
+          </div>
+
+          <div class="card" style="border-left: 4px solid var(--c-forest);">
+            <div style="font-size: 0.72rem; font-weight: 800; color: var(--c-forest); text-transform: uppercase;">Мобильность и Офлайн</div>
+            <div style="font-weight: 800; font-size: 0.92rem; color: var(--c-dark); margin: 2px 0;">PWA + легкий APK (4.8 МБ)</div>
+            <div style="font-size: 0.78rem; color: var(--c-text-muted);">Установка на iOS/Android в 1 клик. SOS-номера доступны даже без интернета!</div>
+          </div>
+
+          <div class="card" style="border-left: 4px solid var(--c-dark);">
+            <div style="font-size: 0.72rem; font-weight: 800; color: var(--c-dark); text-transform: uppercase;">Безопасность данных РБ</div>
+            <div style="font-weight: 800; font-size: 0.92rem; color: var(--c-dark); margin: 2px 0;">Закон № 99-З & Требования ОАЦ</div>
+            <div style="font-size: 0.78rem; color: var(--c-text-muted);">Supabase PostgreSQL (26+ таблиц), RLS-политики, хостинг в облаке beCloud.</div>
+          </div>
+        </div>
+
+        <!-- 2 Visual Mockups -->
+        <div style="flex: 1; display: flex; gap: 14px; justify-content: center; align-items: center;">
+          <img class="phone-mockup" src="beremennostTel.jpg" style="height: 92%;" alt="Беременность">
+          <img class="phone-mockup" src="sosTel.jpg" style="height: 92%;" alt="SOS чат">
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 5 -->
+    <div class="slide" id="slide-5">
+      <div class="slide-header">
+        <div>
+          <span class="pill-category">Пункт е • Анализ рынка</span>
+          <h2 class="slide-title">Сравнение с аналогами в Беларуси и мире</h2>
+        </div>
+        <div class="slide-num">05</div>
+      </div>
+      <div class="slide-body">
+        <div style="flex: 1.4; display: flex; flex-direction: column; justify-content: space-between;">
+          <table class="comp-table">
+            <thead>
+              <tr>
+                <th>Критерий / Функция</th>
+                <th style="text-align: center;">Аналоги в РБ</th>
+                <th style="text-align: center;">Зарубежные (Flo)</th>
+                <th class="high">«РОДНЫЯ»</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Калькулятор пособий РБ</strong></td>
+                <td class="center" style="color: #B45309;">Частично</td>
+                <td class="center" style="color: #DC2626;">❌ Нет</td>
+                <td class="center" style="color: var(--c-dark); font-weight: 800; background: var(--c-mint-light);">✔ ДА (актуально)</td>
+              </tr>
+              <tr>
+                <td><strong>Трекер беременности</strong></td>
+                <td class="center" style="color: #B45309;">Частично</td>
+                <td class="center" style="color: #16A34A;">✔ Да</td>
+                <td class="center" style="color: var(--c-dark); font-weight: 800; background: var(--c-mint-light);">✔ ДА (по Минздраву)</td>
+              </tr>
+              <tr>
+                <td><strong>Карта мест в садах РБ</strong></td>
+                <td class="center" style="color: #DC2626;">❌ Нет</td>
+                <td class="center" style="color: #DC2626;">❌ Нет</td>
+                <td class="center" style="color: var(--c-dark); font-weight: 800; background: var(--c-mint-light);">✔ ДА (Leaflet)</td>
+              </tr>
+              <tr>
+                <td><strong>Кризисный SOS-чат РБ</strong></td>
+                <td class="center" style="color: #B45309;">Линии по тел.</td>
+                <td class="center" style="color: #DC2626;">❌ Нет</td>
+                <td class="center" style="color: var(--c-dark); font-weight: 800; background: var(--c-mint-light);">✔ ДА (в 1 клик)</td>
+              </tr>
+              <tr>
+                <td><strong>ИИ по законам Беларуси</strong></td>
+                <td class="center" style="color: #DC2626;">❌ Нет</td>
+                <td class="center" style="color: #B45309;">Базовый</td>
+                <td class="center" style="color: var(--c-dark); font-weight: 800; background: var(--c-mint-light);">✔ ДА (24/7 + бот)</td>
+              </tr>
+              <tr>
+                <td><strong>Семейный мульти-доступ</strong></td>
+                <td class="center" style="color: #DC2626;">❌ Нет</td>
+                <td class="center" style="color: #DC2626;">❌ Нет</td>
+                <td class="center" style="color: var(--c-dark); font-weight: 800; background: var(--c-mint-light);">✔ ДА (мама+папа+бабушка)</td>
+              </tr>
+            </tbody>
+          </table>
+
+          <div class="card" style="border-left: 4px solid var(--c-coral); padding: 10px 14px;">
+            <div style="font-weight: 800; font-size: 0.84rem; color: var(--c-coral);">ГЛАВНОЕ ПРЕИМУЩЕСТВО:</div>
+            <div style="font-size: 0.78rem; color: var(--c-text); line-height: 1.35;">
+              Конкуренты закрывают лишь 1 узкую задачу (только цикл или только сухие статьи), а «Родныя» ведёт всю семью комплексно и строго по законам Беларуси.
+            </div>
+          </div>
+        </div>
+
+        <!-- Real Map Visual -->
+        <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center;">
+          <img class="desktop-mockup" src="infrastr.jpg" style="height: 250px; object-fit: cover;" alt="Интерактивная карта">
+          <div style="font-size: 0.72rem; color: var(--c-text-muted); font-weight: 700; margin-top: 6px;">Уникальная карта детсадов со свободными местами</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 6 -->
+    <div class="slide" id="slide-6">
+      <div class="slide-header">
+        <div>
+          <span class="pill-category">Пункт ё • Финансовый план</span>
+          <h2 class="slide-title">Затраты на реализацию и пилотный запуск</h2>
+        </div>
+        <div class="slide-num">06</div>
+      </div>
+      <div class="slide-body" style="flex-direction: column;">
+        <div style="display: flex; gap: 16px; margin-bottom: 14px;">
+          <div class="card" style="flex: 1; border-left: 5px solid var(--c-emerald); padding: 16px;">
+            <div style="font-size: 0.8rem; font-weight: 800; color: var(--c-text-muted); text-transform: uppercase;">Разработка MVP</div>
+            <div style="font-size: 2.8rem; font-weight: 900; color: var(--c-emerald); line-height: 1.1; margin: 4px 0;">0 BYN</div>
+            <div style="font-size: 0.76rem; color: var(--c-text-muted);">Архитектура, дизайн и код созданы силами команды УО «ГГМК»</div>
+          </div>
+
+          <div class="card" style="flex: 1; background: var(--c-dark); color: white; padding: 16px;">
+            <div style="font-size: 0.8rem; font-weight: 800; color: #A3C2B6; text-transform: uppercase;">Бюджет пилота (3 месяца в Гомеле)</div>
+            <div style="font-size: 2.8rem; font-weight: 900; color: #FFFFFF; line-height: 1.1; margin: 4px 0;">450 – 600 BYN</div>
+            <div style="font-size: 0.76rem; color: #C9E6D8;">Сверхнизкий порог входа для масштабного социального эффекта</div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+          <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 18px;">
+            <div>
+              <div style="font-weight: 800; font-size: 0.92rem; color: var(--c-dark);">🖥️ Белорусский облачный хостинг beCloud / hoster.by</div>
+              <div style="font-size: 0.76rem; color: var(--c-text-muted);">Размещение в защищенном контуре по требованиям ОАЦ</div>
+            </div>
+            <div style="font-weight: 800; font-size: 1rem; color: var(--c-dark); background: var(--c-mint-light); padding: 6px 14px; border-radius: 8px;">
+              ~40–60 BYN / мес.
+            </div>
+          </div>
+
+          <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 18px;">
+            <div>
+              <div style="font-weight: 800; font-size: 0.92rem; color: var(--c-dark);">🤖 API умного ИИ-консультанта</div>
+              <div style="font-size: 0.76rem; color: var(--c-text-muted);">Круглосуточные ответы по базе нормативно-правовых актов Беларуси</div>
+            </div>
+            <div style="font-weight: 800; font-size: 1rem; color: var(--c-dark); background: var(--c-mint-light); padding: 6px 14px; border-radius: 8px;">
+              ~50–80 BYN / мес.
+            </div>
+          </div>
+
+          <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 12px 18px;">
+            <div>
+              <div style="font-weight: 800; font-size: 0.92rem; color: var(--c-dark);">🖨️ Полиграфия с QR-кодами (разово на пилот в Гомеле)</div>
+              <div style="font-size: 0.76rem; color: var(--c-text-muted);">Плакаты и стикеры для женских консультаций, ЗАГСов и ТЦСОН</div>
+            </div>
+            <div style="font-weight: 800; font-size: 1rem; color: var(--c-coral); background: var(--c-coral-light); padding: 6px 14px; border-radius: 8px;">
+              ~150–200 BYN (разово)
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 7 -->
+    <div class="slide" id="slide-7">
+      <div class="slide-header">
+        <div>
+          <span class="pill-category">Пункт ж • Бизнес-модель и окупаемость</span>
+          <h2 class="slide-title">Экономическое обоснование и модель монетизации</h2>
+        </div>
+        <div class="slide-num">07</div>
+      </div>
+      <div class="slide-body">
+        <div style="flex: 1.3; display: flex; flex-direction: column;">
+          <div style="background: var(--c-mint-light); padding: 6px 14px; border-radius: 6px; font-size: 0.8rem; font-weight: 800; color: var(--c-dark); margin-bottom: 10px;">
+            🌿 БАЗОВЫЙ ПРИНЦИП: Для семей все основные функции на 100% БЕСПЛАТНЫ
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px;">
+              <span style="font-weight: 700; font-size: 0.84rem;">1. B2B-подписка детсадов и клиник на карте</span>
+              <span style="font-weight: 800; font-size: 0.86rem; color: var(--c-emerald);">50–100 BYN / мес.</span>
+            </div>
+            <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px;">
+              <span style="font-weight: 700; font-size: 0.84rem;">2. Комиссия с онлайн-записи к экспертам</span>
+              <span style="font-weight: 800; font-size: 0.86rem; color: var(--c-emerald);">10–15% с заказа</span>
+            </div>
+            <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px;">
+              <span style="font-weight: 700; font-size: 0.84rem;">3. Нативная CPA-реклама детских товаров РБ</span>
+              <span style="font-weight: 800; font-size: 0.86rem; color: var(--c-emerald);">CPA / CPT</span>
+            </div>
+            <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px;">
+              <span style="font-weight: 700; font-size: 0.84rem;">4. Freemium «Родныя+» (облачный фотоархив)</span>
+              <span style="font-weight: 800; font-size: 0.86rem; color: var(--c-emerald);">5–7 BYN / мес.</span>
+            </div>
+            <div class="card" style="display: flex; justify-content: space-between; align-items: center; padding: 10px 14px;">
+              <span style="font-weight: 700; font-size: 0.84rem;">5. Корпоративные соцпакеты для компаний</span>
+              <span style="font-weight: 800; font-size: 0.86rem; color: var(--c-emerald);">B2B контракты</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Economics Dashboard -->
+        <div style="flex: 1; background: var(--c-dark); border-radius: 12px; padding: 20px; color: white; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div style="font-size: 0.75rem; text-transform: uppercase; color: #A3C2B6; font-weight: 800;">Окупаемость</div>
+            <div style="margin-top: 14px; background: rgba(255,255,255,0.08); padding: 14px; border-radius: 10px; border-left: 4px solid #C9E6D8;">
+              <div style="font-size: 0.72rem; color: #B2D8C7;">ТОЧКА БЕЗУБЫТОЧНОСТИ:</div>
+              <div style="font-size: 1.8rem; font-weight: 900; color: #FFFFFF; margin: 2px 0;">ВСЕГО 3 ПАРТНЁРА</div>
+              <div style="font-size: 0.72rem; color: #DCEBE3; line-height: 1.3;">Ежемесячные расходы 120-140 BYN окупаются подключением всего 3 коммерческих организаций Гомеля!</div>
+            </div>
+          </div>
+
+          <div style="background: var(--c-coral); padding: 14px; border-radius: 10px; color: white;">
+            <div style="font-size: 0.72rem; color: rgba(255,255,255,0.9);">ПРОГНОЗ ВЫРУЧКИ ПО РБ:</div>
+            <div style="font-size: 1.6rem; font-weight: 900; margin: 2px 0;">4 000 – 7 000 BYN</div>
+            <div style="font-size: 0.72rem; line-height: 1.3;">в месяц при выходе на 50–80 партнеров по Беларуси.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SLIDE 8 -->
+    <div class="slide" id="slide-8">
+      <div class="slide-header">
+        <div>
+          <span class="pill-category">Пункты з, и • Команда и Стратегия</span>
+          <h2 class="slide-title">Команда проекта и план развития (Roadmap)</h2>
+        </div>
+        <div class="slide-num">08</div>
+      </div>
+      <div class="slide-body">
+        <div style="flex: 1.1; display: flex; flex-direction: column; gap: 8px;">
+          <div style="font-weight: 800; font-size: 0.92rem; color: var(--c-dark);">КОМАНДА УО «ГГМК» (РП-31):</div>
+
+          <div class="card" style="border-left: 4px solid var(--c-emerald); padding: 10px 14px;">
+            <div style="font-weight: 800; font-size: 0.95rem; color: var(--c-dark);">Юлия Емельяненко</div>
+            <div style="font-size: 0.76rem; font-weight: 700; color: var(--c-emerald);">Тимлид, Архитектор, Full-stack Dev</div>
+            <div style="font-size: 0.72rem; color: var(--c-text-muted);">База Supabase, логика калькуляторов выплат, API.</div>
+          </div>
+
+          <div class="card" style="border-left: 4px solid var(--c-coral); padding: 10px 14px;">
+            <div style="font-weight: 800; font-size: 0.95rem; color: var(--c-dark);">Анастасия Гречко</div>
+            <div style="font-size: 0.76rem; font-weight: 700; color: var(--c-coral);">Lead UI/UX-дизайнер, QA-тестировщик</div>
+            <div style="font-size: 0.72rem; color: var(--c-text-muted);">Дизайн-система Figma, сценарии взаимодействия.</div>
+          </div>
+
+          <div class="card" style="padding: 10px 14px;">
+            <div style="font-weight: 800; font-size: 0.95rem; color: var(--c-dark);">Елена Владимировна Полякова</div>
+            <div style="font-size: 0.76rem; font-weight: 700; color: var(--c-dark);">Научный руководитель проекта</div>
+            <div style="font-size: 0.72rem; color: var(--c-text-muted);">Методическое сопровождение и координация.</div>
+          </div>
+        </div>
+
+        <div style="flex: 1.1; display: flex; flex-direction: column; gap: 8px;">
+          <div style="font-weight: 800; font-size: 0.92rem; color: var(--c-dark);">ДОРОЖНАЯ КАРТА (ROADMAP):</div>
+
+          <div class="card" style="border-left: 4px solid var(--c-coral); padding: 8px 12px;">
+            <div style="font-size: 0.72rem; font-weight: 800; color: var(--c-coral);">1. СЕЙЧАС • ФИНАЛ STARTUP GSU 2026</div>
+            <div style="font-weight: 800; font-size: 0.84rem; color: var(--c-dark);">MVP готов к пилотированию и внедрению</div>
+          </div>
+
+          <div class="card" style="padding: 8px 12px;">
+            <div style="font-size: 0.72rem; font-weight: 800; color: var(--c-emerald);">2. ДЕКАБРЬ 2026 • ПИЛОТ В Г. ГОМЕЛЕ</div>
+            <div style="font-weight: 800; font-size: 0.84rem; color: var(--c-dark);">QR-стенды в консультациях + Telegram-бот</div>
+          </div>
+
+          <div class="card" style="padding: 8px 12px;">
+            <div style="font-size: 0.72rem; font-weight: 800; color: var(--c-emerald);">3. I КВ. 2027 • ПЕРВЫЕ 20 ПАРТНЁРОВ</div>
+            <div style="font-weight: 800; font-size: 0.84rem; color: var(--c-dark);">Выход на окупаемость, масштабирование на Брест</div>
+          </div>
+
+          <div class="card" style="padding: 8px 12px;">
+            <div style="font-size: 0.72rem; font-weight: 800; color: var(--c-emerald);">4. II КВ. 2027 • СТАРТАП-ФИНАЛ В ПВТ</div>
+            <div style="font-weight: 800; font-size: 0.84rem; color: var(--c-dark);">Защита проекта на «StartUp Generation» в Минске</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Floating Control Bar -->
+  <div class="controls-bar">
+    <button class="ctrl-btn" onclick="prevSlide()">← Назад</button>
+    <div id="slide-indicator" style="font-weight: 700; min-width: 50px; text-align: center;">1 / 8</div>
+    <button class="ctrl-btn" onclick="nextSlide()">Вперёд →</button>
+    
+    <div style="width: 1px; height: 18px; background: rgba(255,255,255,0.2); margin: 0 4px;"></div>
+
+    <div class="timer-badge" id="timer-badge" onclick="toggleTimer()" title="Кликните для запуска таймера 3:00">
+      ⏱️ <span id="timer-display">03:00</span>
+    </div>
+
+    <button class="ctrl-btn" onclick="toggleFullScreen()">⛶ На весь экран</button>
+  </div>
+
+  <script>
+    let currentSlide = 1;
+    const totalSlides = 8;
+    const slides = document.querySelectorAll('.slide');
+    const indicator = document.getElementById('slide-indicator');
+
+    function showSlide(index) {
+      if (index < 1) index = 1;
+      if (index > totalSlides) index = totalSlides;
+      slides.forEach((s, idx) => {
+        if (idx === index - 1) s.classList.add('active');
+        else s.classList.remove('active');
+      });
+      currentSlide = index;
+      indicator.textContent = `${currentSlide} / ${totalSlides}`;
+    }
+
+    function nextSlide() { if (currentSlide < totalSlides) showSlide(currentSlide + 1); }
+    function prevSlide() { if (currentSlide > 1) showSlide(currentSlide - 1); }
+
+    function toggleFullScreen() {
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') { e.preventDefault(); nextSlide(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); prevSlide(); }
+      else if (e.key === 'f' || e.key === 'F' || e.key === 'а' || e.key === 'А') toggleFullScreen();
+    });
+
+    let timerSeconds = 180;
+    let timerInterval = null;
+    let isTimerRunning = false;
+    const timerDisplay = document.getElementById('timer-display');
+    const timerBadge = document.getElementById('timer-badge');
+
+    function updateTimer() {
+      const mins = Math.floor(timerSeconds / 60);
+      const secs = timerSeconds % 60;
+      timerDisplay.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      if (timerSeconds <= 30) { timerBadge.classList.add('danger'); }
+      else if (timerSeconds <= 60) { timerBadge.classList.add('warning'); }
+    }
+
+    function toggleTimer() {
+      if (isTimerRunning) { clearInterval(timerInterval); isTimerRunning = false; }
+      else {
+        isTimerRunning = true;
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) { timerSeconds--; updateTimer(); }
+          else { clearInterval(timerInterval); isTimerRunning = false; }
+        }, 1000);
+      }
+    }
+  </script>
+</body>
+</html>

@@ -34,6 +34,7 @@ import {
 } from 'lucide-react';
 import { Header, BrandLogo } from '@/components/Header';
 import { Footer } from '@/components/layout/footer';
+import { FamilyTreeGame } from '@/components/games/family-tree-game';
 import { useApp } from '@/lib/context/app-context';
 import { MOCK_ARTICLES } from '@/lib/supabase/mock-data';
 
@@ -63,13 +64,15 @@ export default function DashboardPage() {
     completedChecklistItems, 
     favorites, 
     institutions, 
-    setIsDownloadModalOpen 
+    setIsDownloadModalOpen,
+    heartsBalance 
   } = useApp();
 
   const [showEditProfileModal, setShowEditProfileModal] = useState(false);
   const [showAddChildModal, setShowAddChildModal] = useState(false);
   const [showInviteModal, setShowInviteModal] = useState(false);
   const [showPregnancyModal, setShowPregnancyModal] = useState(false);
+  const [showHeartsModal, setShowHeartsModal] = useState(false);
 
   // Profile edit form state
   const [editName, setEditName] = useState(user?.full_name || 'Анна Ковалёва');
@@ -229,20 +232,23 @@ export default function DashboardPage() {
                       </span>
                       <div className="text-xs font-bold text-[#1E3029] flex items-center gap-1 leading-tight">
                         <span>Ваши сердечки:</span>
-                        <span className="text-[#208253] font-black text-sm">120</span>
+                        <span className="text-[#208253] font-black text-sm">{heartsBalance}</span>
                         <Heart className="w-3.5 h-3.5 fill-[#E58A7D] text-[#E58A7D] shrink-0 inline" />
                       </div>
                     </div>
                   </div>
 
                   <button
-                    onClick={() => alert('Обмен бонусных сердечек на скидки в аптеках-партнерах, магазинах «Буслік» и развивающих центрах')}
+                    onClick={() => setShowHeartsModal(true)}
                     className="px-3 py-1.5 rounded-xl bg-[#208253] hover:bg-[#196b44] text-white text-[10.5px] font-bold shrink-0 transition-colors cursor-pointer shadow-2xs active:scale-95"
                   >
                     Обменять на скидки
                   </button>
                 </div>
               </div>
+
+              {/* МИНИ-ИГРА: Вырасти семейное дерево */}
+              <FamilyTreeGame />
 
 
               {/* БЛОК «МОЯ СЕМЬЯ»: Карточка семейного доступа,
@@ -543,7 +549,10 @@ export default function DashboardPage() {
 
           {/* Сетка десктопного дашборда */}
           {user && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <>
+              <FamilyTreeGame />
+
+              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               
               {/* Левая колонка (7 из 12) */}
               <div className="lg:col-span-7 space-y-6">
@@ -662,6 +671,7 @@ export default function DashboardPage() {
               </div>
 
             </div>
+            </>
           )}
 
         </div>
@@ -946,6 +956,47 @@ export default function DashboardPage() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* Модальное окно программы «Сердечки» */}
+      {showHeartsModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+          <div className="bg-[#FFFDF9] rounded-3xl max-w-sm w-full p-6 border border-[#F0E4D7] shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-[#F0E4D7] pb-3">
+              <div className="flex items-center gap-2 text-sm font-bold text-[#1E3029]">
+                <Heart className="w-5 h-5 fill-[#E58A7D] text-[#E58A7D]" />
+                <span>Бонусные сердечки</span>
+              </div>
+              <button
+                onClick={() => setShowHeartsModal(false)}
+                className="p-1.5 rounded-full hover:bg-[#F5ECE1] text-[#6B7C77] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs text-[#283D38] leading-relaxed">
+              <div className="bg-[#FEECEB] border border-[#F8DDD4] rounded-2xl p-3.5 flex items-center justify-between">
+                <span className="font-semibold text-[#556862]">Ваш текущий баланс:</span>
+                <span className="text-base font-black text-[#C56557]">{heartsBalance} ❤️</span>
+              </div>
+              <p>
+                Сердечки начисляются за ежедневную заботу о семейном дереве (+10 ❤️) и сбор сумки в роддом (+20 ❤️).
+              </p>
+              <p className="text-[#6B7C77]">
+                На этапе масштабирования платформы сердечки можно будет обменивать на скидки у партнёров (детские магазины, аптеки, развивающие центры).
+              </p>
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setShowHeartsModal(false)}
+              className="w-full py-2.5 rounded-xl bg-[#208253] hover:bg-[#196b44] text-white font-bold text-xs cursor-pointer"
+            >
+              Понятно
+            </button>
           </div>
         </div>
       )}

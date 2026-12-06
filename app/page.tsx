@@ -40,7 +40,7 @@ import { useApp } from '@/lib/context/app-context';
 import { Header } from '@/components/Header';
 
 export default function HomePage() {
-  const { user, setIsDownloadModalOpen, loadDemoData, setIsWelcomeAuthModalOpen } = useApp();
+  const { user, setIsDownloadModalOpen } = useApp();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -105,59 +105,38 @@ export default function HomePage() {
       {/* 1. Шапка мобильного приложения и выдвижная шторка Drawer */}
       <Header mode="mobile" />
 
-      {/* 2. Блок приветствия (условный: только при наличии пользователя либо чистый гостевой баннер) */}
-      {user ? (
-        <div className="bg-[#FFFDF9] rounded-3xl p-4 border border-[#F0E4D7] shadow-2xs flex items-center justify-between relative overflow-hidden">
-          <div className="flex items-center gap-3.5 z-10 min-w-0">
-            <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow-xs shrink-0 bg-[#E5EFE3]">
-              <img 
-                src={user.avatar_url || "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80"} 
-                alt={user.full_name} 
-                className="w-full h-full object-cover"
-              />
-            </div>
-            <div className="min-w-0">
+      {/* 2. Блок приветствия: Аватар Анны слева, теплый текст справа, веточка на фоне */}
+      <div className="bg-[#FFFDF9] rounded-3xl p-4 border border-[#F0E4D7] shadow-2xs flex items-center justify-between relative overflow-hidden">
+        <div className="flex items-center gap-3.5 z-10 min-w-0">
+          <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-white shadow-xs shrink-0 bg-[#E5EFE3]">
+            <img 
+              src={user?.avatar_url || "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80"} 
+              alt="Анна" 
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
               <h2 className="text-base font-bold text-[#283D38] truncate">
-                Добрый день, {user.full_name.split(' ')[0]}!
+                Добрый день, {user?.full_name?.split(' ')[0] || 'Анна'}!
               </h2>
-              <p className="text-xs text-[#6B7C77] mt-0.5 font-medium">
-                Пусть каждый день приносит радость! ♡
-              </p>
+              <Link
+                href="/login"
+                className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF5F0] text-[#34785D] shrink-0"
+              >
+                Демо-профиль
+              </Link>
             </div>
-          </div>
-          
-          <div className="w-14 h-14 opacity-35 shrink-0 pointer-events-none">
-            <Image src="/images/botanical-branch.svg" alt="" width={56} height={56} />
+            <p className="text-xs text-[#6B7C77] mt-0.5 font-medium">
+              Пусть каждый день приносит радость! ♡
+            </p>
           </div>
         </div>
-      ) : (
-        <div className="bg-[#FFFDF9] rounded-3xl p-4 border border-[#F0E4D7] shadow-2xs flex items-center justify-between relative overflow-hidden">
-          <div className="flex items-center gap-3 z-10 min-w-0">
-            <div className="w-12 h-12 rounded-2xl bg-[#EAF5F0] border border-[#CDE5D9] flex items-center justify-center shrink-0">
-              <img 
-                src="/assistant-avatar.png" 
-                alt="Родныя" 
-                className="w-8 h-8 object-contain"
-              />
-            </div>
-            <div className="min-w-0">
-              <h2 className="text-sm font-extrabold text-[#283D38] leading-tight">
-                Добро пожаловать в «Родныя»!
-              </h2>
-              <p className="text-[11px] text-[#6B7C77] mt-0.5 font-medium leading-tight">
-                Единая господдержка семей Беларуси ♡
-              </p>
-            </div>
-          </div>
-          
-          <button
-            onClick={() => setIsWelcomeAuthModalOpen(true)}
-            className="px-3 py-1.5 rounded-full bg-[#34785D] text-white text-xs font-bold shrink-0 hover:bg-[#245B49] transition-colors shadow-2xs cursor-pointer"
-          >
-            Войти
-          </button>
+        
+        <div className="w-14 h-14 opacity-35 shrink-0 pointer-events-none">
+          <Image src="/images/botanical-branch.svg" alt="" width={56} height={56} />
         </div>
-      )}
+      </div>
 
       {/* 3. Две главные карточки строго в один ряд (grid-cols-2) */}
       <div className="grid grid-cols-2 gap-3">
@@ -328,86 +307,55 @@ export default function HomePage() {
         </Link>
       </div>
 
-      {/* 7. Мобильный виджет «Моя семья» (только при входе в аккаунт, иначе гостевой блок) */}
-      {user ? (
-        <div className="bg-[#FFFDF9] rounded-3xl p-4 border border-[#F0E4D7] shadow-2xs space-y-3">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-[#34785D]" />
-              <h4 className="text-xs font-bold text-[#283D38]">Моя семья</h4>
-            </div>
-            <Link href="/family" className="text-[11px] text-[#34785D] font-bold">
-              В профиль →
-            </Link>
+      {/* 7. Мобильный виджет «Моя семья» */}
+      <div className="bg-[#FFFDF9] rounded-3xl p-4 border border-[#F0E4D7] shadow-2xs space-y-3">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <Users className="w-4 h-4 text-[#34785D]" />
+            <h4 className="text-xs font-bold text-[#283D38]">Моя семья</h4>
           </div>
-
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-            <div className="flex flex-col items-center shrink-0">
-              <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-[#34785D]/30 shadow-2xs">
-                <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80" alt="Мама" className="w-full h-full object-cover" />
-              </div>
-              <span className="text-[10px] font-bold text-[#283D38] mt-1">{user.full_name.split(' ')[0]}</span>
-              <span className="text-[9px] text-[#6B7C77]">Мама</span>
-            </div>
-
-            <div className="flex flex-col items-center shrink-0">
-              <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-slate-200 shadow-2xs">
-                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="Папа" className="w-full h-full object-cover" />
-              </div>
-              <span className="text-[10px] font-bold text-[#283D38] mt-1">Папа</span>
-              <span className="text-[9px] text-[#6B7C77]">34 года</span>
-            </div>
-
-            <div className="flex flex-col items-center shrink-0">
-              <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-pink-300 shadow-2xs">
-                <img src="https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=150&q=80" alt="Аня" className="w-full h-full object-cover" />
-              </div>
-              <span className="text-[10px] font-bold text-[#283D38] mt-1">Анечка</span>
-              <span className="text-[9px] text-[#6B7C77]">3 года</span>
-            </div>
-
-            <button 
-              onClick={() => setIsDownloadModalOpen(true)}
-              className="flex flex-col items-center shrink-0"
-            >
-              <div className="w-12 h-12 rounded-full border-2 border-dashed border-[#C4B2A0] flex items-center justify-center text-[#6B7C77] hover:border-[#34785D] hover:text-[#34785D] transition-colors">
-                <Plus className="w-5 h-5" />
-              </div>
-              <span className="text-[10px] font-bold text-[#6B7C77] mt-1">Добавить</span>
-              <span className="text-[9px] text-transparent">—</span>
-            </button>
-          </div>
+          <Link href="/dashboard" className="text-[11px] text-[#34785D] font-bold">
+            Редактировать
+          </Link>
         </div>
-      ) : (
-        <div className="bg-[#FFFDF9] rounded-3xl p-4 border border-[#F0E4D7] shadow-2xs space-y-2.5">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <Users className="w-4 h-4 text-[#34785D]" />
-              <h4 className="text-xs font-bold text-[#283D38]">Семейный профиль</h4>
+
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+          <div className="flex flex-col items-center shrink-0">
+            <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-[#34785D]/30 shadow-2xs">
+              <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80" alt="Мама" className="w-full h-full object-cover" />
             </div>
-            <span className="text-[10px] text-amber-800 font-bold bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-              Гостевой режим
-            </span>
+            <span className="text-[10px] font-bold text-[#283D38] mt-1">Мама</span>
+            <span className="text-[9px] text-[#6B7C77]">32 года</span>
           </div>
-          <p className="text-xs text-[#556862] leading-relaxed">
-            Создайте профиль семьи или откройте демо-версию, чтобы вести календарь прививок, очередь в детский сад и учёт детских пособий.
-          </p>
-          <div className="flex items-center gap-2 pt-1">
-            <button
-              onClick={() => setIsWelcomeAuthModalOpen(true)}
-              className="flex-1 py-2.5 rounded-xl bg-[#34785D] text-white text-xs font-bold text-center hover:bg-[#2A634D] transition-colors shadow-2xs cursor-pointer"
-            >
-              Регистрация / Вход
-            </button>
-            <button
-              onClick={() => loadDemoData('user')}
-              className="py-2.5 px-3 rounded-xl bg-[#F0F8F4] text-[#208253] border border-[#CDE5D9] text-xs font-bold hover:bg-[#E2F0EA] transition-colors cursor-pointer whitespace-nowrap"
-            >
-              🚀 Демо-режим
-            </button>
+
+          <div className="flex flex-col items-center shrink-0">
+            <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-slate-200 shadow-2xs">
+              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=150&q=80" alt="Папа" className="w-full h-full object-cover" />
+            </div>
+            <span className="text-[10px] font-bold text-[#283D38] mt-1">Папа</span>
+            <span className="text-[9px] text-[#6B7C77]">34 года</span>
           </div>
+
+          <div className="flex flex-col items-center shrink-0">
+            <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-pink-300 shadow-2xs">
+              <img src="https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=150&q=80" alt="Аня" className="w-full h-full object-cover" />
+            </div>
+            <span className="text-[10px] font-bold text-[#283D38] mt-1">Анечка</span>
+            <span className="text-[9px] text-[#6B7C77]">3 года</span>
+          </div>
+
+          <button 
+            onClick={() => setIsDownloadModalOpen(true)}
+            className="flex flex-col items-center shrink-0"
+          >
+            <div className="w-12 h-12 rounded-full border-2 border-dashed border-[#C4B2A0] flex items-center justify-center text-[#6B7C77] hover:border-[#34785D] hover:text-[#34785D] transition-colors">
+              <Plus className="w-5 h-5" />
+            </div>
+            <span className="text-[10px] font-bold text-[#6B7C77] mt-1">Добавить</span>
+            <span className="text-[9px] text-transparent">—</span>
+          </button>
         </div>
-      )}
+      </div>
 
       {/* 8. Ваш семейный маршрут (мобильный вид) */}
       <div className="bg-[#FFFDF9] rounded-3xl p-4 border border-[#F0E4D7] shadow-2xs space-y-3">
@@ -437,19 +385,15 @@ export default function HomePage() {
         </div>
       </div>
 
-      {/* 9. Баннер установки приложения на телефон (высокий контраст шрифтов) */}
-      <div className="p-4 rounded-3xl bg-linear-to-r from-[#193226] via-[#245B49] to-[#34785D] text-white flex items-center justify-between shadow-md">
-        <div className="space-y-1 max-w-[68%]">
-          <span className="text-sm font-black text-white block tracking-tight">
-            Приложение «Родныя»
-          </span>
-          <span className="text-xs font-semibold text-white leading-tight block">
-            Добавьте на экран телефона для работы без интернета
-          </span>
+      {/* 9. Баннер установки приложения на телефон */}
+      <div className="p-4 rounded-3xl bg-linear-to-r from-[#283D38] to-[#34785D] text-white flex items-center justify-between shadow-md">
+        <div className="space-y-1 max-w-[70%]">
+          <span className="text-xs font-bold block">Приложение «Родныя»</span>
+          <span className="text-[10px] text-white/80 block">Добавьте на главный экран для быстрого доступа без интернета</span>
         </div>
         <button
           onClick={() => setIsDownloadModalOpen(true)}
-          className="px-4 py-2 rounded-full bg-white text-[#193226] text-xs font-black hover:bg-[#F8F1E8] transition-colors shrink-0 shadow-md cursor-pointer active:scale-95"
+          className="px-3 py-1.5 rounded-full bg-white text-[#283D38] text-[11px] font-bold hover:bg-[#F8F1E8] transition-colors shrink-0 shadow-xs"
         >
           Установить
         </button>
@@ -507,48 +451,54 @@ export default function HomePage() {
           {/* ГЛАВНЫЙ БАННЕР (rounded-[40px], левая половина текст, правая — фото)    */}
           {/* КАРТИНКА ПОЛНОСТЬЮ РАСТЯНУТА НА ВСЮ ПРАВУЮ ПОЛОВИНУ БЕЗ ВНУТРЕННИХ РАМОК  */}
           {/* ========================================================================= */}
-          <section className="bg-[#FFFDF9] rounded-[40px] border border-[#F0E4D7] shadow-soft overflow-hidden grid grid-cols-1 lg:grid-cols-2 min-h-[460px] relative">
+          <section className="bg-[#FFFDF9] rounded-[40px] border border-[#F0E4D7] shadow-soft overflow-hidden grid grid-cols-2 min-h-[460px] relative">
             
             {/* ЛЕВАЯ ПОЛОВИНА: Крупный жирный заголовок, описание, кнопка */}
-            <div className="p-8 sm:p-10 lg:p-14 xl:p-16 flex flex-col justify-center space-y-6 z-10">
-              <h1 className="text-3xl sm:text-4xl lg:text-5xl xl:text-[54px] font-black text-[#1E3029] tracking-tight leading-[1.12]">
+            <div className="p-10 lg:p-14 xl:p-16 flex flex-col justify-center space-y-6 z-10">
+              <h1 className="text-4xl lg:text-5xl xl:text-[54px] font-black text-[#1E3029] tracking-tight leading-[1.12]">
                 Вместе<br />
                 для счастливого<br />
                 детства
               </h1>
 
-              <p className="text-sm sm:text-base text-[#52635D] leading-relaxed max-w-md">
+              <p className="text-base text-[#52635D] leading-relaxed max-w-md">
                 Единая цифровая экосистема поддержки материнства и детства в Республике Беларусь
               </p>
 
-              <div className="pt-2">
+              <div className="pt-2 flex flex-wrap items-center gap-3">
                 <Link
                   href="/benefits"
-                  className="inline-flex items-center gap-2 px-8 py-3.5 rounded-full bg-[#D47466] hover:bg-[#C56557] text-white font-bold text-sm shadow-md hover:shadow-lg transition-all"
+                  className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#D47466] hover:bg-[#C56557] text-white font-bold text-sm shadow-md hover:shadow-lg transition-all"
                 >
-                  <span>Узнать больше</span>
+                  <span>Рассчитать мои выплаты</span>
                   <ArrowRight className="w-4 h-4" />
+                </Link>
+                <Link
+                  href="/infrastructure"
+                  className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-[#EAF5F0] hover:bg-[#DCEEE5] text-[#245B49] font-bold text-sm transition-all"
+                >
+                  <span>Карта садов и помощь</span>
                 </Link>
               </div>
             </div>
 
             {/* ПРАВАЯ ПОЛОВИНА: Фотография мамы с ребенком на всю ширину и высоту без полей */}
-            <div className="relative w-full h-[320px] lg:h-full min-h-[320px] lg:min-h-[460px] overflow-hidden">
+            <div className="relative w-full h-full min-h-[460px] overflow-hidden">
               <img 
                 src="/images/glavnaya.jpg" 
                 alt="Вместе для счастливого детства — Минск" 
-                className="absolute inset-0 w-full h-full object-cover object-center lg:rounded-r-[40px]"
+                className="absolute inset-0 w-full h-full object-cover object-center rounded-r-[40px]"
               />
 
-              {/* Каллиграфическая надпись поверх картинки (перенесена левее по просьбе пользователя) */}
-              <div className="absolute top-6 left-6 sm:top-8 sm:left-8 text-left select-none pointer-events-none drop-shadow-md z-10">
-                <span className="font-handwritten text-xl sm:text-2xl lg:text-3xl text-[#8E5B4B] font-bold block leading-tight">
+              {/* Каллиграфическая надпись поверх картинки в правом верхнем углу */}
+              <div className="absolute top-8 right-8 text-right select-none pointer-events-none drop-shadow-md z-10">
+                <span className="font-handwritten text-2xl lg:text-3xl text-[#8E5B4B] font-bold block leading-tight">
                   Счастливые семьи
                 </span>
-                <span className="font-handwritten text-xl sm:text-2xl lg:text-3xl text-[#8E5B4B] font-bold block leading-tight">
+                <span className="font-handwritten text-2xl lg:text-3xl text-[#8E5B4B] font-bold block leading-tight">
                   — сильная Беларусь
                 </span>
-                <span className="font-handwritten text-lg sm:text-xl lg:text-2xl text-[#8E5B4B] font-bold block text-left pl-1">
+                <span className="font-handwritten text-xl lg:text-2xl text-[#8E5B4B] font-bold block text-right pr-2">
                   ♡
                 </span>
               </div>
@@ -560,8 +510,8 @@ export default function HomePage() {
             </div>
           </section>
 
-          {/* НИЖНЯЯ СЕТКА МОДУЛЕЙ: 4 карточки с адаптивной сеткой */}
-          <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 lg:gap-5 pt-1">
+          {/* НИЖНЯЯ СЕТКА МОДУЛЕЙ: 4 карточки в один ряд строго по шаблону primerglavPC.jpg */}
+          <section className="grid grid-cols-4 gap-5 pt-1">
             {/* Модуль 1: Навигатор льгот и субсидий (персиковый фон) */}
             <Link 
               href="/benefits" 
@@ -1006,244 +956,125 @@ export default function HomePage() {
 
 
           {/* ========================================================================= */}
-          {/* РАЗДЕЛ: «МОЯ СЕМЬЯ» И «ЦИФРОВАЯ ПАПКА ДОКУМЕНТОВ» (ДЛЯ АВТОРИЗОВАННОГО ИЛИ ГОСТЯ) */}
+          {/* ВОССТАНОВЛЕННЫЙ БЛОК: «МОЯ СЕМЬЯ» И «ЦИФРОВАЯ ПАПКА ДОКУМЕНТОВ»          */}
           {/* ========================================================================= */}
-          {user ? (
-            <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Виджет «Моя семья» */}
-              <div className="bg-white rounded-[36px] border border-[#F0E4D7] shadow-soft p-8 space-y-6">
-                <div className="flex items-center justify-between">
+          <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            {/* Виджет «Моя семья» */}
+            <div className="bg-white rounded-[36px] border border-[#F0E4D7] shadow-soft p-8 space-y-6">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-[#EAF5F0] text-[#34785D] flex items-center justify-center font-bold">
+                    <Users className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-[#283D38]">Моя семья: Семья Ивановых</h3>
+                    <p className="text-xs text-[#6B7C77]">г. Минск • 2 взрослых, 1 ребёнок</p>
+                  </div>
+                </div>
+
+                <Link href="/dashboard" className="text-xs text-[#34785D] font-bold hover:underline">
+                  Личный кабинет →
+                </Link>
+              </div>
+
+              <div className="grid grid-cols-4 gap-3 text-center">
+                <div className="p-3 rounded-2xl bg-[#FDF9F6] border border-[#F0E4D7] flex flex-col items-center">
+                  <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-[#34785D] shadow-xs mb-2">
+                    <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80" alt="Анна" className="w-full h-full object-cover" />
+                  </div>
+                  <span className="text-xs font-bold text-[#283D38]">Анна</span>
+                  <span className="text-[11px] text-[#6B7C77]">Мама, 32 года</span>
+                </div>
+
+                <div className="p-3 rounded-2xl bg-[#FDF9F6] border border-[#F0E4D7] flex flex-col items-center">
+                  <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-slate-200 shadow-xs mb-2">
+                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80" alt="Максим" className="w-full h-full object-cover" />
+                  </div>
+                  <span className="text-xs font-bold text-[#283D38]">Максим</span>
+                  <span className="text-[11px] text-[#6B7C77]">Папа, 34 года</span>
+                </div>
+
+                <div className="p-3 rounded-2xl bg-[#FDF9F6] border border-[#F0E4D7] flex flex-col items-center">
+                  <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-[#E58A7D] shadow-xs mb-2">
+                    <img src="https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=200&q=80" alt="Анечка" className="w-full h-full object-cover" />
+                  </div>
+                  <span className="text-xs font-bold text-[#283D38]">Анечка</span>
+                  <span className="text-[11px] text-[#6B7C77]">Дочь, 3 года</span>
+                </div>
+
+                <button 
+                  onClick={() => setIsDownloadModalOpen(true)}
+                  className="p-3 rounded-2xl border-2 border-dashed border-[#DFCFC0] hover:border-[#34785D] hover:bg-[#F0F8F4] transition-all flex flex-col items-center justify-center text-[#6B7C77] hover:text-[#34785D] group"
+                >
+                  <div className="w-10 h-10 rounded-full bg-[#F5ECE1] group-hover:bg-[#34785D] group-hover:text-white flex items-center justify-center transition-colors mb-1">
+                    <Plus className="w-5 h-5" />
+                  </div>
+                  <span className="text-xs font-bold">Добавить</span>
+                  <span className="text-[10px]">члена семьи</span>
+                </button>
+              </div>
+
+              <div className="flex flex-wrap gap-2 text-xs">
+                <span className="px-3 py-1 rounded-full bg-[#EAF5F0] text-[#34785D] font-medium">✓ Полная семья</span>
+                <span className="px-3 py-1 rounded-full bg-[#FDF0EC] text-[#E58A7D] font-medium">✓ Пособие до 3 лет: Назначено</span>
+                <span className="px-3 py-1 rounded-full bg-[#EAF3FA] text-[#2F6D9E] font-medium">✓ Детсад №152: Очередь №12</span>
+              </div>
+            </div>
+
+            {/* Виджет «Цифровая папка документов» */}
+            <div className="bg-white rounded-[36px] border border-[#F0E4D7] shadow-soft p-8 space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-[#FDF0EC] text-[#E58A7D] flex items-center justify-center font-bold">
+                    <FileText className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h3 className="text-lg font-bold text-[#283D38]">Цифровые документы семьи</h3>
+                    <p className="text-xs text-[#6B7C77]">Защищённое хранилище и подача заявлений</p>
+                  </div>
+                </div>
+
+                <Link href="/dashboard" className="text-xs text-[#34785D] font-bold hover:underline">
+                  Все документы →
+                </Link>
+              </div>
+
+              <div className="space-y-2 text-xs">
+                <div className="flex items-center justify-between p-3 rounded-2xl bg-[#FDF9F6] border border-[#F0E4D7]">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-[#EAF5F0] text-[#34785D] flex items-center justify-center font-bold">
-                      <Users className="w-5 h-5" />
-                    </div>
+                    <FileText className="w-4 h-4 text-[#34785D]" />
                     <div>
-                      <h3 className="text-lg font-bold text-[#283D38]">Моя семья: {user.full_name}</h3>
-                      <p className="text-xs text-[#6B7C77]">{user.region || 'г. Минск'} • 2 взрослых, 1 ребёнок</p>
+                      <span className="font-bold text-[#283D38] block">Паспорт гражданина Республики Беларусь</span>
+                      <span className="text-[11px] text-[#6B7C77]">Серия МР • Действителен до 2032 г.</span>
                     </div>
                   </div>
-
-                  <Link href="/family" className="text-xs text-[#34785D] font-bold hover:underline">
-                    Семейный профиль →
-                  </Link>
+                  <span className="text-[11px] font-bold text-[#34785D] bg-[#EAF5F0] px-2.5 py-1 rounded-full">Проверен</span>
                 </div>
 
-                <div className="grid grid-cols-4 gap-3 text-center">
-                  <div className="p-3 rounded-2xl bg-[#FDF9F6] border border-[#F0E4D7] flex flex-col items-center">
-                    <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-[#34785D] shadow-xs mb-2">
-                      <img src={user.avatar_url || "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=200&q=80"} alt={user.full_name} className="w-full h-full object-cover" />
-                    </div>
-                    <span className="text-xs font-bold text-[#283D38]">{user.full_name.split(' ')[0]}</span>
-                    <span className="text-[11px] text-[#6B7C77]">Мама, 32 года</span>
-                  </div>
-
-                  <div className="p-3 rounded-2xl bg-[#FDF9F6] border border-[#F0E4D7] flex flex-col items-center">
-                    <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-slate-200 shadow-xs mb-2">
-                      <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80" alt="Папа" className="w-full h-full object-cover" />
-                    </div>
-                    <span className="text-xs font-bold text-[#283D38]">Максим</span>
-                    <span className="text-[11px] text-[#6B7C77]">Папа, 34 года</span>
-                  </div>
-
-                  <div className="p-3 rounded-2xl bg-[#FDF9F6] border border-[#F0E4D7] flex flex-col items-center">
-                    <div className="w-14 h-14 rounded-full overflow-hidden border-2 border-[#E58A7D] shadow-xs mb-2">
-                      <img src="https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=200&q=80" alt="Анечка" className="w-full h-full object-cover" />
-                    </div>
-                    <span className="text-xs font-bold text-[#283D38]">Анечка</span>
-                    <span className="text-[11px] text-[#6B7C77]">Дочь, 3 года</span>
-                  </div>
-
-                  <button 
-                    onClick={() => setIsDownloadModalOpen(true)}
-                    className="p-3 rounded-2xl border-2 border-dashed border-[#DFCFC0] hover:border-[#34785D] hover:bg-[#F0F8F4] transition-all flex flex-col items-center justify-center text-[#6B7C77] hover:text-[#34785D] group cursor-pointer"
-                  >
-                    <div className="w-10 h-10 rounded-full bg-[#F5ECE1] group-hover:bg-[#34785D] group-hover:text-white flex items-center justify-center transition-colors mb-1">
-                      <Plus className="w-5 h-5" />
-                    </div>
-                    <span className="text-xs font-bold">Добавить</span>
-                    <span className="text-[10px]">члена семьи</span>
-                  </button>
-                </div>
-
-                <div className="flex flex-wrap gap-2 text-xs">
-                  <span className="px-3 py-1 rounded-full bg-[#EAF5F0] text-[#34785D] font-medium">✓ Полная семья</span>
-                  <span className="px-3 py-1 rounded-full bg-[#FDF0EC] text-[#E58A7D] font-medium">✓ Пособие до 3 лет: Назначено</span>
-                  <span className="px-3 py-1 rounded-full bg-[#EAF3FA] text-[#2F6D9E] font-medium">✓ Детсад №152: Очередь №12</span>
-                </div>
-              </div>
-
-              {/* Виджет «Цифровая папка документов» */}
-              <div className="bg-white rounded-[36px] border border-[#F0E4D7] shadow-soft p-8 space-y-4">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between p-3 rounded-2xl bg-[#FDF9F6] border border-[#F0E4D7]">
                   <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-2xl bg-[#FDF0EC] text-[#E58A7D] flex items-center justify-center font-bold">
-                      <FileText className="w-5 h-5" />
-                    </div>
+                    <FileText className="w-4 h-4 text-[#2F6D9E]" />
                     <div>
-                      <h3 className="text-lg font-bold text-[#283D38]">Цифровые документы семьи</h3>
-                      <p className="text-xs text-[#6B7C77]">Защищённое хранилище и подача заявлений</p>
+                      <span className="font-bold text-[#283D38]">Свидетельство о рождении ребёнка</span>
+                      <span className="text-[11px] text-[#6B7C77]">Запись ЗАГС г. Минска № 4128</span>
                     </div>
                   </div>
-
-                  <Link href="/documents" className="text-xs text-[#34785D] font-bold hover:underline">
-                    Все документы →
-                  </Link>
+                  <span className="text-[11px] font-bold text-[#34785D] bg-[#EAF5F0] px-2.5 py-1 rounded-full">Загружено</span>
                 </div>
 
-                <div className="space-y-2 text-xs">
-                  <div className="flex items-center justify-between p-3 rounded-2xl bg-[#FDF9F6] border border-[#F0E4D7]">
-                    <div className="flex items-center gap-3">
-                      <FileText className="w-4 h-4 text-[#34785D]" />
-                      <div>
-                        <span className="font-bold text-[#283D38] block">Паспорт гражданина Республики Беларусь</span>
-                        <span className="text-[11px] text-[#6B7C77]">Серия МР • Действителен до 2032 г.</span>
-                      </div>
+                <div className="flex items-center justify-between p-3 rounded-2xl bg-[#FDF9F6] border border-[#F0E4D7]">
+                  <div className="flex items-center gap-3">
+                    <Wallet className="w-4 h-4 text-[#E58A7D]" />
+                    <div>
+                      <span className="font-bold text-[#283D38]">Заявление на пособие по уходу до 3 лет</span>
+                      <span className="text-[11px] text-[#6B7C77]">Решение комиссии УСЗН от 14.04.2026</span>
                     </div>
-                    <span className="text-[11px] font-bold text-[#34785D] bg-[#EAF5F0] px-2.5 py-1 rounded-full">Проверен</span>
                   </div>
-
-                  <div className="flex items-center justify-between p-3 rounded-2xl bg-[#FDF9F6] border border-[#F0E4D7]">
-                    <div className="flex items-center gap-3">
-                      <FileText className="w-4 h-4 text-[#2F6D9E]" />
-                      <div>
-                        <span className="font-bold text-[#283D38]">Свидетельство о рождении ребёнка</span>
-                        <span className="text-[11px] text-[#6B7C77]">Запись ЗАГС г. Минска № 4128</span>
-                      </div>
-                    </div>
-                    <span className="text-[11px] font-bold text-[#34785D] bg-[#EAF5F0] px-2.5 py-1 rounded-full">Загружено</span>
-                  </div>
-
-                  <div className="flex items-center justify-between p-3 rounded-2xl bg-[#FDF9F6] border border-[#F0E4D7]">
-                    <div className="flex items-center gap-3">
-                      <Wallet className="w-4 h-4 text-[#E58A7D]" />
-                      <div>
-                        <span className="font-bold text-[#283D38]">Заявление на пособие по уходу до 3 лет</span>
-                        <span className="text-[11px] text-[#6B7C77]">Решение комиссии УСЗН от 14.04.2026</span>
-                      </div>
-                    </div>
-                    <span className="text-[11px] font-bold text-[#E58A7D] bg-[#FDF0EC] px-2.5 py-1 rounded-full">Выплачивается</span>
-                  </div>
+                  <span className="text-[11px] font-bold text-[#E58A7D] bg-[#FDF0EC] px-2.5 py-1 rounded-full">Выплачивается</span>
                 </div>
               </div>
-            </section>
-          ) : (
-            <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              {/* Гостевая карточка 1: Семейный профиль */}
-              <div className="bg-white rounded-[36px] border border-[#F0E4D7] shadow-soft p-8 space-y-6 flex flex-col justify-between">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-2xl bg-[#EAF5F0] text-[#34785D] flex items-center justify-center font-bold">
-                        <Users className="w-6 h-6" />
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-bold text-[#283D38]">Цифровой профиль семьи</h3>
-                        <p className="text-xs text-[#6B7C77]">Единый кабинет для учёта детей и пособий</p>
-                      </div>
-                    </div>
-                    <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#F5ECE1] text-[#6B7C77]">
-                      Гостевой режим
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-[#556862] leading-relaxed">
-                    Зарегистрируйтесь или откройте демо-режим, чтобы оценить персональный расчёт выплат по Закону РБ № 7-З, график вакцинации детей и электронную очередь в детские сады.
-                  </p>
-
-                  <div className="grid grid-cols-3 gap-3 pt-1">
-                    <div className="p-3 rounded-2xl bg-[#FDF9F6] border border-[#F0E4D7] text-center">
-                      <span className="text-base block">👶</span>
-                      <span className="text-xs font-bold text-[#283D38] block mt-1">Дети</span>
-                      <span className="text-[10px] text-[#8C9C96]">Возраст и данные</span>
-                    </div>
-                    <div className="p-3 rounded-2xl bg-[#FDF9F6] border border-[#F0E4D7] text-center">
-                      <span className="text-base block">💰</span>
-                      <span className="text-xs font-bold text-[#283D38] block mt-1">Пособия</span>
-                      <span className="text-[10px] text-[#8C9C96]">Расчёт по БПМ</span>
-                    </div>
-                    <div className="p-3 rounded-2xl bg-[#FDF9F6] border border-[#F0E4D7] text-center">
-                      <span className="text-base block">🏫</span>
-                      <span className="text-xs font-bold text-[#283D38] block mt-1">Садики</span>
-                      <span className="text-[10px] text-[#8C9C96]">Одно окно РБ</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
-                  <button
-                    onClick={() => setIsWelcomeAuthModalOpen(true)}
-                    className="w-full sm:flex-1 py-3 px-5 rounded-2xl bg-[#34785D] hover:bg-[#245B49] text-white text-xs font-bold transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <span>Создать профиль семьи</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </button>
-                  <button
-                    onClick={() => loadDemoData('user')}
-                    className="w-full sm:w-auto py-3 px-5 rounded-2xl bg-[#F0F8F4] hover:bg-[#E2F0EA] text-[#208253] border border-[#CDE5D9] text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    🚀 Тестовый демо-режим
-                  </button>
-                </div>
-              </div>
-
-              {/* Гостевая карточка 2: Цифровая папка документов */}
-              <div className="bg-white rounded-[36px] border border-[#F0E4D7] shadow-soft p-8 space-y-6 flex flex-col justify-between">
-                <div className="space-y-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="w-11 h-11 rounded-2xl bg-[#FDF0EC] text-[#E58A7D] flex items-center justify-center font-bold">
-                        <FileText className="w-6 h-6" />
-                      </div>
-                      <div>
-                        <h3 className="text-lg font-bold text-[#283D38]">Цифровая папка документов</h3>
-                        <p className="text-xs text-[#6B7C77]">Безопасное хранение и подача заявлений</p>
-                      </div>
-                    </div>
-                    <span className="text-xs font-semibold px-3 py-1 rounded-full bg-[#EAF5F0] text-[#34785D]">
-                      Защита РБ
-                    </span>
-                  </div>
-
-                  <p className="text-xs text-[#556862] leading-relaxed">
-                    Все семейные документы под рукой: паспорта, свидетельства о рождении, удостоверения многодетной семьи и заявления на субсидии по Указу № 240.
-                  </p>
-
-                  <div className="space-y-2 text-xs opacity-75">
-                    <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FDF9F6] border border-[#F0E4D7]">
-                      <div className="flex items-center gap-2.5">
-                        <FileText className="w-4 h-4 text-[#34785D]" />
-                        <span className="font-semibold text-[#283D38]">Паспортные данные и свидетельства детей</span>
-                      </div>
-                      <span className="text-[10px] text-[#6B7C77]">Зашифровано</span>
-                    </div>
-                    <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FDF9F6] border border-[#F0E4D7]">
-                      <div className="flex items-center gap-2.5">
-                        <FileText className="w-4 h-4 text-[#2F6D9E]" />
-                        <span className="font-semibold text-[#283D38]">Заявления в службу «Одно окно» онлайн</span>
-                      </div>
-                      <span className="text-[10px] text-[#6B7C77]">Без очередей</span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex flex-col sm:flex-row items-center gap-3 pt-2">
-                  <button
-                    onClick={() => setIsWelcomeAuthModalOpen(true)}
-                    className="w-full sm:flex-1 py-3 px-5 rounded-2xl bg-white border border-[#D5C6B7] hover:bg-[#F8F1E8] text-[#283D38] text-xs font-bold transition-colors shadow-2xs flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <span>Войти для доступа к папке</span>
-                    <ArrowRight className="w-4 h-4 text-[#34785D]" />
-                  </button>
-                  <button
-                    onClick={() => loadDemoData('user')}
-                    className="w-full sm:w-auto py-3 px-5 rounded-2xl bg-[#F0F8F4] hover:bg-[#E2F0EA] text-[#208253] border border-[#CDE5D9] text-xs font-bold transition-colors cursor-pointer whitespace-nowrap"
-                  >
-                    🚀 Пример заполнения
-                  </button>
-                </div>
-              </div>
-            </section>
-          )}
+            </div>
+          </section>
 
 
           {/* ========================================================================= */}

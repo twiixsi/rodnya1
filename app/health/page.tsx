@@ -38,6 +38,7 @@ import {
   Download
 } from 'lucide-react';
 import { useApp } from '@/lib/context/app-context';
+import { HospitalBagGame } from '@/components/games/hospital-bag-game';
 import { Header } from '@/components/Header';
 
 interface DoctorItem {
@@ -227,30 +228,6 @@ export default function HealthPage() {
 
   // Активный раздел (таб): 'doctors' | 'vaccines' | 'pregnancy' | 'birth'
   const [activeTab, setActiveTab] = useState<'doctors' | 'vaccines' | 'pregnancy' | 'birth'>('doctors');
-
-  // Deep-linking URL query & hash effect
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const urlParams = new URLSearchParams(window.location.search);
-    const tabParam = urlParams.get('tab');
-    const hash = window.location.hash.replace('#', '');
-
-    if (tabParam === 'doctors' || tabParam === 'vaccines' || tabParam === 'pregnancy' || tabParam === 'birth') {
-      setActiveTab(tabParam);
-    } else if (hash === 'doctors' || hash === 'vaccines' || hash === 'pregnancy' || hash === 'birth') {
-      setActiveTab(hash as any);
-    }
-
-    const targetId = hash || tabParam;
-    if (targetId) {
-      setTimeout(() => {
-        const el = document.getElementById(targetId);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }, 200);
-    }
-  }, []);
 
   // =========================================================================
   // 2. УМНАЯ АВТОМАТИЧЕСКАЯ ЛОГИКА ДАТ БЕРЕМЕННОСТИ
@@ -626,7 +603,7 @@ export default function HealthPage() {
 
         {/* 5. КОНТЕНТ ТАБА: ЛЕНТА ВРАЧЕЙ (по mediciTel.jpg) */}
         {activeTab === 'doctors' && (
-          <div id="doctors" className="space-y-4 pt-1">
+          <div className="space-y-4 pt-1">
             {DOCTORS_DATA.map((doctor) => (
               <div 
                 key={doctor.id}
@@ -704,7 +681,7 @@ export default function HealthPage() {
 
         {/* 5. КОНТЕНТ ТАБА: НАЦИОНАЛЬНЫЙ КАЛЕНДАРЬ ПРИВИВОК РЕСПУБЛИКИ БЕЛАРУСЬ */}
         {activeTab === 'vaccines' && (
-          <div id="vaccines" className="space-y-4 pt-1">
+          <div className="space-y-4 pt-1">
             <div className="bg-white rounded-3xl p-5 border border-orange-100/50 shadow-2xs space-y-3">
               <div className="flex items-center gap-2 text-[#208253]">
                 <Syringe className="w-5 h-5" />
@@ -759,7 +736,9 @@ export default function HealthPage() {
 
         {/* 5. КОНТЕНТ ТАБА: ПОДГОТОВКА К РОДАМ (СУМКА В РОДДОМ) */}
         {activeTab === 'birth' && (
-          <div id="birth" className="space-y-4 pt-1">
+          <div className="space-y-4 pt-1">
+            <HospitalBagGame />
+
             <div className="bg-white rounded-3xl p-5 border border-orange-100/50 shadow-2xs space-y-3">
               <div className="flex items-center gap-2 text-[#208253]">
                 <Sparkles className="w-5 h-5" />
@@ -945,7 +924,7 @@ export default function HealthPage() {
           {/* КОНТЕНТ ТАБА 1: ВРАЧИ И ЗАПИСЬ (по mediciPC.jpg)                          */}
           {/* ========================================================================= */}
           {activeTab === 'doctors' && (
-            <div id="doctors" className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
               {DOCTORS_DATA.map((doctor) => (
                 <div 
                   key={doctor.id}
@@ -1022,7 +1001,7 @@ export default function HealthPage() {
           {/* КОНТЕНТ ТАБА 2: ПРИВИВКИ РЕСПУБЛИКИ БЕЛАРУСЬ                              */}
           {/* ========================================================================= */}
           {activeTab === 'vaccines' && (
-            <div id="vaccines" className="bg-white rounded-[32px] p-8 border border-orange-100/50 shadow-sm space-y-6">
+            <div className="bg-white rounded-[32px] p-8 border border-orange-100/50 shadow-sm space-y-6">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-2xl font-extrabold text-[#1E3029]">
@@ -1085,7 +1064,7 @@ export default function HealthPage() {
           {/* КОНТЕНТ ТАБА 3: КАЛЕНДАРЬ БЕРЕМЕННОСТИ (СТРОГО ПО МАКЕТУ beremennostPC.jpg)  */}
           {/* ========================================================================= */}
           {activeTab === 'pregnancy' && (
-            <div id="pregnancy" className="grid grid-cols-12 gap-8 items-start pt-2">
+            <div className="grid grid-cols-12 gap-8 items-start pt-2">
               
               {/* ------------------------------------------------------------------- */}
               {/* ЛЕВАЯ КОЛОНКА (5 из 12): ТАЙМЛАЙН И БЛОК «РАЗМЕР МАЛЫША»           */}
@@ -1191,7 +1170,10 @@ export default function HealthPage() {
           {/* КОНТЕНТ ТАБА 4: ПОДГОТОВКА К РОДАМ                                        */}
           {/* ========================================================================= */}
           {activeTab === 'birth' && (
-            <div id="birth" className="bg-white rounded-[32px] p-8 border border-orange-100/50 shadow-sm space-y-6">
+            <div className="space-y-6">
+              <HospitalBagGame />
+
+              <div className="bg-white rounded-[32px] p-8 border border-orange-100/50 shadow-sm space-y-6">
               <div>
                 <h3 className="text-2xl font-extrabold text-[#1E3029]">
                   Подготовка к родам и чек-лист в роддом
@@ -1224,6 +1206,7 @@ export default function HealthPage() {
                     </span>
                   </div>
                 ))}
+              </div>
               </div>
             </div>
           )}

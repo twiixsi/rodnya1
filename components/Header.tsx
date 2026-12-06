@@ -143,7 +143,7 @@ export const ECOSYSTEM_SECTIONS = [
   },
   {
     id: 'assistant',
-    label: 'Умный ИИ-помощник',
+    label: 'Умный гид «Родныя»',
     desc: 'Консультации по законам РБ',
     href: '/assistant',
     icon: Bot,
@@ -179,7 +179,7 @@ const DESKTOP_MORE_LINKS = [
     icon: Users 
   },
   { 
-    label: 'Умный ИИ-помощник', 
+    label: 'Умный гид «Родныя»', 
     desc: 'Консультации по законам РБ', 
     href: '/assistant', 
     icon: Bot 
@@ -194,7 +194,7 @@ const SUBPAGE_CONFIG: Record<string, { title: string; backHref: string }> = {
   '/psychology': { title: 'Семейный щит', backHref: '/services' },
   '/infrastructure': { title: 'Социальный гид', backHref: '/services' },
   '/family': { title: 'Моя семья и календарь', backHref: '/' },
-  '/assistant': { title: 'Умный ИИ-помощник', backHref: '/' },
+  '/assistant': { title: 'Умный гид «Родныя»', backHref: '/' },
   '/about': { title: 'О проекте', backHref: '/' },
   '/chats': { title: 'Сообщения', backHref: '/' },
   '/dashboard': { title: 'Личный кабинет', backHref: '/' },
@@ -216,7 +216,7 @@ export interface HeaderProps {
 
 export function Header({ title, backHref, className = '', mode = 'all' }: HeaderProps) {
   const pathname = usePathname();
-  const { user, setIsDownloadModalOpen, setIsWelcomeAuthModalOpen } = useApp();
+  const { user, setIsDownloadModalOpen } = useApp();
   
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -368,50 +368,28 @@ export function Header({ title, backHref, className = '', mode = 'all' }: Header
             </div>
 
             {/* Под логотипом: плашка профиля с круглым аватаром */}
-            <div
-              onClick={() => {
-                setIsMobileMenuOpen(false);
-                if (!user) {
-                  setIsWelcomeAuthModalOpen(true);
-                }
-              }}
-              className="py-3.5 border-b border-[#F0E4D7] flex items-center gap-3 group hover:bg-[#FDF8F3] -mx-2 px-2 rounded-2xl transition-colors cursor-pointer"
+            <Link
+              href={user ? "/dashboard" : "/login"}
+              onClick={() => setIsMobileMenuOpen(false)}
+              className="py-3.5 border-b border-[#F0E4D7] flex items-center gap-3 group hover:bg-[#FDF8F3] -mx-2 px-2 rounded-2xl transition-colors"
             >
-              {user ? (
-                <Link href="/dashboard" className="flex items-center gap-3 flex-1 min-w-0">
-                  <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-[#208253] shrink-0 bg-[#EAF5F0] flex items-center justify-center">
-                    <img
-                      src={user?.avatar_url || "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80"}
-                      alt="Аватар профиля"
-                      className="w-full h-full object-cover"
-                    />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-sm text-[#1E3029] truncate group-hover:text-[#208253] transition-colors">
-                      {user.full_name}
-                    </h3>
-                    <p className="text-xs text-[#8C9C96] truncate">
-                      {user.region || 'г. Минск • Личный кабинет'}
-                    </p>
-                  </div>
-                </Link>
-              ) : (
-                <div className="flex items-center gap-3 flex-1 min-w-0">
-                  <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-[#34785D] shrink-0 bg-[#EAF5F0] flex items-center justify-center">
-                    <User className="w-6 h-6 text-[#208253]" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <h3 className="font-bold text-sm text-[#1E3029] truncate group-hover:text-[#208253] transition-colors">
-                      Гость платформы
-                    </h3>
-                    <p className="text-xs text-[#34785D] font-medium truncate">
-                      Нажмите для входа или демо-режима
-                    </p>
-                  </div>
-                </div>
-              )}
+              <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-[#208253] shrink-0 bg-[#EAF5F0] flex items-center justify-center">
+                <img
+                  src={user?.avatar_url || "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80"}
+                  alt="Аватар профиля"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="font-bold text-sm text-[#1E3029] truncate group-hover:text-[#208253] transition-colors">
+                  {user ? user.full_name : 'Гость платформы'}
+                </h3>
+                <p className="text-xs text-[#8C9C96] truncate">
+                  {user ? (user.region || 'г. Минск • Личный кабинет') : 'Авторизуйтесь для сохранения'}
+                </p>
+              </div>
               <ChevronRight className="w-4 h-4 text-[#C4B2A0] group-hover:text-[#208253] transition-colors shrink-0" />
-            </div>
+            </Link>
 
             {/* По центру: прокручиваемый вертикальный список указанных разделов */}
             <div className="py-4 space-y-1.5 flex-1 overflow-y-auto pr-1">
@@ -449,16 +427,16 @@ export function Header({ title, backHref, className = '', mode = 'all' }: Header
               })}
             </div>
 
-            {/* Внизу шторки: контрастная яркая кнопка «Установить приложение» */}
+            {/* Внизу шторки (над нижним меню Bottom Nav): нежно-зелёная кнопка «Установить приложение» */}
             <div className="pt-3 border-t border-[#F0E4D7] mt-auto">
               <button
                 onClick={() => {
                   setIsMobileMenuOpen(false);
                   setIsDownloadModalOpen(true);
                 }}
-                className="w-full py-3.5 px-4 rounded-2xl bg-[#208253] hover:bg-[#186842] text-white font-extrabold text-sm flex items-center justify-center gap-2 transition-all cursor-pointer shadow-md active:scale-98"
+                className="w-full py-3.5 px-4 rounded-2xl bg-[#EAF5F0] hover:bg-[#d8ece2] text-[#208253] font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
               >
-                <Download className="w-4 h-4 stroke-[2.5]" />
+                <Download className="w-4 h-4 stroke-[2.2]" />
                 <span>Установить приложение</span>
               </button>
             </div>
@@ -511,30 +489,29 @@ export function Header({ title, backHref, className = '', mode = 'all' }: Header
                 <ChevronDown className="w-3.5 h-3.5 text-[#6B7C77]" />
               </Link>
             ) : (
-              <button
-                type="button"
-                onClick={() => setIsWelcomeAuthModalOpen(true)}
-                className="px-4 py-1.5 rounded-full border border-[#34785D] bg-[#EAF5F0] hover:bg-[#D5E8DD] text-[#208253] font-bold text-xs transition-colors shadow-2xs cursor-pointer"
+              <Link
+                href="/login"
+                className="px-5 py-1.5 rounded-full border border-[#D5C6B7] bg-white hover:bg-[#F8F1E8] text-[#283D38] font-bold text-xs transition-colors shadow-2xs"
               >
-                Регистрация / Вход
-              </button>
+                Войти
+              </Link>
             )}
           </div>
         </header>
 
         {/* Белая капсула меню: основные разделы + выпадающее меню «Ещё» + Поиск + Сообщения + Профиль */}
-        <div className="bg-white rounded-full border border-[#EFE5DB] shadow-xs px-4 sm:px-6 py-2 flex items-center justify-between gap-3 lg:gap-5 overflow-hidden">
-          <nav className="flex items-center space-x-1 sm:space-x-2 lg:space-x-4 xl:space-x-5 text-xs lg:text-sm overflow-x-auto no-scrollbar shrink min-w-0">
+        <div className="bg-white rounded-full border border-[#EFE5DB] shadow-xs px-6 py-2.5 flex items-center justify-between gap-4">
+          <nav className="flex items-center gap-4 lg:gap-6 xl:gap-8 text-xs sm:text-sm">
             {DESKTOP_PRIMARY_LINKS.map((link) => {
               const active = isLinkActive(link.href);
               return (
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`px-2 sm:px-3 py-1.5 transition-colors whitespace-nowrap shrink-0 inline-block rounded-xl ${
+                  className={`transition-colors whitespace-nowrap shrink-0 ${
                     active
-                      ? 'font-bold text-[#1E3029] bg-[#F5ECE1]/60 relative after:absolute after:bottom-1 after:left-3 after:right-3 after:h-[2px] after:bg-[#1E3029]'
-                      : 'text-[#556862] hover:text-[#1E3029] hover:bg-[#FAF5EF] font-medium'
+                      ? 'font-bold text-[#1E3029] relative pb-0.5 after:absolute after:bottom-0 after:left-0 after:right-0 after:h-[2px] after:bg-[#1E3029]'
+                      : 'text-[#556862] hover:text-[#1E3029] font-medium'
                   }`}
                 >
                   {link.label}
@@ -590,7 +567,7 @@ export function Header({ title, backHref, className = '', mode = 'all' }: Header
           </nav>
 
           {/* Правая часть капсулы: Поиск, Сообщения с красным бейджем '1' и Личный кабинет */}
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-3.5 shrink-0">
             <button 
               onClick={() => setIsSearchOpen(true)}
               className="text-[#6B7C77] hover:text-[#283D38] p-1.5 transition-colors cursor-pointer" 
@@ -613,24 +590,13 @@ export function Header({ title, backHref, className = '', mode = 'all' }: Header
               </span>
             </Link>
 
-            {user ? (
-              <Link
-                href="/dashboard"
-                className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#E0D4C8] bg-white hover:bg-[#F8F1E8] text-xs font-semibold text-[#283D38] shadow-2xs transition-colors whitespace-nowrap"
-              >
-                <User className="w-3.5 h-3.5 text-[#6B7C77]" />
-                <span>Личный кабинет</span>
-              </Link>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setIsWelcomeAuthModalOpen(true)}
-                className="hidden sm:flex items-center gap-1.5 px-3.5 py-1.5 rounded-full border border-[#E0D4C8] bg-white hover:bg-[#F8F1E8] text-xs font-semibold text-[#283D38] shadow-2xs transition-colors whitespace-nowrap cursor-pointer"
-              >
-                <User className="w-3.5 h-3.5 text-[#6B7C77]" />
-                <span>Личный кабинет</span>
-              </button>
-            )}
+            <Link
+              href={user ? "/dashboard" : "/login"}
+              className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full border border-[#E0D4C8] bg-white hover:bg-[#F8F1E8] text-xs font-semibold text-[#283D38] shadow-2xs transition-colors whitespace-nowrap"
+            >
+              <User className="w-3.5 h-3.5 text-[#6B7C77]" />
+              <span>Личный кабинет</span>
+            </Link>
           </div>
         </div>
       </div>
