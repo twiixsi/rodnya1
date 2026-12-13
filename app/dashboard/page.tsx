@@ -38,6 +38,7 @@ import { FamilyTreeGame } from '@/components/games/family-tree-game';
 import { FamilySharingCard } from '@/components/social/family-sharing-card';
 import { HeartsRewardsModal } from '@/components/social/hearts-rewards-modal';
 import { useApp } from '@/lib/context/app-context';
+import { uploadCompressedAvatar } from '@/lib/supabase/storage';
 import { MOCK_ARTICLES } from '@/lib/supabase/mock-data';
 import {
   getEffectivePregnancyInfo,
@@ -152,6 +153,19 @@ export default function DashboardPage() {
     setNewChildNotes('');
   };
 
+  const handleAvatarUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file || !user) return;
+    try {
+      const uploaded = await uploadCompressedAvatar(user.id, file);
+      await updateUserProfile({ avatar_url: uploaded.url });
+    } catch (err) {
+      console.error('Avatar upload error:', err);
+    } finally {
+      e.target.value = '';
+    }
+  };
+
   return (
     <div className="min-h-screen bg-[#FFF9F5] text-[#283D38] selection:bg-[#208253] selection:text-white font-sans relative">
       
@@ -212,7 +226,16 @@ export default function DashboardPage() {
                   и плашка бонусного баланса: «Ваши сердечки: 120» с кнопкой обмена на скидки */}
               <div className="bg-white rounded-[28px] p-4 border border-[#EFE5DB] shadow-sm space-y-3.5">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-[#208253] shadow-sm shrink-0 bg-[#EAF1E8] flex items-center justify-center">
+                  <label
+                    className="w-16 h-16 rounded-full overflow-hidden border-2 border-[#208253] shadow-sm shrink-0 bg-[#EAF1E8] flex items-center justify-center cursor-pointer relative group"
+                    title="Нажмите, чтобы загрузить новое фото (авто-сжатие в WebP)"
+                  >
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={handleAvatarUpload}
+                    />
                     {user.avatar_url ? (
                       <img
                         src={user.avatar_url}
@@ -224,7 +247,10 @@ export default function DashboardPage() {
                         {(user.full_name || 'П').trim().charAt(0).toUpperCase()}
                       </span>
                     )}
-                  </div>
+                    <span className="absolute inset-0 bg-black/35 text-white text-[9px] font-bold opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                      Фото
+                    </span>
+                  </label>
 
                   <div className="min-w-0 flex-1">
                     <h2 className="font-bold text-base text-[#1E3029] truncate leading-tight">

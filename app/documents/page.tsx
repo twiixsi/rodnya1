@@ -17,9 +17,11 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/lib/context/app-context';
 import { UserDocument } from '@/types';
+import { uploadCompressedDocument, getDocumentSignedUrl } from '@/lib/supabase/storage';
+import { formatBytesRu } from '@/lib/utils/image-compression';
 
 export default function DocumentsPage() {
-  const { isMobileLayout, documents, addDocument, removeDocument } = useApp();
+  const { user, isMobileLayout, documents, addDocument, removeDocument } = useApp();
 
   const [activeFilter, setActiveFilter] = useState<'all' | 'in_process' | 'active'>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -28,7 +30,10 @@ export default function DocumentsPage() {
   // Upload form state
   const [docTitle, setDocTitle] = useState('');
   const [docCategory, setDocCategory] = useState<UserDocument['category']>('birth_certificate');
-  const [fileName, setFileName] = useState('');
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState('');
+  const [compressionBanner, setCompressionBanner] = useState('');
 
   const filteredDocs = documents.filter((doc) => {
     const matchesFilter = activeFilter === 'all' || doc.status === activeFilter;
@@ -37,19 +42,61 @@ export default function DocumentsPage() {
     return matchesFilter && matchesSearch;
   });
 
-  const handleUploadSubmit = (e: React.FormEvent) => {
+  const handleOpenDocument = async (doc: UserDocument) => {
+    if (doc.storage_path) {
+      const freshUrl = await getDocumentSignedUrl(doc.storage_path);
+      if (freshUrl) {
+        window.open(freshUrl, '_blank', 'noopener,noreferrer');
+        return;
+      }
+    }
+    if (doc.file_url && doc.file_url !== '#') {
+      window.open(doc.file_url, '_blank', 'noopener,noreferrer');
+    } else {
+      alert(`Просмотр документа «${doc.title}» в защищённом режиме.`);
+    }
+  };
+
+  const handleUploadSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    addDocument({
-      title: docTitle,
-      category: docCategory,
-      file_name: fileName || `${docTitle.toLowerCase().replace(/\s+/g, '_')}.pdf`,
-      file_size_formatted: '1.4 МБ',
-      file_url: '#',
-      status: 'in_process'
-    });
-    setShowUploadModal(false);
-    setDocTitle('');
-    setFileName('');
+    setUploadError('');
+    setUploading(true);
+    try {
+      let fileName = `${docTitle.toLowerCase().replace(/\s+/g, '_')}.pdf`;
+      let fileSizeFormatted = '—';
+      let fileUrl = '#';
+      let storagePath: string | undefined;
+
+      if (selectedFile) {
+        const uploaded = await uploadCompressedDocument(user?.id || 'local', selectedFile);
+        fileName = uploaded.fileName;
+        fileSizeFormatted = uploaded.formattedSize;
+        fileUrl = uploaded.url;
+        storagePath = uploaded.storagePath;
+        if (uploaded.stats && uploaded.stats.savedPercent > 0) {
+          setCompressionBanner(
+            `Изображение сжато в WebP: ${uploaded.stats.formattedOriginal} → ${uploaded.stats.formattedCompressed} (−${uploaded.stats.savedPercent}%)`
+          );
+        }
+      }
+
+      await addDocument({
+        title: docTitle,
+        category: docCategory,
+        file_name: fileName,
+        file_size_formatted: fileSizeFormatted,
+        file_url: fileUrl,
+        storage_path: storagePath,
+        status: 'active'
+      });
+      setShowUploadModal(false);
+      setDocTitle('');
+      setSelectedFile(null);
+    } catch (err: any) {
+      setUploadError(err?.message || 'Не удалось загрузить файл');
+    } finally {
+      setUploading(false);
+    }
   };
 
   return (
@@ -122,6 +169,22 @@ export default function DocumentsPage() {
         </div>
       </div>
 
+      {/* Compression confirmation banner */}
+      {compressionBanner && (
+        <div className="p-3.5 rounded-2xl bg-[#EAF4ED] border border-[#C6E2CF] text-[#1E5D42] text-xs font-medium flex items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
+            <span>{compressionBanner}</span>
+          </div>
+          <button
+            onClick={() => setCompressionBanner('')}
+            className="text-[11px] font-bold hover:underline"
+          >
+            Скрыть
+          </button>
+        </div>
+      )}
+
       {/* Document Cards List */}
       {filteredDocs.length === 0 ? (
         <div className="bg-[#FFFDF9] rounded-4xl p-10 text-center border border-dashed border-[#DFD1C2] space-y-3">
@@ -182,7 +245,7 @@ export default function DocumentsPage() {
 
               <div className="flex items-center gap-2">
                 <button
-                  onClick={() => alert(`Просмотр документа «${doc.title}» в защищённом режиме.`)}
+                  onClick={() => handleOpenDocument(doc)}
                   className="px-3 py-1.5 rounded-xl bg-[#F8F1E8] hover:bg-[#F0E4D7] text-[#283D38] font-semibold transition-colors flex items-center gap-1"
                 >
                   <Download className="w-3.5 h-3.5" />
@@ -247,19 +310,43 @@ export default function DocumentsPage() {
               </div>
 
               <div className="space-y-1">
-                <label className="font-semibold text-[#283D38]">Выберите файл (PDF, JPG, PNG):</label>
-                <div className="border-2 border-dashed border-[#C5B5A3] rounded-2xl p-6 text-center bg-[#F8F1E8] hover:bg-[#F0E4D7] transition-colors cursor-pointer">
+                <label className="font-semibold text-[#283D38]">
+                  Выберите файл (фото автоматически сожмётся в WebP, либо PDF до 3 МБ):
+                </label>
+                <label className="block border-2 border-dashed border-[#C5B5A3] rounded-2xl p-6 text-center bg-[#F8F1E8] hover:bg-[#F0E4D7] transition-colors cursor-pointer">
+                  <input
+                    type="file"
+                    accept="image/*,application/pdf"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0] || null;
+                      setSelectedFile(f);
+                      setUploadError('');
+                      if (f && !docTitle) {
+                        setDocTitle(f.name.replace(/\.[^.]+$/, ''));
+                      }
+                    }}
+                  />
                   <Upload className="w-8 h-8 text-[#34785D] mx-auto mb-2" />
-                  <span className="text-xs font-semibold text-[#283D38] block">Нажмите для выбора файла</span>
-                  <span className="text-[10px] text-[#8C9C96]">Максимальный размер: 15 МБ</span>
-                </div>
+                  <span className="text-xs font-semibold text-[#283D38] block truncate">
+                    {selectedFile ? `${selectedFile.name} (${formatBytesRu(selectedFile.size)})` : 'Нажмите для выбора файла'}
+                  </span>
+                  <span className="text-[10px] text-[#8C9C96]">
+                    Картинки сжимаются автоматически перед отправкой в Supabase Storage
+                  </span>
+                </label>
               </div>
+
+              {uploadError && (
+                <p className="text-[11px] text-red-600 font-medium">{uploadError}</p>
+              )}
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-[#34785D] hover:bg-[#245B49] text-white font-bold text-xs shadow-sm transition-colors"
+                disabled={uploading}
+                className="w-full py-3 rounded-xl bg-[#34785D] hover:bg-[#245B49] disabled:opacity-50 text-white font-bold text-xs shadow-sm transition-colors"
               >
-                Сохранить в хранилище
+                {uploading ? 'Сжатие и загрузка...' : 'Сохранить в хранилище'}
               </button>
             </form>
           </div>

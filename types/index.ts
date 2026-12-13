@@ -15,6 +15,7 @@ export interface UserProfile {
   phone?: string;
   region: string;
   district?: string;
+  active_family_id?: string | null;
   created_at: string;
 }
 
@@ -249,6 +250,8 @@ export interface KindergartenQueueApplication {
 export interface UserDocument {
   id: string;
   user_id: string;
+  family_id?: string | null;
+  storage_path?: string | null;
   title: string;
   category: 'passport' | 'birth_certificate' | 'family_certificate' | 'benefit_application' | 'maternity_capital' | 'medical';
   file_name: string;

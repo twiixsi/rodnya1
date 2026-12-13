@@ -158,10 +158,12 @@ interface AppContextType {
   markHospitalBagPacked: () => void;
 
   // Семейный профиль для двоих и общие задачи
+  activeFamilyId: string | null;
   familyPartners: FamilyPartner[];
   inviteFamilyPartner: (
     data: Omit<FamilyPartner, 'id' | 'status' | 'inviteCode' | 'invitedAt'>
   ) => FamilyPartner;
+  joinFamilyByCode: (code: string) => Promise<{ ok: boolean; message: string; familyName?: string }>;
   removeFamilyPartner: (id: string) => void;
   familyTasks: FamilyTask[];
   addFamilyTask: (
@@ -226,7 +228,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [treeCareCount, setTreeCareCount] = useState<number>(0);
   const [hospitalBagPacked, setHospitalBagPacked] = useState<boolean>(false);
 
-  // Family sharing & partner rewards (isolated per user scope in localStorage)
+  // Family sharing & partner rewards (synced with Supabase for real users, localStorage fallback for demo/guest)
+  const [activeFamilyId, setActiveFamilyId] = useState<string | null>(null);
   const [familyPartners, setFamilyPartners] = useState<FamilyPartner[]>([]);
   const [familyTasks, setFamilyTasks] = useState<FamilyTask[]>([]);
   const [redeemedRewards, setRedeemedRewards] = useState<RedeemedReward[]>([]);
@@ -362,6 +365,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setVaccines(prev => prev.map(v => {
       if (v.id === id) {
         const nextStatus = v.status === 'completed' ? 'scheduled' : 'completed';
+        if (isSupabaseConfigured && supabase && user && !isDemoUser) {
+          supabase
+            .from('user_vaccines')
+            .upsert(
+              {
+                user_id: user.id,
+                family_id: activeFamilyId || null,
+                vaccine_id: id,
+                status: nextStatus,
+                updated_at: new Date().toISOString(),
+              },
+              { onConflict: 'user_id,vaccine_id' }
+            )
+            .then(() => {});
+        }
         return { ...v, status: nextStatus };
       }
       return v;
@@ -369,12 +387,39 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const addDoctorAppointment = (appointment: Omit<DoctorAppointment, 'id' | 'status'>) => {
+    const tempId = `apt-${Date.now()}`;
     const newApt: DoctorAppointment = {
       ...appointment,
-      id: `apt-${Date.now()}`,
+      id: tempId,
       status: 'confirmed'
     };
     setDoctorAppointments(prev => [newApt, ...prev]);
+
+    if (isSupabaseConfigured && supabase && user && !isDemoUser) {
+      supabase
+        .from('doctor_appointments')
+        .insert({
+          user_id: user.id,
+          family_id: activeFamilyId || null,
+          specialist_id: appointment.specialist_id || null,
+          doctor_name: appointment.doctor_name,
+          specialty_label: appointment.specialty_label,
+          institution_name: appointment.institution_name,
+          child_name: appointment.child_name,
+          appointment_date: appointment.date,
+          appointment_time: appointment.time,
+          type: appointment.type,
+          notes: appointment.notes || null,
+          status: 'confirmed',
+        })
+        .select('id')
+        .single()
+        .then(({ data }) => {
+          if (data?.id) {
+            setDoctorAppointments(prev => prev.map(a => (a.id === tempId ? { ...a, id: data.id } : a)));
+          }
+        });
+    }
 
     // Автоматически добавляем запись в календарь семьи
     addEvent({
@@ -389,12 +434,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
 
     // Уведомление для пользователя
+    const notifTitle = 'Запись к врачу успешно подтверждена';
+    const notifMsg = `Вы записаны к доктору ${newApt.doctor_name} на ${newApt.date} в ${newApt.time}.`;
     setNotifications(prev => [
       {
         id: `notif-${Date.now()}`,
         user_id: user?.id || 'usr-bel-001',
-        title: 'Запись к врачу успешно подтверждена',
-        message: `Вы записаны к доктору ${newApt.doctor_name} на ${newApt.date} в ${newApt.time}.`,
+        title: notifTitle,
+        message: notifMsg,
         type: 'medical',
         action_url: '/health',
         is_read: false,
@@ -402,6 +449,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       },
       ...prev
     ]);
+    if (isSupabaseConfigured && supabase && user && !isDemoUser) {
+      supabase
+        .from('notifications')
+        .insert({
+          user_id: user.id,
+          title: notifTitle,
+          message: notifMsg,
+          type: 'medical',
+          action_url: '/health',
+          is_read: false,
+        })
+        .then(() => {});
+    }
   };
 
   // Helper to load mock data for demo roles
@@ -427,31 +487,62 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   };
 
-  // Helper to fetch real user's private data from Supabase
-  const loadSupabaseUserData = async (userId: string) => {
+  // Helper to fetch real user's private & shared family data from Supabase
+  const loadSupabaseUserData = async (userId: string, existingFamilyId?: string | null) => {
     loadScopedProgress(userId, 0, 0);
     setConversations([]);
     setMessages([]);
+    if (!supabase) return;
     try {
-      // 1. Fetch user children
+      // 0. Ensure user has an active family workspace
+      let familyId = existingFamilyId || null;
+      if (!familyId) {
+        const { data: ensuredFamilyId } = await supabase.rpc('ensure_user_family');
+        if (ensuredFamilyId) {
+          familyId = String(ensuredFamilyId);
+        }
+      }
+      setActiveFamilyId(familyId);
+
+      // 0b. Load profile gamification + onboarding from DB
+      const { data: profData } = await supabase
+        .from('profiles')
+        .select('active_family_id, onboarding_profile, hearts_balance, tree_care_count, hospital_bag_packed')
+        .eq('id', userId)
+        .single();
+
+      if (profData) {
+        if (profData.active_family_id && !familyId) {
+          familyId = profData.active_family_id;
+          setActiveFamilyId(familyId);
+        }
+        if (typeof profData.hearts_balance === 'number') setHeartsBalance(profData.hearts_balance);
+        if (typeof profData.tree_care_count === 'number') setTreeCareCount(profData.tree_care_count);
+        if (typeof profData.hospital_bag_packed === 'boolean') setHospitalBagPacked(profData.hospital_bag_packed);
+        if (profData.onboarding_profile && typeof profData.onboarding_profile === 'object') {
+          setOnboardingProfile(profData.onboarding_profile as OnboardingProfile);
+        }
+      }
+
+      // 1. Fetch family children (RLS returns own + shared family children)
       const { data: dbChildren } = await supabase
         .from('children')
         .select('*')
-        .eq('user_id', userId);
+        .order('created_at', { ascending: true });
       setChildrenList(dbChildren || []);
 
-      // 2. Fetch user documents
+      // 2. Fetch family documents (RLS returns own + shared family documents if permitted)
       const { data: dbDocs } = await supabase
         .from('documents')
         .select('*')
-        .eq('user_id', userId);
+        .order('uploaded_at', { ascending: false });
       setDocuments(dbDocs || []);
 
-      // 3. Fetch user events
+      // 3. Fetch family calendar events (RLS returns own + shared family events if permitted)
       const { data: dbEvents } = await supabase
         .from('user_events')
         .select('*')
-        .eq('user_id', userId);
+        .order('event_date', { ascending: true });
       if (dbEvents) {
         setEvents(dbEvents.map((e: any) => ({
           ...e,
@@ -464,9 +555,77 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       // 4. Fetch family members
       const { data: dbMembers } = await supabase
         .from('family_members')
-        .select('*')
-        .eq('user_id', userId);
+        .select('*');
       setFamilyMembers(dbMembers || []);
+
+      // 4b. Fetch family invites / connected partners
+      if (familyId) {
+        const { data: dbInvites } = await supabase
+          .from('family_invites')
+          .select('*')
+          .eq('family_id', familyId)
+          .neq('status', 'revoked')
+          .order('created_at', { ascending: false });
+        if (dbInvites) {
+          setFamilyPartners(
+            dbInvites.map((inv: any) => ({
+              id: inv.id,
+              name: inv.invitee_name,
+              relation: inv.relation,
+              phone: inv.phone || undefined,
+              status: inv.status === 'connected' ? 'connected' : 'invited',
+              inviteCode: inv.invite_code,
+              permissions: {
+                calendar: Boolean(inv.can_calendar),
+                tasks: Boolean(inv.can_tasks),
+                documents: Boolean(inv.can_documents),
+              },
+              invitedAt: inv.created_at,
+            }))
+          );
+        }
+
+        // 4c. Fetch shared family tasks
+        const { data: dbTasks } = await supabase
+          .from('family_tasks')
+          .select('*')
+          .eq('family_id', familyId)
+          .order('created_at', { ascending: false });
+        if (dbTasks) {
+          setFamilyTasks(
+            dbTasks.map((t: any) => ({
+              id: t.id,
+              title: t.title,
+              assignee: t.assignee,
+              dueDate: t.due_date || undefined,
+              category: t.category,
+              completed: Boolean(t.completed),
+              createdAt: t.created_at,
+            }))
+          );
+        }
+      }
+
+      // 4d. Fetch redeemed rewards
+      const { data: dbRewards } = await supabase
+        .from('redeemed_rewards')
+        .select('*')
+        .eq('user_id', userId)
+        .order('redeemed_at', { ascending: false });
+      if (dbRewards) {
+        setRedeemedRewards(
+          dbRewards.map((r: any) => ({
+            id: r.id,
+            rewardId: r.reward_id,
+            partnerName: r.partner_name,
+            discountLabel: r.discount_label,
+            title: r.title,
+            costHearts: r.cost_hearts,
+            promoCode: r.promo_code,
+            redeemedAt: r.redeemed_at,
+          }))
+        );
+      }
 
       // 5. Fetch user favorites
       const { data: dbFavs } = await supabase
@@ -491,11 +650,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const { data: dbNotifs } = await supabase
         .from('notifications')
         .select('*')
-        .eq('user_id', userId);
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false });
       if (dbNotifs && dbNotifs.length > 0) {
         setNotifications(dbNotifs);
       } else {
-        // Welcome notification for a new registered user
         setNotifications([{
           id: `notif-welcome-${Date.now()}`,
           user_id: userId,
@@ -505,6 +664,78 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           is_read: false,
           created_at: new Date().toISOString()
         }]);
+      }
+
+      // 8. Fetch doctor appointments (RLS returns own + shared family appointments)
+      const { data: dbAppointments } = await supabase
+        .from('doctor_appointments')
+        .select('*')
+        .order('appointment_date', { ascending: true });
+      if (dbAppointments && dbAppointments.length > 0) {
+        setDoctorAppointments(
+          dbAppointments.map((a: any) => ({
+            id: a.id,
+            specialist_id: a.specialist_id || '',
+            doctor_name: a.doctor_name,
+            specialty_label: a.specialty_label,
+            institution_name: a.institution_name,
+            child_name: a.child_name,
+            date: a.appointment_date,
+            time: a.appointment_time,
+            type: a.type,
+            notes: a.notes || undefined,
+            status: a.status,
+          }))
+        );
+      }
+
+      // 9. Fetch vaccine statuses
+      const { data: dbVaccines } = await supabase
+        .from('user_vaccines')
+        .select('vaccine_id, status');
+      if (dbVaccines && dbVaccines.length > 0) {
+        const statusMap = new Map(dbVaccines.map((v: any) => [v.vaccine_id, v.status]));
+        setVaccines(prev =>
+          prev.map(v => (statusMap.has(v.id) ? { ...v, status: statusMap.get(v.id) as any } : v))
+        );
+      }
+
+      // 10. Fetch moderation requests
+      const { data: dbModeration } = await supabase
+        .from('moderation_requests')
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (dbModeration && dbModeration.length > 0) {
+        setModerationProposals(dbModeration as any);
+      }
+
+      // 11. Fetch conversations & messages
+      const { data: dbConvs } = await supabase
+        .from('conversations')
+        .select('*')
+        .order('last_message_at', { ascending: false });
+      if (dbConvs && dbConvs.length > 0) {
+        setConversations(
+          dbConvs.map((c: any) => ({
+            id: c.id,
+            user_id: c.user_id,
+            specialist_id: c.specialist_id || 'spec-ai',
+            specialist_name: c.subject || 'Специалист «Родныя»',
+            specialist_avatar: '/images/rodnya-logo.png',
+            specialist_role: 'Консультация',
+            last_message: c.last_message || '',
+            last_message_at: c.last_message_at || c.created_at,
+            unread_count: c.unread_count || 0,
+          }))
+        );
+        const { data: dbMsgs } = await supabase
+          .from('messages')
+          .select('*')
+          .in('conversation_id', dbConvs.map((c: any) => c.id))
+          .order('created_at', { ascending: true });
+        if (dbMsgs) {
+          setMessages(dbMsgs as any);
+        }
       }
     } catch (err) {
       console.error('Error fetching user data from Supabase:', err);
@@ -741,11 +972,21 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           .from('children')
           .insert({
             user_id: user.id,
+            family_id: activeFamilyId || null,
             name: newChild.name,
             birth_date: newChild.birth_date,
             gender: newChild.gender,
             notes: newChild.notes || null,
-            photo_url: newChild.photo_url || null
+            photo_url: newChild.photo_url || null,
+            height_cm: newChild.height_cm ?? null,
+            weight_kg: newChild.weight_kg ?? null,
+            blood_type: newChild.blood_type || null,
+            allergies: newChild.allergies || null,
+            clinic_name: newChild.clinic_name || null,
+            pediatrician_name: newChild.pediatrician_name || null,
+            kindergarten_name: newChild.kindergarten_name || null,
+            kindergarten_queue_number: newChild.kindergarten_queue_number || null,
+            hobbies: newChild.hobbies || []
           })
           .select()
           .single();
@@ -774,8 +1015,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         await supabase
           .from('children')
           .delete()
-          .eq('id', id)
-          .eq('user_id', user.id);
+          .eq('id', id);
       } catch (e) {
         console.error('Error deleting child from DB:', e);
       }
@@ -810,8 +1050,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const addInstitutionProposal = (proposal: Omit<ModerationProposal, 'id' | 'user_id' | 'user_name' | 'status' | 'created_at'>) => {
+    const tempId = `prop-${Date.now()}`;
     const newProposal: ModerationProposal = {
-      id: `prop-${Date.now()}`,
+      id: tempId,
       user_id: user?.id || 'anon',
       user_name: user?.full_name || 'Анонимный родитель',
       status: 'pending',
@@ -819,18 +1060,47 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       ...proposal
     };
     setModerationProposals(prev => [newProposal, ...prev]);
+
+    if (isSupabaseConfigured && supabase && user && !isDemoUser) {
+      supabase
+        .from('moderation_requests')
+        .insert({
+          user_id: user.id,
+          user_name: user.full_name || 'Родитель',
+          facility_name: proposal.facility_name,
+          category: proposal.category,
+          address: proposal.address,
+          city: proposal.city,
+          feature_type: proposal.feature_type,
+          description: proposal.description,
+          status: 'pending',
+        })
+        .select('id')
+        .single()
+        .then(({ data }) => {
+          if (data?.id) {
+            setModerationProposals(prev => prev.map(p => (p.id === tempId ? { ...p, id: data.id } : p)));
+          }
+        });
+    }
   };
 
   const approveProposal = (proposalId: string) => {
     setModerationProposals(prev =>
       prev.map(p => p.id === proposalId ? { ...p, status: 'approved' } : p)
     );
+    if (isSupabaseConfigured && supabase && user && !isDemoUser && !proposalId.startsWith('prop-')) {
+      supabase.from('moderation_requests').update({ status: 'approved' }).eq('id', proposalId).then(() => {});
+    }
   };
 
   const rejectProposal = (proposalId: string) => {
     setModerationProposals(prev =>
       prev.map(p => p.id === proposalId ? { ...p, status: 'rejected' } : p)
     );
+    if (isSupabaseConfigured && supabase && user && !isDemoUser && !proposalId.startsWith('prop-')) {
+      supabase.from('moderation_requests').update({ status: 'rejected' }).eq('id', proposalId).then(() => {});
+    }
   };
 
   const toggleChecklistItem = (itemId: string) => {
@@ -846,6 +1116,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           .from('documents')
           .insert({
             user_id: user.id,
+            family_id: activeFamilyId || null,
+            storage_path: newDoc.storage_path || null,
             title: newDoc.title,
             category: newDoc.category,
             file_name: newDoc.file_name,
@@ -876,13 +1148,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const removeDocument = async (id: string) => {
+    const target = documents.find(d => d.id === id);
     if (isSupabaseConfigured && supabase && user && !isDemoUser) {
       try {
+        if (target?.storage_path) {
+          await supabase.storage.from('documents').remove([target.storage_path]);
+        }
         await supabase
           .from('documents')
           .delete()
-          .eq('id', id)
-          .eq('user_id', user.id);
+          .eq('id', id);
       } catch (e) {
         console.error('Error removing document from DB:', e);
       }
@@ -897,6 +1172,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           .from('user_events')
           .insert({
             user_id: user.id,
+            family_id: activeFamilyId || null,
             title: newEvent.title,
             category: newEvent.category,
             event_date: newEvent.date,
@@ -936,8 +1212,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         await supabase
           .from('user_events')
           .update({ is_completed: newStatus })
-          .eq('id', id)
-          .eq('user_id', user.id);
+          .eq('id', id);
       } catch (e) {
         console.error('Error updating event in DB:', e);
       }
@@ -952,10 +1227,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setNotifications(prev =>
       prev.map(n => n.id === id ? { ...n, is_read: true } : n)
     );
+    if (isSupabaseConfigured && supabase && user && !isDemoUser && !id.startsWith('notif-')) {
+      supabase.from('notifications').update({ is_read: true }).eq('id', id).then(() => {});
+    }
   };
 
   const markAllNotificationsAsRead = () => {
     setNotifications(prev => prev.map(n => ({ ...n, is_read: true })));
+    if (isSupabaseConfigured && supabase && user && !isDemoUser) {
+      supabase.from('notifications').update({ is_read: true }).eq('user_id', user.id).then(() => {});
+    }
   };
 
   const unreadNotificationsCount = notifications.filter(n => !n.is_read).length;
@@ -975,6 +1256,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       created_at: new Date().toISOString()
     };
     setMessages(prev => [...prev, newMsg]);
+
+    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(conversationId);
+    if (isSupabaseConfigured && supabase && user && !isDemoUser && isUuid) {
+      supabase
+        .from('messages')
+        .insert({
+          conversation_id: conversationId,
+          sender_id: user.id,
+          sender_name: user.full_name || 'Я',
+          is_from_user: true,
+          content,
+        })
+        .then(() => {});
+      supabase
+        .from('conversations')
+        .update({ last_message: content, last_message_at: new Date().toISOString() })
+        .eq('id', conversationId)
+        .then(() => {});
+    }
 
     setTimeout(() => {
       const replyMsg: ChatMessage = {
@@ -1001,6 +1301,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setHeartsBalance(prev => {
       const next = Math.max(0, prev + amount);
       try { localStorage.setItem(`rodnya_hearts_v2_${scope}`, String(next)); } catch {}
+      if (isSupabaseConfigured && supabase && user && !isDemoUser) {
+        supabase.from('profiles').update({ hearts_balance: next }).eq('id', user.id).then(() => {});
+      }
       return next;
     });
   };
@@ -1010,6 +1313,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setTreeCareCount(prev => {
       const next = prev + 1;
       try { localStorage.setItem(`rodnya_tree_v2_${scope}`, String(next)); } catch {}
+      if (isSupabaseConfigured && supabase && user && !isDemoUser) {
+        supabase.from('profiles').update({ tree_care_count: next }).eq('id', user.id).then(() => {});
+      }
       return next;
     });
     addHearts(10);
@@ -1020,6 +1326,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const firstTime = !hospitalBagPacked;
     setHospitalBagPacked(true);
     try { localStorage.setItem(`rodnya_bag_v2_${scope}`, 'true'); } catch {}
+    if (isSupabaseConfigured && supabase && user && !isDemoUser) {
+      supabase.from('profiles').update({ hospital_bag_packed: true }).eq('id', user.id).then(() => {});
+    }
     addHearts(firstTime ? 20 : 5);
   };
 
@@ -1027,21 +1336,99 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     data: Omit<FamilyPartner, 'id' | 'status' | 'inviteCode' | 'invitedAt'>
   ): FamilyPartner => {
     const scope = getProgressScope();
+    const inviteCode = `RODNYA-${Math.floor(1000 + Math.random() * 9000)}`;
+    const tempId = `partner-${Date.now()}`;
     const newPartner: FamilyPartner = {
       ...data,
-      id: `partner-${Date.now()}`,
+      id: tempId,
       status: 'invited',
-      inviteCode: `RODNYA-${Math.floor(1000 + Math.random() * 9000)}`,
+      inviteCode,
       invitedAt: new Date().toISOString(),
     };
     setFamilyPartners((prev) => {
-      const next = [...prev, newPartner];
+      const next = [newPartner, ...prev];
       try {
         localStorage.setItem(`rodnya_partners_v1_${scope}`, JSON.stringify(next));
       } catch {}
       return next;
     });
+
+    if (isSupabaseConfigured && supabase && user && !isDemoUser) {
+      (async () => {
+        try {
+          let famId = activeFamilyId;
+          if (!famId) {
+            const { data: ensured } = await supabase.rpc('ensure_user_family');
+            if (ensured) {
+              famId = String(ensured);
+              setActiveFamilyId(famId);
+            }
+          }
+          if (!famId) return;
+          const { data: inserted } = await supabase
+            .from('family_invites')
+            .insert({
+              family_id: famId,
+              invited_by: user.id,
+              invite_code: inviteCode,
+              invitee_name: data.name,
+              relation: data.relation,
+              phone: data.phone || null,
+              can_calendar: data.permissions.calendar,
+              can_tasks: data.permissions.tasks,
+              can_documents: data.permissions.documents,
+              status: 'invited',
+            })
+            .select('id')
+            .single();
+          if (inserted?.id) {
+            setFamilyPartners((prev) =>
+              prev.map((p) => (p.id === tempId ? { ...p, id: inserted.id } : p))
+            );
+          }
+        } catch (err) {
+          console.error('Error saving family invite to DB:', err);
+        }
+      })();
+    }
+
     return newPartner;
+  };
+
+  const joinFamilyByCode = async (
+    code: string
+  ): Promise<{ ok: boolean; message: string; familyName?: string }> => {
+    const normalized = code.trim().toUpperCase();
+    if (!normalized) {
+      return { ok: false, message: 'Введите код приглашения (например, RODNYA-1234)' };
+    }
+    if (!isSupabaseConfigured || !supabase || !user || isDemoUser) {
+      return {
+        ok: false,
+        message: 'Для подключения к семейному профилю войдите в реальный аккаунт Supabase',
+      };
+    }
+    try {
+      const { data, error } = await supabase.rpc('accept_family_invite', {
+        p_invite_code: normalized,
+      });
+      if (error) {
+        return { ok: false, message: error.message };
+      }
+      if (!data?.ok) {
+        return { ok: false, message: data?.message || 'Код приглашения недействителен' };
+      }
+      const nextFamilyId = data.family_id ? String(data.family_id) : null;
+      setActiveFamilyId(nextFamilyId);
+      await loadSupabaseUserData(user.id, nextFamilyId);
+      return {
+        ok: true,
+        message: `Вы успешно присоединились к «${data.family_name || 'семейному профилю'}»!`,
+        familyName: data.family_name,
+      };
+    } catch (err: any) {
+      return { ok: false, message: err?.message || 'Ошибка подключения к семье' };
+    }
   };
 
   const removeFamilyPartner = (id: string) => {
@@ -1053,15 +1440,19 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       } catch {}
       return next;
     });
+    if (isSupabaseConfigured && supabase && user && !isDemoUser && !id.startsWith('partner-')) {
+      supabase.from('family_invites').delete().eq('id', id).then(() => {});
+    }
   };
 
   const addFamilyTask = (
     task: Omit<FamilyTask, 'id' | 'completed' | 'createdAt'>
   ) => {
     const scope = getProgressScope();
+    const tempId = `task-${Date.now()}`;
     const newTask: FamilyTask = {
       ...task,
-      id: `task-${Date.now()}`,
+      id: tempId,
       completed: false,
       createdAt: new Date().toISOString(),
     };
@@ -1072,6 +1463,37 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       } catch {}
       return next;
     });
+    if (isSupabaseConfigured && supabase && user && !isDemoUser) {
+      (async () => {
+        let famId = activeFamilyId;
+        if (!famId) {
+          const { data: ensured } = await supabase.rpc('ensure_user_family');
+          if (ensured) {
+            famId = String(ensured);
+            setActiveFamilyId(famId);
+          }
+        }
+        if (!famId) return;
+        const { data: inserted } = await supabase
+          .from('family_tasks')
+          .insert({
+            family_id: famId,
+            user_id: user.id,
+            title: task.title,
+            assignee: task.assignee,
+            due_date: task.dueDate || null,
+            category: task.category,
+            completed: false,
+          })
+          .select('id')
+          .single();
+        if (inserted?.id) {
+          setFamilyTasks((prev) =>
+            prev.map((t) => (t.id === tempId ? { ...t, id: inserted.id } : t))
+          );
+        }
+      })();
+    }
   };
 
   const toggleFamilyTask = (id: string) => {
@@ -1090,6 +1512,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       return next;
     });
 
+    if (isSupabaseConfigured && supabase && user && !isDemoUser && !id.startsWith('task-')) {
+      supabase.from('family_tasks').update({ completed: nextCompleted }).eq('id', id).then(() => {});
+    }
+
     if (nextCompleted) {
       addHearts(5);
     }
@@ -1104,6 +1530,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       } catch {}
       return next;
     });
+    if (isSupabaseConfigured && supabase && user && !isDemoUser && !id.startsWith('task-')) {
+      supabase.from('family_tasks').delete().eq('id', id).then(() => {});
+    }
   };
 
   const redeemPartnerReward = (
@@ -1140,6 +1569,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       } catch {}
       return next;
     });
+
+    if (isSupabaseConfigured && supabase && user && !isDemoUser) {
+      supabase
+        .from('redeemed_rewards')
+        .insert({
+          user_id: user.id,
+          family_id: activeFamilyId || null,
+          reward_id: reward.id,
+          partner_name: reward.partnerName,
+          discount_label: reward.discountLabel,
+          title: reward.title,
+          cost_hearts: reward.costHearts,
+          promo_code: promoCode,
+        })
+        .then(() => {});
+    }
 
     return { ok: true, redeemed: newRedeemed };
   };
@@ -1179,6 +1624,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         region: fullProfile.city,
         ...(fullProfile.district ? { district: fullProfile.district } : {}),
       });
+      if (isSupabaseConfigured && supabase && !isDemoUser) {
+        supabase
+          .from('profiles')
+          .update({ onboarding_profile: fullProfile })
+          .eq('id', user.id)
+          .then(() => {});
+      }
     }
   };
 
@@ -1279,8 +1731,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         addHearts,
         waterFamilyTree,
         markHospitalBagPacked,
+        activeFamilyId,
         familyPartners,
         inviteFamilyPartner,
+        joinFamilyByCode,
         removeFamilyPartner,
         familyTasks,
         addFamilyTask,

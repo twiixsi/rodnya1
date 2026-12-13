@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import { 
   Palette, 
   Users, 
@@ -78,6 +79,31 @@ export default function HobbyAdminPage() {
   ]);
 
   const [selectedSectionFilter, setSelectedSectionFilter] = useState('all');
+
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    supabase
+      .from('hobby_enrollments')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .then(({ data }) => {
+        if (data && data.length > 0) {
+          setStudents(
+            data.map((row: any) => ({
+              id: row.id,
+              childName: row.child_name,
+              childAge: '—',
+              parentName: row.parent_name,
+              parentPhone: row.parent_phone,
+              sectionName: row.section_name,
+              schedule: 'По расписанию секции',
+              status: (row.status as any) === 'waiting_list' ? 'waiting_list' : 'enrolled',
+              enrolledDate: new Date(row.created_at).toLocaleDateString('ru-RU'),
+            }))
+          );
+        }
+      });
+  }, []);
 
   const toggleSectionEnrollment = (secId: string) => {
     setSections(prev => prev.map(s => s.id === secId ? { ...s, isOpen: !s.isOpen } : s));

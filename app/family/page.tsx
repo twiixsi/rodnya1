@@ -30,9 +30,11 @@ import {
 import { useApp } from '@/lib/context/app-context';
 import { FamilyEvent, Child } from '@/types';
 import { FamilySharingCard } from '@/components/social/family-sharing-card';
+import { uploadCompressedChildPhoto } from '@/lib/supabase/storage';
 
 export default function FamilyPage() {
   const { 
+    user,
     isMobileLayout, 
     childrenList, 
     addChild, 
@@ -42,6 +44,10 @@ export default function FamilyPage() {
     toggleEventCompleted,
     familyMembers 
   } = useApp();
+
+  const [childPhotoFile, setChildPhotoFile] = useState<File | null>(null);
+  const [childPhotoPreview, setChildPhotoPreview] = useState<string>('');
+  const [savingChild, setSavingChild] = useState(false);
 
   const [activeAgeTab, setActiveAgeTab] = useState<'0-1' | '1-3' | '3-6' | '6-12'>('1-3');
   const [showAddChildModal, setShowAddChildModal] = useState(false);
@@ -75,39 +81,52 @@ export default function FamilyPage() {
     notes: ''
   });
 
-  const handleAddChildSubmit = (e: React.FormEvent) => {
+  const handleAddChildSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    addChild({
-      name: newChild.name,
-      birth_date: newChild.birth_date,
-      gender: newChild.gender,
-      notes: newChild.notes || undefined,
-      height_cm: newChild.height_cm ? Number(newChild.height_cm) : undefined,
-      weight_kg: newChild.weight_kg ? Number(newChild.weight_kg) : undefined,
-      blood_type: newChild.blood_type || undefined,
-      allergies: newChild.allergies || undefined,
-      clinic_name: newChild.clinic_name || undefined,
-      pediatrician_name: newChild.pediatrician_name || undefined,
-      kindergarten_name: newChild.kindergarten_name || undefined,
-      kindergarten_queue_number: newChild.kindergarten_queue_number || undefined,
-      hobbies: newChild.hobbies ? newChild.hobbies.split(',').map(s => s.trim()).filter(Boolean) : undefined
-    });
-    setShowAddChildModal(false);
-    setNewChild({
-      name: '',
-      birth_date: '',
-      gender: 'female',
-      notes: '',
-      height_cm: '',
-      weight_kg: '',
-      blood_type: 'A (II) Rh+',
-      allergies: '',
-      clinic_name: '2-я городская детская поликлиника г. Минска',
-      pediatrician_name: 'Д-р Василевский А.С.',
-      kindergarten_name: 'Детский ясли-сад № 152',
-      kindergarten_queue_number: '',
-      hobbies: ''
-    });
+    setSavingChild(true);
+    try {
+      let uploadedPhotoUrl: string | undefined;
+      if (childPhotoFile) {
+        const uploaded = await uploadCompressedChildPhoto(user?.id || 'local', childPhotoFile);
+        uploadedPhotoUrl = uploaded.url;
+      }
+      await addChild({
+        name: newChild.name,
+        birth_date: newChild.birth_date,
+        gender: newChild.gender,
+        photo_url: uploadedPhotoUrl,
+        notes: newChild.notes || undefined,
+        height_cm: newChild.height_cm ? Number(newChild.height_cm) : undefined,
+        weight_kg: newChild.weight_kg ? Number(newChild.weight_kg) : undefined,
+        blood_type: newChild.blood_type || undefined,
+        allergies: newChild.allergies || undefined,
+        clinic_name: newChild.clinic_name || undefined,
+        pediatrician_name: newChild.pediatrician_name || undefined,
+        kindergarten_name: newChild.kindergarten_name || undefined,
+        kindergarten_queue_number: newChild.kindergarten_queue_number || undefined,
+        hobbies: newChild.hobbies ? newChild.hobbies.split(',').map(s => s.trim()).filter(Boolean) : undefined
+      });
+      setShowAddChildModal(false);
+      setChildPhotoFile(null);
+      setChildPhotoPreview('');
+      setNewChild({
+        name: '',
+        birth_date: '',
+        gender: 'female',
+        notes: '',
+        height_cm: '',
+        weight_kg: '',
+        blood_type: 'A (II) Rh+',
+        allergies: '',
+        clinic_name: '2-я городская детская поликлиника г. Минска',
+        pediatrician_name: 'Д-р Василевский А.С.',
+        kindergarten_name: 'Детский ясли-сад № 152',
+        kindergarten_queue_number: '',
+        hobbies: ''
+      });
+    } finally {
+      setSavingChild(false);
+    }
   };
 
   const handleAddEventSubmit = (e: React.FormEvent) => {
@@ -813,6 +832,32 @@ export default function FamilyPage() {
               </div>
 
               <div className="space-y-1 pt-1">
+                <label className="font-semibold text-[#283D38]">Фото ребёнка (авто-сжатие в WebP):</label>
+                <label className="flex items-center gap-3 p-2.5 rounded-xl bg-[#F8F1E8] border border-dashed border-[#C5B5A3] hover:bg-[#F0E4D7] transition-colors cursor-pointer">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const f = e.target.files?.[0] || null;
+                      setChildPhotoFile(f);
+                      setChildPhotoPreview(f ? URL.createObjectURL(f) : '');
+                    }}
+                  />
+                  {childPhotoPreview ? (
+                    <img src={childPhotoPreview} alt="Превью" className="w-10 h-10 rounded-full object-cover border border-[#34785D]" />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-white border border-[#E9DACB] flex items-center justify-center text-[#34785D]">
+                      <Baby className="w-5 h-5" />
+                    </div>
+                  )}
+                  <span className="text-[11px] font-semibold text-[#283D38] truncate">
+                    {childPhotoFile ? childPhotoFile.name : 'Выбрать фото с устройства (сжимается до ~100 КБ)'}
+                  </span>
+                </label>
+              </div>
+
+              <div className="space-y-1 pt-1">
                 <label className="font-semibold text-[#283D38]">Дополнительные заметки:</label>
                 <textarea
                   rows={2}
@@ -825,9 +870,10 @@ export default function FamilyPage() {
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-[#34785D] hover:bg-[#245B49] text-white font-bold text-xs shadow-sm transition-colors cursor-pointer"
+                disabled={savingChild}
+                className="w-full py-3 rounded-xl bg-[#34785D] hover:bg-[#245B49] disabled:opacity-50 text-white font-bold text-xs shadow-sm transition-colors cursor-pointer"
               >
-                Сохранить профиль ребёнка
+                {savingChild ? 'Сжатие фото и сохранение...' : 'Сохранить профиль ребёнка'}
               </button>
             </form>
           </div>

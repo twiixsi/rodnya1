@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { User, Lock, ArrowRight, ShieldCheck, Mail, AlertCircle, CheckCircle2, MapPin, Sparkles } from 'lucide-react';
+import { User, Lock, ArrowRight, ShieldCheck, Mail, AlertCircle, CheckCircle2, MapPin, Sparkles, Users } from 'lucide-react';
 import { useApp } from '@/lib/context/app-context';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import { cityToRegion, getStageLabel } from '@/lib/constants/onboarding';
@@ -26,10 +26,47 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [region, setRegion] = useState('г. Минск');
+  const [inviteCode, setInviteCode] = useState('');
+  const [invitePreview, setInvitePreview] = useState<{
+    valid: boolean;
+    family_name?: string;
+    invitee_name?: string;
+  } | null>(null);
   const [agree, setAgree] = useState(true);
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const codeFromUrl = params.get('invite');
+      if (codeFromUrl) {
+        setInviteCode(codeFromUrl.trim().toUpperCase());
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    const cleaned = inviteCode.trim().toUpperCase();
+    if (!cleaned || cleaned.length < 6 || !isSupabaseConfigured || !supabase) {
+      setInvitePreview(null);
+      return;
+    }
+    const timer = setTimeout(async () => {
+      try {
+        const { data } = await supabase.rpc('preview_family_invite', {
+          p_invite_code: cleaned,
+        });
+        if (data && typeof data === 'object') {
+          setInvitePreview(data as any);
+        }
+      } catch {
+        setInvitePreview(null);
+      }
+    }, 350);
+    return () => clearTimeout(timer);
+  }, [inviteCode]);
 
   useEffect(() => {
     if (onboardingProfile?.city) {
@@ -88,12 +125,21 @@ export default function RegisterPage() {
           }
 
           if (data.session) {
-            // Direct login (when email confirmation is turned off in Supabase)
-            startCleanAccount(name.trim(), email.trim(), region);
+            // Если указан код приглашения в семью — сразу подключаем к общему семейному профилю
+            const cleanedCode = inviteCode.trim().toUpperCase();
+            if (cleanedCode) {
+              try {
+                await supabase.rpc('accept_family_invite', {
+                  p_invite_code: cleanedCode,
+                });
+              } catch (e) {
+                console.log('Family invite accept note:', e);
+              }
+            }
             if (!onboardingProfile || onboardingProfile.skipped) {
               setIsOnboardingOpen(true);
             }
-            router.push('/');
+            router.push('/dashboard');
           } else {
             // Email confirmation is required in Supabase settings
             setSuccessMsg(
@@ -230,6 +276,35 @@ export default function RegisterPage() {
                 className="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#F8F1E8] border border-[#E9DACB] focus:outline-none focus:border-[#34785D] text-[#283D38] transition-colors"
               />
             </div>
+          </div>
+
+          <div className="space-y-1">
+            <label className="font-bold text-[#283D38] block">
+              Код семейного приглашения <span className="font-normal text-[#8C9C96]">(если вас пригласили)</span>
+            </label>
+            <div className="relative">
+              <Users className="w-4 h-4 text-[#8C9C96] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                type="text"
+                value={inviteCode}
+                onChange={(e) => setInviteCode(e.target.value.toUpperCase())}
+                placeholder="Например, RODNYA-4821"
+                className="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#F8F1E8] border border-[#E9DACB] focus:outline-none focus:border-[#34785D] text-[#283D38] font-mono uppercase transition-colors"
+              />
+            </div>
+            {invitePreview?.valid && (
+              <div className="p-2.5 rounded-xl bg-[#EAF4ED] border border-[#C6E2CF] text-[#1E5D42] text-[11px] flex items-center gap-1.5">
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+                <span>
+                  Вы присоединитесь к «<strong>{invitePreview.family_name}</strong>» (общие дети, календарь и задачи).
+                </span>
+              </div>
+            )}
+            {inviteCode.trim().length >= 6 && invitePreview && !invitePreview.valid && (
+              <p className="text-[11px] text-amber-700">
+                Код не найден или уже использован — вы всё равно можете создать свой профиль.
+              </p>
+            )}
           </div>
 
           <div className="flex items-start gap-2 pt-1">

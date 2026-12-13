@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 import { 
   Building2, 
   Users, 
@@ -90,6 +91,33 @@ export default function KindergartenAdminPage() {
   const [searchFilter, setSearchFilter] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('all');
 
+  useEffect(() => {
+    if (!isSupabaseConfigured || !supabase) return;
+    supabase
+      .from('kindergarten_applications')
+      .select('*')
+      .order('created_at', { ascending: false })
+      .then(({ data }) => {
+        if (data && data.length > 0) {
+          setApplications(
+            data.map((row: any) => ({
+              id: row.id,
+              appNumber: row.application_number,
+              childName: row.child_name,
+              birthDate: '—',
+              parentName: row.parent_name,
+              phone: row.parent_phone,
+              groupType: (row.group_type as any) || 'nursery',
+              submissionDate: new Date(row.created_at).toLocaleDateString('ru-RU'),
+              status: (row.status as any) || 'pending',
+              hasPoolPriority: false,
+              notes: row.notes || row.admin_comment || undefined,
+            }))
+          );
+        }
+      });
+  }, []);
+
   const handleUpdateStatus = (appId: string, newStatus: KindergartenApplication['status']) => {
     setApplications(prev => prev.map(app => {
       if (app.id === appId) {
@@ -97,6 +125,13 @@ export default function KindergartenAdminPage() {
       }
       return app;
     }));
+    if (isSupabaseConfigured && supabase && !appId.startsWith('app-')) {
+      supabase
+        .from('kindergarten_applications')
+        .update({ status: newStatus, updated_at: new Date().toISOString() })
+        .eq('id', appId)
+        .then(() => {});
+    }
   };
 
   const handleSaveSpots = () => {

@@ -33,12 +33,28 @@ export function FamilySharingCard({
   const {
     familyPartners,
     inviteFamilyPartner,
+    joinFamilyByCode,
     removeFamilyPartner,
     familyTasks,
     addFamilyTask,
     toggleFamilyTask,
     deleteFamilyTask,
   } = useApp();
+
+  const [joinCodeInput, setJoinCodeInput] = useState('');
+  const [joinStatus, setJoinStatus] = useState<{ ok: boolean; message: string } | null>(null);
+  const [joiningFamily, setJoiningFamily] = useState(false);
+
+  const handleJoinFamily = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!joinCodeInput.trim()) return;
+    setJoiningFamily(true);
+    setJoinStatus(null);
+    const res = await joinFamilyByCode(joinCodeInput);
+    setJoinStatus({ ok: res.ok, message: res.message });
+    if (res.ok) setJoinCodeInput('');
+    setJoiningFamily(false);
+  };
 
   const [showInviteForm, setShowInviteForm] = useState(false);
   const [relation, setRelation] =
@@ -63,7 +79,9 @@ export function FamilySharingCard({
   }, [familyPartners]);
 
   const handleCopyInvite = async (partner: FamilyPartner) => {
-    const message = `Присоединяйся к нашему семейному профилю «Родныя» (https://rodnya.by): код доступа ${partner.inviteCode}`;
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://rodnya.by';
+    const inviteUrl = `${origin}/register?invite=${partner.inviteCode}`;
+    const message = `Присоединяйся к нашему семейному профилю «Родныя»: ${inviteUrl} (код доступа: ${partner.inviteCode})`;
     try {
       await navigator.clipboard.writeText(message);
       setCopiedId(partner.id);
@@ -387,6 +405,34 @@ export function FamilySharingCard({
           </button>
         </form>
       )}
+
+      {/* Присоединиться к существующей семье по коду */}
+      <form onSubmit={handleJoinFamily} className="pt-2 border-t border-[#F0E4D7] space-y-2 text-xs">
+        <span className="font-bold text-[#1E3029] block text-[11px]">
+          Есть код приглашения от близкого?
+        </span>
+        <div className="flex items-center gap-1.5">
+          <input
+            type="text"
+            placeholder="Введите код, напр. RODNYA-4821"
+            value={joinCodeInput}
+            onChange={(e) => setJoinCodeInput(e.target.value.toUpperCase())}
+            className="min-w-0 flex-1 px-3 py-2 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#1E3029] font-mono uppercase placeholder:font-sans placeholder:normal-case placeholder:text-[#8C9C96] focus:outline-none focus:border-[#34785D]"
+          />
+          <button
+            type="submit"
+            disabled={joiningFamily || !joinCodeInput.trim()}
+            className="px-3 py-2 rounded-xl bg-[#208253] hover:bg-[#196b44] disabled:opacity-45 text-white font-bold shrink-0 transition-colors cursor-pointer"
+          >
+            {joiningFamily ? '...' : 'Подключиться'}
+          </button>
+        </div>
+        {joinStatus && (
+          <p className={`text-[11px] font-medium ${joinStatus.ok ? 'text-[#208253]' : 'text-red-600'}`}>
+            {joinStatus.message}
+          </p>
+        )}
+      </form>
 
       {/* Секция общих бытовых задач */}
       <div className="pt-3 border-t border-[#F0E4D7] space-y-3">
