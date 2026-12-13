@@ -24,7 +24,10 @@ import {
   Heart,
   Baby,
   Smile,
-  Info
+  Info,
+  Lock,
+  LogIn,
+  UserPlus
 } from 'lucide-react';
 import { Header, BrandLogo } from '@/components/Header';
 import { Footer } from '@/components/layout/footer';
@@ -190,13 +193,13 @@ const INITIAL_MESSAGES: MessageItem[] = [
 
 function ChatsContent() {
   const searchParams = useSearchParams();
-  const { user, unreadNotificationsCount } = useApp();
+  const { user, isDemoUser, switchUserRole, unreadNotificationsCount } = useApp();
 
-  const [chats, setChats] = useState<ChatItem[]>(INITIAL_CHATS);
-  const [messages, setMessages] = useState<MessageItem[]>(INITIAL_MESSAGES);
-  // selectedChatId: null на мобильных (экран списка), на ПК по умолчанию открыт conv-01
+  const [chats, setChats] = useState<ChatItem[]>([]);
+  const [messages, setMessages] = useState<MessageItem[]>([]);
+  // selectedChatId: null на мобильных (экран списка), на ПК открыт первый доступный диалог
   const [selectedChatId, setSelectedChatId] = useState<string | null>(null);
-  const [desktopActiveChatId, setDesktopActiveChatId] = useState<string>('conv-01');
+  const [desktopActiveChatId, setDesktopActiveChatId] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState('');
   const [inputMessage, setInputMessage] = useState('');
   const [isTyping, setIsTyping] = useState(false);
@@ -204,14 +207,57 @@ function ChatsContent() {
   const messagesEndMobileRef = useRef<HTMLDivElement>(null);
   const messagesEndDesktopRef = useRef<HTMLDivElement>(null);
 
+  const saveUserChats = (nextChats: ChatItem[], nextMessages: MessageItem[]) => {
+    if (!user || isDemoUser) return;
+    try {
+      localStorage.setItem(`rodnya_chats_v1_${user.id}`, JSON.stringify(nextChats));
+      localStorage.setItem(`rodnya_chat_msgs_v1_${user.id}`, JSON.stringify(nextMessages));
+    } catch {
+      // Игнорируем ошибки localStorage
+    }
+  };
+
+  // Загружаем переписки строго для авторизованного пользователя (демо или личный профиль)
+  useEffect(() => {
+    if (!user) {
+      setChats([]);
+      setMessages([]);
+      setSelectedChatId(null);
+      setDesktopActiveChatId('');
+      return;
+    }
+
+    if (isDemoUser) {
+      setChats(INITIAL_CHATS);
+      setMessages(INITIAL_MESSAGES);
+      setDesktopActiveChatId(INITIAL_CHATS[0]?.id || '');
+      return;
+    }
+
+    try {
+      const savedChatsRaw = localStorage.getItem(`rodnya_chats_v1_${user.id}`);
+      const savedMsgsRaw = localStorage.getItem(`rodnya_chat_msgs_v1_${user.id}`);
+      const parsedChats = savedChatsRaw ? (JSON.parse(savedChatsRaw) as ChatItem[]) : [];
+      const parsedMsgs = savedMsgsRaw ? (JSON.parse(savedMsgsRaw) as MessageItem[]) : [];
+      setChats(parsedChats);
+      setMessages(parsedMsgs);
+      setDesktopActiveChatId(parsedChats[0]?.id || '');
+    } catch {
+      setChats([]);
+      setMessages([]);
+      setDesktopActiveChatId('');
+    }
+  }, [user, isDemoUser]);
+
   // Обработка внешних параметров (например, переход из карты «Связаться с администратором»)
   useEffect(() => {
+    if (!user) return;
     const adminName = searchParams.get('adminName');
     const institutionId = searchParams.get('institutionId');
     const org = searchParams.get('org');
 
     if (adminName) {
-      const existing = chats.find(c => 
+      const existing = chats.find(c =>
         c.specialist_name.toLowerCase().includes(adminName.toLowerCase()) ||
         c.id === institutionId
       );
@@ -220,6 +266,10 @@ function ChatsContent() {
         setDesktopActiveChatId(existing.id);
       } else {
         const newId = `conv-${Date.now()}`;
+        const firstName = user.full_name?.split(' ')[0] || 'Здравствуйте';
+        const greeting = user.full_name?.split(' ')[0]
+          ? `Здравствуйте, ${firstName}!`
+          : 'Здравствуйте!';
         const newChat: ChatItem = {
           id: newId,
           specialist_id: institutionId || `admin-${Date.now()}`,
@@ -238,16 +288,19 @@ function ChatsContent() {
           conversation_id: newId,
           sender_name: adminName,
           is_from_user: false,
-          content: `Здравствуйте, Анна! Вы обратились к представителю «${org || 'учреждения'}» (${adminName}). Чем мы можем помочь вашей семье?`,
+          content: `${greeting} Вы обратились к представителю «${org || 'учреждения'}» (${adminName}). Чем мы можем помочь вашей семье?`,
           created_at: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
         };
-        setChats(prev => [newChat, ...prev]);
-        setMessages(prev => [...prev, welcomeMsg]);
+        const nextChats = [newChat, ...chats];
+        const nextMessages = [...messages, welcomeMsg];
+        setChats(nextChats);
+        setMessages(nextMessages);
+        saveUserChats(nextChats, nextMessages);
         setSelectedChatId(newId);
         setDesktopActiveChatId(newId);
       }
     }
-  }, [searchParams]);
+  }, [searchParams, user, isDemoUser]);
 
   // Скролл вниз при добавлении сообщений
   useEffect(() => {
@@ -289,21 +342,23 @@ function ChatsContent() {
     const newUserMsg: MessageItem = {
       id: `msg-${Date.now()}`,
       conversation_id: targetChatId,
-      sender_name: user?.full_name?.split(' ')[0] || 'Анна',
+      sender_name: user?.full_name?.split(' ')[0] || 'Вы',
       is_from_user: true,
       content: sentText,
       created_at: timeStr
     };
 
-    setMessages(prev => [...prev, newUserMsg]);
-    setInputMessage('');
-
-    // Обновляем последнее сообщение в списке диалогов
-    setChats(prev => prev.map(c => 
-      c.id === targetChatId 
-        ? { ...c, last_message: sentText, last_message_at: timeStr } 
+    const nextMessagesWithUser = [...messages, newUserMsg];
+    const nextChatsWithUser = chats.map(c =>
+      c.id === targetChatId
+        ? { ...c, last_message: sentText, last_message_at: timeStr }
         : c
-    ));
+    );
+
+    setMessages(nextMessagesWithUser);
+    setChats(nextChatsWithUser);
+    saveUserChats(nextChatsWithUser, nextMessagesWithUser);
+    setInputMessage('');
 
     // Имитация ответа государственного специалиста через 1.4 секунды
     setIsTyping(true);
@@ -312,7 +367,7 @@ function ChatsContent() {
       if (currentChat?.category === 'health') {
         replyContent = 'Принято. В электронную карту внесена соответствующая отметка. Ждём вас в поликлинике, возьмите с собой прививочный сертификат.';
       } else if (currentChat?.category === 'psychology') {
-        replyContent = 'Анна, вы очень чутко реагируете на состояние ребенка, это замечательно. Продолжайте фиксировать динамику в дневнике.';
+        replyContent = 'Вы очень чутко реагируете на состояние ребёнка, это замечательно. Продолжайте фиксировать динамику в дневнике.';
       } else if (currentChat?.category === 'kindergarten') {
         replyContent = 'Зафиксировано. Ваша электронная очередь актуализирована. Дополнительных документов на текущем этапе не требуется.';
       }
@@ -326,12 +381,19 @@ function ChatsContent() {
         created_at: new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' })
       };
 
-      setMessages(prev => [...prev, specialistReply]);
-      setChats(prev => prev.map(c => 
-        c.id === targetChatId 
-          ? { ...c, last_message: replyContent, last_message_at: specialistReply.created_at } 
-          : c
-      ));
+      setMessages(prev => {
+        const updatedMsgs = [...prev, specialistReply];
+        setChats(prevChats => {
+          const updatedChats = prevChats.map(c =>
+            c.id === targetChatId
+              ? { ...c, last_message: replyContent, last_message_at: specialistReply.created_at }
+              : c
+          );
+          saveUserChats(updatedChats, updatedMsgs);
+          return updatedChats;
+        });
+        return updatedMsgs;
+      });
       setIsTyping(false);
     }, 1400);
   };
@@ -360,6 +422,127 @@ function ChatsContent() {
     </div>
   );
 
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-[#FFF9F5] text-[#283D38] selection:bg-[#208253] selection:text-white font-sans relative">
+        <BotanicalBranchLeft />
+        <BotanicalBranchRight />
+
+        {/* Мобильный экран входа */}
+        <div className="block md:hidden">
+          <div className="max-w-md mx-auto min-h-screen flex flex-col px-4 pt-3 pb-24">
+            <Header mode="mobile" title="Сообщения" backHref="/" />
+
+            <div className="my-auto bg-white rounded-[28px] p-6 border border-[#EFE5DB] shadow-sm text-center space-y-5">
+              <div className="w-16 h-16 rounded-full bg-[#EAF1E8] text-[#208253] flex items-center justify-center mx-auto">
+                <Lock className="w-7 h-7" />
+              </div>
+
+              <div className="space-y-1.5">
+                <h1 className="text-xl font-bold text-[#1E3029]">
+                  Чаты доступны после входа
+                </h1>
+                <p className="text-xs text-[#556862] leading-relaxed">
+                  Войдите в свой аккаунт или зарегистрируйтесь, чтобы переписываться с врачами, психологами и учреждениями. Для ознакомления можно включить демо-профиль.
+                </p>
+              </div>
+
+              <div className="space-y-2.5 pt-1">
+                <Link
+                  href="/login"
+                  className="w-full py-3 px-4 rounded-2xl bg-[#208253] hover:bg-[#196b44] text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors"
+                >
+                  <LogIn className="w-4 h-4" />
+                  <span>Войти в аккаунт</span>
+                </Link>
+
+                <Link
+                  href="/register"
+                  className="w-full py-3 px-4 rounded-2xl bg-[#FAF5EF] hover:bg-[#F0E4D7] text-[#283D38] font-bold text-xs flex items-center justify-center gap-2 border border-[#E9DACB] transition-colors"
+                >
+                  <UserPlus className="w-4 h-4 text-[#208253]" />
+                  <span>Создать аккаунт семьи</span>
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={() => switchUserRole('user')}
+                  className="w-full py-2.5 px-4 text-xs font-semibold text-[#556862] hover:text-[#208253] transition-colors cursor-pointer"
+                >
+                  Открыть демо-профиль Анны
+                </button>
+              </div>
+            </div>
+
+            <nav className="fixed bottom-0 left-0 right-0 max-w-md mx-auto bg-white/95 backdrop-blur-md border-t border-[#F0E4D7] h-16 flex justify-around items-center z-50 px-2 shadow-lg rounded-b-[36px]">
+              <Link href="/" className="flex flex-col items-center justify-center text-[#8C9C96] hover:text-[#283D38]">
+                <Home className="w-5 h-5 stroke-[1.8]" />
+                <span className="text-[10px] mt-1 font-medium">Главная</span>
+              </Link>
+              <Link href="/services" className="flex flex-col items-center justify-center text-[#8C9C96] hover:text-[#283D38]">
+                <LayoutGrid className="w-5 h-5 stroke-[1.8]" />
+                <span className="text-[10px] mt-1 font-medium">Сервисы</span>
+              </Link>
+              <Link href="/chats" className="flex flex-col items-center justify-center text-[#208253] font-bold relative">
+                <MessageSquare className="w-5 h-5 stroke-[2.5]" />
+                <span className="text-[10px] mt-1 font-bold text-[#208253]">Сообщения</span>
+                <span className="w-1.5 h-1.5 rounded-full bg-[#208253] absolute -bottom-1" />
+              </Link>
+              <Link href="/dashboard" className="flex flex-col items-center justify-center text-[#8C9C96] hover:text-[#283D38]">
+                <User className="w-5 h-5 stroke-[1.8]" />
+                <span className="text-[10px] mt-1 font-medium">Профиль</span>
+              </Link>
+            </nav>
+          </div>
+        </div>
+
+        {/* Десктопный экран входа */}
+        <div className="hidden md:block">
+          <Header />
+          <div className="max-w-lg mx-auto px-6 py-16 relative z-10">
+            <div className="bg-white rounded-[32px] p-8 border border-[#EFE5DB] shadow-sm text-center space-y-5">
+              <div className="w-16 h-16 rounded-2xl bg-[#EAF1E8] text-[#208253] flex items-center justify-center mx-auto">
+                <Lock className="w-8 h-8" />
+              </div>
+              <div className="space-y-2">
+                <h1 className="text-2xl font-black text-[#193226]">
+                  Личные диалоги и обращения
+                </h1>
+                <p className="text-sm text-[#556862] leading-relaxed">
+                  Переписка со специалистами, врачами и администрацией учреждений доступна только в вашем аккаунте.
+                </p>
+              </div>
+              <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
+                <Link
+                  href="/login"
+                  className="flex-1 py-3 px-4 rounded-2xl bg-[#208253] hover:bg-[#196b44] text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors"
+                >
+                  <LogIn className="w-4 h-4" />
+                  <span>Войти</span>
+                </Link>
+                <Link
+                  href="/register"
+                  className="flex-1 py-3 px-4 rounded-2xl bg-[#FAF5EF] hover:bg-[#F0E4D7] text-[#283D38] font-bold text-xs flex items-center justify-center gap-2 border border-[#E9DACB] transition-colors"
+                >
+                  <UserPlus className="w-4 h-4 text-[#208253]" />
+                  <span>Регистрация</span>
+                </Link>
+              </div>
+              <button
+                type="button"
+                onClick={() => switchUserRole('user')}
+                className="text-xs font-semibold text-[#556862] hover:text-[#208253] transition-colors cursor-pointer"
+              >
+                Посмотреть на примере демо-профиля Анны →
+              </button>
+            </div>
+          </div>
+          <Footer />
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#FFF9F5] text-[#283D38] selection:bg-[#208253] selection:text-white font-sans relative">
       <BotanicalBranchLeft />
@@ -380,7 +563,7 @@ function ChatsContent() {
 
             {/* Заголовок страницы: «Диалоги и обращения» */}
             <div className="pt-1 pb-3">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EAF1E8] text-[#208253] text-[10px] font-bold mb-1.5 shadow-2xs">
+              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EAF1E8] text-[#208253] text-[10px] font-bold mb-1.5 shadow-sm">
                 <ShieldCheck className="w-3 h-3 text-[#208253]" />
                 <span>Защищенный государственный канал</span>
               </div>
@@ -400,7 +583,7 @@ function ChatsContent() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Поиск по специалистам и учреждениям..."
-                className="w-full bg-white border border-[#EBE0D5] rounded-2xl pl-10 pr-4 py-2.5 text-xs text-[#283D38] placeholder:text-[#8C9C96] focus:outline-hidden focus:border-[#208253] shadow-2xs"
+                className="w-full bg-white border border-[#EBE0D5] rounded-2xl pl-10 pr-4 py-2.5 text-xs text-[#283D38] placeholder:text-[#8C9C96] focus:outline-none focus:border-[#208253] shadow-sm"
               />
             </div>
 
@@ -410,7 +593,7 @@ function ChatsContent() {
                 <div
                   key={c.id}
                   onClick={() => handleSelectChat(c.id)}
-                  className="bg-white rounded-2xl p-3 border border-[#EFE5DB] shadow-2xs hover:shadow-xs active:scale-[0.99] transition-all cursor-pointer flex items-center gap-3 relative group"
+                  className="bg-white rounded-2xl p-3 border border-[#EFE5DB] shadow-sm hover:shadow-sm active:scale-[0.99] transition-all cursor-pointer flex items-center gap-3 relative group"
                 >
                   {/* Аватар с зеленой точкой онлайн-статуса */}
                   <div className="relative w-12 h-12 rounded-2xl overflow-hidden border border-[#E8DDD1] shrink-0 bg-[#EFE6DC]">
@@ -446,7 +629,7 @@ function ChatsContent() {
 
                   {/* Бейдж непрочитанных сообщений */}
                   {c.unread_count > 0 && (
-                    <span className="px-1.5 py-0.5 min-w-[18px] text-center rounded-full bg-[#E54B4B] text-white text-[10px] font-bold shadow-2xs shrink-0">
+                    <span className="px-1.5 py-0.5 min-w-[18px] text-center rounded-full bg-[#E54B4B] text-white text-[10px] font-bold shadow-sm shrink-0">
                       {c.unread_count}
                     </span>
                   )}
@@ -456,8 +639,28 @@ function ChatsContent() {
               ))}
 
               {filteredChats.length === 0 && (
-                <div className="p-8 text-center bg-white rounded-3xl border border-[#EFE5DB] text-xs text-[#6B7C77]">
-                  Диалоги по данному запросу не найдены
+                <div className="p-6 text-center bg-white rounded-3xl border border-[#EFE5DB] space-y-3">
+                  <p className="text-xs text-[#6B7C77]">
+                    {chats.length === 0
+                      ? 'У вас пока нет диалогов. Выберите специалиста или учреждение на карте, чтобы начать переписку.'
+                      : 'Диалоги по данному запросу не найдены'}
+                  </p>
+                  {chats.length === 0 && (
+                    <div className="flex flex-col gap-2">
+                      <Link
+                        href="/infrastructure"
+                        className="py-2.5 px-4 rounded-xl bg-[#208253] text-white text-xs font-bold"
+                      >
+                        Найти учреждение на карте
+                      </Link>
+                      <Link
+                        href="/health"
+                        className="py-2.5 px-4 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#283D38] text-xs font-bold"
+                      >
+                        Врачи и консультации
+                      </Link>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -508,7 +711,7 @@ function ChatsContent() {
           <div className="max-w-md mx-auto min-h-screen flex flex-col bg-[#FFF9F5] relative pb-32">
             
             {/* Верхняя фиксированная шапка активного чата */}
-            <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#F0E4D7] px-3 py-2.5 flex items-center justify-between shadow-2xs">
+            <div className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-[#F0E4D7] px-3 py-2.5 flex items-center justify-between shadow-sm">
               <div className="flex items-center gap-2 min-w-0 flex-1">
                 {/* Стрелка «Назад» к списку чатов */}
                 <button
@@ -585,7 +788,7 @@ function ChatsContent() {
                   className={`flex flex-col ${msg.is_from_user ? 'items-end' : 'items-start'}`}
                 >
                   <div
-                    className={`max-w-[84%] rounded-2xl p-3 text-xs leading-relaxed space-y-1 shadow-2xs ${
+                    className={`max-w-[84%] rounded-2xl p-3 text-xs leading-relaxed space-y-1 shadow-sm ${
                       msg.is_from_user
                         ? 'bg-[#208253] text-white rounded-br-xs'
                         : 'bg-white text-[#1E3029] border border-[#E9DACB] rounded-bl-xs'
@@ -605,7 +808,7 @@ function ChatsContent() {
               ))}
 
               {isTyping && (
-                <div className="flex items-center gap-2 bg-white border border-[#E9DACB] px-3.5 py-2 rounded-2xl rounded-bl-xs w-fit text-[11px] text-[#6B7C77] shadow-2xs">
+                <div className="flex items-center gap-2 bg-white border border-[#E9DACB] px-3.5 py-2 rounded-2xl rounded-bl-xs w-fit text-[11px] text-[#6B7C77] shadow-sm">
                   <div className="flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-[#208253] animate-bounce" />
                     <span className="w-1.5 h-1.5 rounded-full bg-[#208253] animate-bounce [animation-delay:0.2s]" />
@@ -637,12 +840,12 @@ function ChatsContent() {
                   value={inputMessage}
                   onChange={(e) => setInputMessage(e.target.value)}
                   placeholder="Написать сообщение..."
-                  className="flex-1 bg-[#F8F1E8] border border-[#E9DACB] rounded-xl px-3.5 py-2.5 text-xs text-[#283D38] placeholder:text-[#8C9C96] focus:outline-hidden focus:border-[#208253] focus:bg-white transition-all"
+                  className="flex-1 bg-[#F8F1E8] border border-[#E9DACB] rounded-xl px-3.5 py-2.5 text-xs text-[#283D38] placeholder:text-[#8C9C96] focus:outline-none focus:border-[#208253] focus:bg-white transition-all"
                 />
                 <button
                   type="submit"
                   disabled={!inputMessage.trim()}
-                  className="p-2.5 rounded-xl bg-[#208253] hover:bg-[#196b44] disabled:opacity-40 text-white transition-all shadow-2xs cursor-pointer shrink-0 active:scale-95"
+                  className="p-2.5 rounded-xl bg-[#208253] hover:bg-[#196b44] disabled:opacity-40 text-white transition-all shadow-sm cursor-pointer shrink-0 active:scale-95"
                   title="Отправить сообщение"
                 >
                   <Send className="w-4 h-4 stroke-[2.2]" />
@@ -699,7 +902,7 @@ function ChatsContent() {
         <div className="max-w-7xl mx-auto px-6 pt-6 pb-4 relative z-10">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#EFE5DB] pb-6">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EAF1E8] text-[#208253] text-xs font-bold mb-2.5 shadow-2xs">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EAF1E8] text-[#208253] text-xs font-bold mb-2.5 shadow-sm">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#208253]" />
                 <span>Единая государственная система обращений и телеконсультаций • Беларусь</span>
               </div>
@@ -712,7 +915,7 @@ function ChatsContent() {
             </div>
 
             {/* Информационный бейдж о шифровании */}
-            <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-2xl border border-[#E8DDD1] text-xs text-[#527063] font-medium shadow-2xs">
+            <div className="flex items-center gap-2 bg-white px-4 py-2 rounded-2xl border border-[#E8DDD1] text-xs text-[#527063] font-medium shadow-sm">
               <Building2 className="w-4 h-4 text-[#208253]" />
               <span>Все диалоги хранятся в защищенном контуре Республики Беларусь</span>
             </div>
@@ -747,7 +950,7 @@ function ChatsContent() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Поиск специалиста или учреждения..."
-                    className="w-full bg-[#FAF5EF] border border-[#E9DACB] rounded-xl pl-9 pr-3 py-2 text-xs text-[#283D38] placeholder:text-[#8C9C96] focus:outline-hidden focus:border-[#208253] focus:bg-white transition-colors"
+                    className="w-full bg-[#FAF5EF] border border-[#E9DACB] rounded-xl pl-9 pr-3 py-2 text-xs text-[#283D38] placeholder:text-[#8C9C96] focus:outline-none focus:border-[#208253] focus:bg-white transition-colors"
                   />
                 </div>
               </div>
@@ -801,7 +1004,7 @@ function ChatsContent() {
 
                       {/* Бейдж непрочитанных */}
                       {c.unread_count > 0 && (
-                        <span className="px-1.5 py-0.5 min-w-[18px] text-center rounded-full bg-[#E54B4B] text-white text-[10px] font-bold shadow-2xs shrink-0 self-center">
+                        <span className="px-1.5 py-0.5 min-w-[18px] text-center rounded-full bg-[#E54B4B] text-white text-[10px] font-bold shadow-sm shrink-0 self-center">
                           {c.unread_count}
                         </span>
                       )}
@@ -822,8 +1025,38 @@ function ChatsContent() {
                 ПРАВАЯ КОЛОНКА (8 из 12): активное окно переписки
                 =================================================================== */}
             <div className="col-span-8 flex flex-col h-full bg-[#FFFDF9]">
+              {!activeDesktopChat ? (
+                <div className="flex-1 flex flex-col items-center justify-center p-8 text-center space-y-4">
+                  <div className="w-16 h-16 rounded-2xl bg-[#EAF1E8] text-[#208253] flex items-center justify-center">
+                    <MessageSquare className="w-8 h-8" />
+                  </div>
+                  <div className="space-y-1 max-w-sm">
+                    <h2 className="font-bold text-base text-[#1E3029]">
+                      У вас пока нет активных диалогов
+                    </h2>
+                    <p className="text-xs text-[#6B7C77] leading-relaxed">
+                      Вы можете написать врачу, семейному психологу или администратору детского сада прямо из разделов экосистемы.
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap justify-center gap-2">
+                    <Link
+                      href="/infrastructure"
+                      className="px-4 py-2.5 rounded-xl bg-[#208253] hover:bg-[#196b44] text-white text-xs font-bold transition-colors"
+                    >
+                      Карта учреждений
+                    </Link>
+                    <Link
+                      href="/health"
+                      className="px-4 py-2.5 rounded-xl bg-[#FAF5EF] hover:bg-[#F0E4D7] border border-[#E9DACB] text-[#283D38] text-xs font-bold transition-colors"
+                    >
+                      Здоровье и врачи
+                    </Link>
+                  </div>
+                </div>
+              ) : (
+              <>
               {/* Шапка активного диалога */}
-              <div className="px-6 py-3.5 border-b border-[#F0E4D7] bg-white flex items-center justify-between shadow-2xs">
+              <div className="px-6 py-3.5 border-b border-[#F0E4D7] bg-white flex items-center justify-between shadow-sm">
                 <div className="flex items-center gap-3 min-w-0">
                   <div className="relative w-11 h-11 rounded-2xl overflow-hidden border border-[#E8DDD1] shrink-0 bg-[#EFE6DC]">
                     <img
@@ -879,7 +1112,7 @@ function ChatsContent() {
               {/* Лента сообщений со скроллом */}
               <div className="flex-1 overflow-y-auto p-6 space-y-4 bg-[#FAF6F0]/30">
                 {/* Карточка-приветствие организации */}
-                <div className="max-w-md mx-auto p-3.5 rounded-2xl bg-white border border-[#EBE0D5] text-center space-y-1 shadow-2xs">
+                <div className="max-w-md mx-auto p-3.5 rounded-2xl bg-white border border-[#EBE0D5] text-center space-y-1 shadow-sm">
                   <div className="inline-flex items-center gap-1.5 text-xs font-bold text-[#208253]">
                     <ShieldCheck className="w-4 h-4 text-[#208253]" />
                     <span>Официальный представитель учреждения</span>
@@ -899,7 +1132,7 @@ function ChatsContent() {
                     className={`flex flex-col ${msg.is_from_user ? 'items-end' : 'items-start'}`}
                   >
                     <div
-                      className={`max-w-[70%] rounded-2xl px-4 py-3 text-xs leading-relaxed space-y-1.5 shadow-2xs ${
+                      className={`max-w-[70%] rounded-2xl px-4 py-3 text-xs leading-relaxed space-y-1.5 shadow-sm ${
                         msg.is_from_user
                           ? 'bg-[#208253] text-white rounded-br-xs'
                           : 'bg-white text-[#1E3029] border border-[#E9DACB] rounded-bl-xs'
@@ -919,7 +1152,7 @@ function ChatsContent() {
                 ))}
 
                 {isTyping && (
-                  <div className="flex items-center gap-2 bg-white border border-[#E9DACB] px-4 py-2.5 rounded-2xl rounded-bl-xs w-fit text-xs text-[#6B7C77] shadow-2xs">
+                  <div className="flex items-center gap-2 bg-white border border-[#E9DACB] px-4 py-2.5 rounded-2xl rounded-bl-xs w-fit text-xs text-[#6B7C77] shadow-sm">
                     <div className="flex items-center gap-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-[#208253] animate-bounce" />
                       <span className="w-1.5 h-1.5 rounded-full bg-[#208253] animate-bounce [animation-delay:0.2s]" />
@@ -952,19 +1185,21 @@ function ChatsContent() {
                     value={inputMessage}
                     onChange={(e) => setInputMessage(e.target.value)}
                     placeholder="Написать сообщение специалисту или администратору учреждения..."
-                    className="flex-1 bg-[#FAF5EF] border border-[#E9DACB] rounded-2xl px-4 py-3 text-xs sm:text-sm text-[#283D38] placeholder:text-[#8C9C96] focus:outline-hidden focus:border-[#208253] focus:bg-white transition-all shadow-2xs"
+                    className="flex-1 bg-[#FAF5EF] border border-[#E9DACB] rounded-2xl px-4 py-3 text-xs sm:text-sm text-[#283D38] placeholder:text-[#8C9C96] focus:outline-none focus:border-[#208253] focus:bg-white transition-all shadow-sm"
                   />
 
                   <button
                     type="submit"
                     disabled={!inputMessage.trim()}
-                    className="px-5 py-3 rounded-2xl bg-[#208253] hover:bg-[#196b44] disabled:opacity-40 text-white font-semibold text-xs flex items-center gap-2 transition-all shadow-xs cursor-pointer active:scale-95 shrink-0"
+                    className="px-5 py-3 rounded-2xl bg-[#208253] hover:bg-[#196b44] disabled:opacity-40 text-white font-semibold text-xs flex items-center gap-2 transition-all shadow-sm cursor-pointer active:scale-95 shrink-0"
                   >
                     <span>Отправить</span>
                     <Send className="w-4 h-4 stroke-[2.2]" />
                   </button>
                 </form>
               </div>
+              </>
+              )}
 
             </div>
 

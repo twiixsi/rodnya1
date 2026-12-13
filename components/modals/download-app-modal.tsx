@@ -63,7 +63,7 @@ export function DownloadAppModal() {
           {/* Компактная фиксированная шапка шторки */}
           <div className="px-5 py-3 border-b border-[#F0E4D7] flex items-center justify-between shrink-0">
             <div className="flex items-center gap-2.5">
-              <div className="w-8 h-8 rounded-xl bg-[#EAF5F0] text-[#208253] flex items-center justify-center shrink-0 shadow-2xs">
+              <div className="w-8 h-8 rounded-xl bg-[#EAF5F0] text-[#208253] flex items-center justify-center shrink-0 shadow-sm">
                 <Download className="w-4 h-4 stroke-[2.2]" />
               </div>
               <div>
@@ -97,7 +97,7 @@ export function DownloadAppModal() {
                 }}
                 className={`py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 text-xs font-bold cursor-pointer ${
                   activeTab === 'android'
-                    ? 'bg-[#208253] text-white shadow-xs'
+                    ? 'bg-[#208253] text-white shadow-sm'
                     : 'text-[#6B7C77] hover:text-[#1E3029]'
                 }`}
               >
@@ -113,7 +113,7 @@ export function DownloadAppModal() {
                 }}
                 className={`py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 text-xs font-bold cursor-pointer ${
                   activeTab === 'ios'
-                    ? 'bg-[#208253] text-white shadow-xs'
+                    ? 'bg-[#208253] text-white shadow-sm'
                     : 'text-[#6B7C77] hover:text-[#1E3029]'
                 }`}
               >
@@ -221,7 +221,7 @@ export function DownloadAppModal() {
       {/* 2. ДЕСКТОПНАЯ ВЕРСИЯ (hidden md:flex): ЦЕНТРИРОВАННОЕ МОДАЛЬНОЕ ОКНО       */}
       {/* ========================================================================= */}
       <div 
-        className="hidden md:flex fixed inset-0 z-50 items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+        className="hidden md:flex fixed inset-0 z-50 items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in duration-200"
         onClick={() => setIsDownloadModalOpen(false)}
       >
         <div 
@@ -238,8 +238,8 @@ export function DownloadAppModal() {
             </button>
 
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-white shadow-xs p-1.5 border border-[#34785D]/20 shrink-0">
-                <Image src="/logo-icon.svg" alt="Родныя" width={40} height={40} priority />
+              <div className="w-12 h-12 rounded-2xl bg-white shadow-sm p-1.5 border border-[#34785D]/20 shrink-0 flex items-center justify-center">
+                <img src="/images/rodnya-logo.png" alt="Родныя" className="w-full h-full object-contain" />
               </div>
               <div>
                 <div className="inline-flex items-center gap-1 text-[11px] font-bold text-[#34785D] bg-white px-2 py-0.5 rounded-full border border-[#34785D]/20 mb-1">
@@ -255,7 +255,7 @@ export function DownloadAppModal() {
               <button
                 onClick={() => setActiveTab('android')}
                 className={`flex-1 py-2 px-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                  activeTab === 'android' ? 'bg-[#34785D] text-white shadow-xs' : 'text-[#6B7C77] hover:text-[#283D38]'
+                  activeTab === 'android' ? 'bg-[#34785D] text-white shadow-sm' : 'text-[#6B7C77] hover:text-[#283D38]'
                 }`}
               >
                 <Smartphone className="w-3.5 h-3.5" />
@@ -264,7 +264,7 @@ export function DownloadAppModal() {
               <button
                 onClick={() => setActiveTab('ios')}
                 className={`flex-1 py-2 px-2.5 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                  activeTab === 'ios' ? 'bg-[#34785D] text-white shadow-xs' : 'text-[#6B7C77] hover:text-[#283D38]'
+                  activeTab === 'ios' ? 'bg-[#34785D] text-white shadow-sm' : 'text-[#6B7C77] hover:text-[#283D38]'
                 }`}
               >
                 <Apple className="w-3.5 h-3.5" />
@@ -273,7 +273,7 @@ export function DownloadAppModal() {
               <button
                 onClick={() => setActiveTab('qr')}
                 className={`py-2 px-3 rounded-xl transition-all flex items-center justify-center gap-1.5 cursor-pointer ${
-                  activeTab === 'qr' ? 'bg-[#34785D] text-white shadow-xs' : 'text-[#6B7C77] hover:text-[#283D38]'
+                  activeTab === 'qr' ? 'bg-[#34785D] text-white shadow-sm' : 'text-[#6B7C77] hover:text-[#283D38]'
                 }`}
                 title="QR-код для камеры телефона"
               >
@@ -307,7 +307,7 @@ export function DownloadAppModal() {
                 {canInstallPWA && (
                   <button
                     onClick={triggerPWAInstall}
-                    className="w-full py-3 rounded-2xl bg-white hover:bg-[#F8F1E8] text-[#283D38] border border-[#BDE0C8] font-bold text-xs transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-3 rounded-2xl bg-white hover:bg-[#F8F1E8] text-[#283D38] border border-[#BDE0C8] font-bold text-xs transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Smartphone className="w-4 h-4 text-[#34785D]" />
                     <span>Или установить в 1 клик через браузер (PWA)</span>
@@ -409,7 +409,7 @@ export function DownloadAppModal() {
                 <a
                   href="/register"
                   onClick={() => setIsDownloadModalOpen(false)}
-                  className="px-3.5 py-1.5 rounded-xl bg-[#34785D] hover:bg-[#245B49] text-white font-bold text-[11px] transition-colors shadow-2xs inline-flex items-center gap-1.5 cursor-pointer"
+                  className="px-3.5 py-1.5 rounded-xl bg-[#34785D] hover:bg-[#245B49] text-white font-bold text-[11px] transition-colors shadow-sm inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <span>Создать чистый аккаунт</span>
                   <ExternalLink className="w-3 h-3" />

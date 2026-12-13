@@ -8,6 +8,7 @@ import { MobileHeader } from '@/components/navigation/mobile-header';
 import { MobileBottomNav } from '@/components/navigation/mobile-bottom-nav';
 import { Footer } from '@/components/layout/footer';
 import { DownloadAppModal } from '@/components/modals/download-app-modal';
+import { SmartStartModal } from '@/components/modals/smart-start-modal';
 import { FloatingAssistant } from '@/components/layout/floating-assistant';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
@@ -22,6 +23,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <div className="min-h-screen bg-[#FFF9F5] text-[#283D38] font-sans selection:bg-[#34785D] selection:text-white">
         {children}
         <DownloadAppModal />
+        <SmartStartModal />
         <FloatingAssistant />
       </div>
     );
@@ -45,6 +47,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
       {/* Global Download & Install App Modal */}
       <DownloadAppModal />
+      <SmartStartModal />
       <FloatingAssistant />
     </div>
   );

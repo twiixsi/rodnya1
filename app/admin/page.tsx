@@ -95,7 +95,7 @@ export default function AdminPage() {
       {/* Admin Header */}
       <div className="bg-[#FFFDF9] rounded-3xl p-6 lg:p-8 border border-[#F0E4D7] shadow-soft flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-14 h-14 rounded-2xl bg-[#245B49] text-white flex items-center justify-center shadow-xs">
+          <div className="w-14 h-14 rounded-2xl bg-[#245B49] text-white flex items-center justify-center shadow-sm">
             <ShieldCheck className="w-7 h-7" />
           </div>
           <div>
@@ -129,7 +129,7 @@ export default function AdminPage() {
                 onClick={() => setActiveTab(tab.id as any)}
                 className={`px-3 py-2 rounded-xl flex items-center gap-1.5 transition-all shrink-0 ${
                   activeTab === tab.id
-                    ? 'bg-[#245B49] text-white shadow-xs'
+                    ? 'bg-[#245B49] text-white shadow-sm'
                     : 'text-[#6B7C77] hover:text-[#283D38]'
                 }`}
               >
@@ -381,7 +381,7 @@ export default function AdminPage() {
 
       {/* Edit Benefit Modal */}
       {editingBenefit && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 border border-[#F0E4D7] shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[#F0E4D7]">
               <h3 className="font-bold text-base text-[#283D38]">Изменение размера пособия</h3>
@@ -413,7 +413,7 @@ export default function AdminPage() {
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-[#34785D] hover:bg-[#245B49] text-white font-bold text-xs shadow-xs transition-colors"
+                className="w-full py-3 rounded-xl bg-[#34785D] hover:bg-[#245B49] text-white font-bold text-xs shadow-sm transition-colors"
               >
                 Сохранить и применить
               </button>

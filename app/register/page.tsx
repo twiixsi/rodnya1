@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
-import { User, Lock, ArrowRight, ShieldCheck, Mail, AlertCircle, CheckCircle2, MapPin } from 'lucide-react';
+import { User, Lock, ArrowRight, ShieldCheck, Mail, AlertCircle, CheckCircle2, MapPin, Sparkles } from 'lucide-react';
 import { useApp } from '@/lib/context/app-context';
 import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
+import { cityToRegion, getStageLabel } from '@/lib/constants/onboarding';
 
 const BELARUS_REGIONS = [
   'г. Минск',
@@ -20,7 +21,7 @@ const BELARUS_REGIONS = [
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { setUser, startCleanAccount } = useApp();
+  const { setUser, startCleanAccount, onboardingProfile, setIsOnboardingOpen } = useApp();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -29,6 +30,12 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+
+  useEffect(() => {
+    if (onboardingProfile?.city) {
+      setRegion(cityToRegion(onboardingProfile.city));
+    }
+  }, [onboardingProfile?.city]);
 
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,7 +90,10 @@ export default function RegisterPage() {
           if (data.session) {
             // Direct login (when email confirmation is turned off in Supabase)
             startCleanAccount(name.trim(), email.trim(), region);
-            router.push('/dashboard');
+            if (!onboardingProfile || onboardingProfile.skipped) {
+              setIsOnboardingOpen(true);
+            }
+            router.push('/');
           } else {
             // Email confirmation is required in Supabase settings
             setSuccessMsg(
@@ -99,7 +109,10 @@ export default function RegisterPage() {
     } else {
       // Local fallback when Supabase keys are not set
       startCleanAccount(name.trim(), email.trim(), region);
-      router.push('/dashboard');
+      if (!onboardingProfile || onboardingProfile.skipped) {
+        setIsOnboardingOpen(true);
+      }
+      router.push('/');
     }
   };
 
@@ -107,14 +120,28 @@ export default function RegisterPage() {
     <div className="min-h-[75vh] flex items-center justify-center px-4 py-12">
       <div className="bg-[#FFFDF9] rounded-4xl p-6 sm:p-10 border border-[#F0E4D7] shadow-card max-w-md w-full space-y-6">
         <div className="text-center space-y-2">
-          <div className="relative w-12 h-12 mx-auto mb-2">
-            <Image src="/logo-icon.svg" alt="Родныя" width={48} height={48} />
+          <div className="relative w-14 h-14 mx-auto mb-2 flex items-center justify-center">
+            <img
+              src="/images/rodnya-logo.png"
+              alt="Родныя"
+              className="w-full h-full object-contain drop-shadow-sm"
+            />
           </div>
           <h1 className="text-2xl font-black text-[#283D38]">Регистрация в экосистеме «Родныя»</h1>
           <p className="text-xs text-[#6B7C77]">
             Создайте личный семейный кабинет для получения мер государственной поддержки и сопровождения
           </p>
         </div>
+
+        {onboardingProfile && !onboardingProfile.skipped && (
+          <div className="p-3.5 rounded-2xl bg-[#EAF4ED] border border-[#D5E8D8] text-[#245B49] text-xs flex items-start gap-2">
+            <Sparkles className="w-4 h-4 text-[#34785D] shrink-0 mt-0.5" />
+            <span>
+              Настройки «Умного старта» (<strong>{getStageLabel(onboardingProfile.stage)}</strong>,{' '}
+              <strong>{onboardingProfile.city}</strong>) сохранятся в новом аккаунте.
+            </span>
+          </div>
+        )}
 
         {errorMsg && (
           <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-xs flex items-center gap-2">
@@ -153,7 +180,7 @@ export default function RegisterPage() {
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="Иванова Екатерина Сергеевна"
-                className="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#F8F1E8] border border-[#E9DACB] focus:outline-hidden focus:border-[#34785D] text-[#283D38] transition-colors"
+                className="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#F8F1E8] border border-[#E9DACB] focus:outline-none focus:border-[#34785D] text-[#283D38] transition-colors"
               />
             </div>
           </div>
@@ -165,7 +192,7 @@ export default function RegisterPage() {
               <select
                 value={region}
                 onChange={(e) => setRegion(e.target.value)}
-                className="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#F8F1E8] border border-[#E9DACB] focus:outline-hidden focus:border-[#34785D] text-[#283D38] transition-colors appearance-none cursor-pointer"
+                className="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#F8F1E8] border border-[#E9DACB] focus:outline-none focus:border-[#34785D] text-[#283D38] transition-colors appearance-none cursor-pointer"
               >
                 {BELARUS_REGIONS.map((r) => (
                   <option key={r} value={r}>{r}</option>
@@ -184,7 +211,7 @@ export default function RegisterPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="ekaterina@mail.by"
-                className="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#F8F1E8] border border-[#E9DACB] focus:outline-hidden focus:border-[#34785D] text-[#283D38] transition-colors"
+                className="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#F8F1E8] border border-[#E9DACB] focus:outline-none focus:border-[#34785D] text-[#283D38] transition-colors"
               />
             </div>
           </div>
@@ -200,7 +227,7 @@ export default function RegisterPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#F8F1E8] border border-[#E9DACB] focus:outline-hidden focus:border-[#34785D] text-[#283D38] transition-colors"
+                className="w-full pl-10 pr-4 py-3 rounded-2xl bg-[#F8F1E8] border border-[#E9DACB] focus:outline-none focus:border-[#34785D] text-[#283D38] transition-colors"
               />
             </div>
           </div>
@@ -221,7 +248,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 rounded-2xl bg-[#34785D] hover:bg-[#245B49] text-white font-bold transition-all shadow-xs flex items-center justify-center gap-2 group disabled:opacity-50 cursor-pointer"
+            className="w-full py-3.5 rounded-2xl bg-[#34785D] hover:bg-[#245B49] text-white font-bold transition-all shadow-sm flex items-center justify-center gap-2 group disabled:opacity-50 cursor-pointer"
           >
             {loading ? (
               <span>Регистрация в базе данных...</span>

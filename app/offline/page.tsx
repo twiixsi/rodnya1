@@ -12,8 +12,8 @@ export default function OfflinePage() {
         <WifiOff className="w-10 h-10" />
       </div>
 
-      <div className="relative w-12 h-12 mb-3">
-        <Image src="/logo-icon.svg" alt="Родныя" width={48} height={48} />
+      <div className="relative w-14 h-14 mb-3 flex items-center justify-center">
+        <img src="/images/rodnya-logo.png" alt="Родныя" className="w-full h-full object-contain" />
       </div>
 
       <h1 className="text-2xl font-bold text-[#283D38] mb-2">

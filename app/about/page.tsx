@@ -29,7 +29,7 @@ import { useApp } from '@/lib/context/app-context';
 import { Header } from '@/components/Header';
 
 export default function AboutPage() {
-  const { user, setIsDownloadModalOpen } = useApp();
+  const { user, setIsDownloadModalOpen, unreadMessagesCount } = useApp();
 
   // Активная статья в базе знаний (для интерактивного раскрытия подробностей)
   const [expandedArticle, setExpandedArticle] = useState<string | null>('dekret-guide');
@@ -111,9 +111,9 @@ export default function AboutPage() {
         {/* Стопка из трех полноразмерных карточек (w-full) */}
         <div className="space-y-3 pt-1">
           {/* Карточка 1 */}
-          <div className="w-full p-4.5 rounded-[24px] bg-[#F8F1E8] border border-[#E9DACB] shadow-2xs space-y-2.5">
+          <div className="w-full p-4.5 rounded-[24px] bg-[#F8F1E8] border border-[#E9DACB] shadow-sm space-y-2.5">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-[#208253] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-2xs">
+              <div className="w-8 h-8 rounded-full bg-[#208253] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
                 1
               </div>
               <h3 className="font-extrabold text-sm text-[#1E3029]">
@@ -126,9 +126,9 @@ export default function AboutPage() {
           </div>
 
           {/* Карточка 2 */}
-          <div className="w-full p-4.5 rounded-[24px] bg-[#F8F1E8] border border-[#E9DACB] shadow-2xs space-y-2.5">
+          <div className="w-full p-4.5 rounded-[24px] bg-[#F8F1E8] border border-[#E9DACB] shadow-sm space-y-2.5">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-[#E58A7D] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-2xs">
+              <div className="w-8 h-8 rounded-full bg-[#E58A7D] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
                 2
               </div>
               <h3 className="font-extrabold text-sm text-[#1E3029]">
@@ -141,9 +141,9 @@ export default function AboutPage() {
           </div>
 
           {/* Карточка 3 */}
-          <div className="w-full p-4.5 rounded-[24px] bg-[#F8F1E8] border border-[#E9DACB] shadow-2xs space-y-2.5">
+          <div className="w-full p-4.5 rounded-[24px] bg-[#F8F1E8] border border-[#E9DACB] shadow-sm space-y-2.5">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-full bg-[#2F6D9E] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-2xs">
+              <div className="w-8 h-8 rounded-full bg-[#2F6D9E] text-white flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
                 3
               </div>
               <h3 className="font-extrabold text-sm text-[#1E3029]">
@@ -158,7 +158,7 @@ export default function AboutPage() {
       </div>
 
       {/* 4. ЧИСТЫЙ ПОШАГОВЫЙ ПЛАН: ДЕКРЕТ БЕЗ БЮРОКРАТИИ (БЕЗ СИМВОЛОВ РАЗМЕТКИ) */}
-      <div className="bg-white rounded-[28px] p-5 border border-orange-100/50 shadow-2xs space-y-4">
+      <div className="bg-white rounded-[28px] p-5 border border-orange-100/50 shadow-sm space-y-4">
         <div>
           <span className="text-[10px] font-extrabold text-[#208253] uppercase tracking-wider bg-[#EAF5F0] px-2.5 py-0.5 rounded-full">
             ПОШАГОВЫЙ ПЛАН ВЫПЛАТ И ДОКУМЕНТОВ РБ
@@ -299,9 +299,11 @@ export default function AboutPage() {
         <Link href="/chats" className="flex flex-col items-center justify-center text-[#8C9C96] hover:text-[#283D38] relative transition-colors">
           <div className="relative">
             <MessageSquare className="w-5 h-5 stroke-[1.8]" />
-            <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] bg-[#E58A7D] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
-              1
-            </span>
+            {unreadMessagesCount > 0 && (
+              <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] bg-[#E58A7D] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
+                {unreadMessagesCount}
+              </span>
+            )}
           </div>
           <span className="text-[10px] mt-1 font-medium">Сообщения</span>
         </Link>
@@ -378,7 +380,7 @@ export default function AboutPage() {
               {/* Карточка 1 */}
               <div className="p-6 rounded-[28px] bg-[#F8F1E8] border border-[#E9DACB] flex flex-col justify-between space-y-4 hover:shadow-sm transition-shadow">
                 <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#208253] text-white flex items-center justify-center font-black text-sm shadow-2xs">
+                  <div className="w-10 h-10 rounded-2xl bg-[#208253] text-white flex items-center justify-center font-black text-sm shadow-sm">
                     1
                   </div>
                   <h3 className="font-extrabold text-lg text-[#1E3029]">
@@ -393,7 +395,7 @@ export default function AboutPage() {
               {/* Карточка 2 */}
               <div className="p-6 rounded-[28px] bg-[#F8F1E8] border border-[#E9DACB] flex flex-col justify-between space-y-4 hover:shadow-sm transition-shadow">
                 <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#E58A7D] text-white flex items-center justify-center font-black text-sm shadow-2xs">
+                  <div className="w-10 h-10 rounded-2xl bg-[#E58A7D] text-white flex items-center justify-center font-black text-sm shadow-sm">
                     2
                   </div>
                   <h3 className="font-extrabold text-lg text-[#1E3029]">
@@ -408,7 +410,7 @@ export default function AboutPage() {
               {/* Карточка 3 */}
               <div className="p-6 rounded-[28px] bg-[#F8F1E8] border border-[#E9DACB] flex flex-col justify-between space-y-4 hover:shadow-sm transition-shadow">
                 <div className="space-y-3">
-                  <div className="w-10 h-10 rounded-2xl bg-[#2F6D9E] text-white flex items-center justify-center font-black text-sm shadow-2xs">
+                  <div className="w-10 h-10 rounded-2xl bg-[#2F6D9E] text-white flex items-center justify-center font-black text-sm shadow-sm">
                     3
                   </div>
                   <h3 className="font-extrabold text-lg text-[#1E3029]">
@@ -446,7 +448,7 @@ export default function AboutPage() {
               {/* Шаг 1 */}
               <div className="bg-[#FAF5EF] rounded-[24px] p-6 border border-[#EFE5DB] space-y-2.5">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-full bg-[#208253] text-white text-xs font-extrabold flex items-center justify-center shadow-2xs">
+                  <span className="w-7 h-7 rounded-full bg-[#208253] text-white text-xs font-extrabold flex items-center justify-center shadow-sm">
                     1
                   </span>
                   <strong className="text-slate-800 font-bold text-base block">
@@ -461,7 +463,7 @@ export default function AboutPage() {
               {/* Шаг 2 */}
               <div className="bg-[#FAF5EF] rounded-[24px] p-6 border border-[#EFE5DB] space-y-2.5">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-full bg-[#208253] text-white text-xs font-extrabold flex items-center justify-center shadow-2xs">
+                  <span className="w-7 h-7 rounded-full bg-[#208253] text-white text-xs font-extrabold flex items-center justify-center shadow-sm">
                     2
                   </span>
                   <strong className="text-slate-800 font-bold text-base block">
@@ -480,7 +482,7 @@ export default function AboutPage() {
               {/* Шаг 3 */}
               <div className="bg-[#FAF5EF] rounded-[24px] p-6 border border-[#EFE5DB] space-y-2.5">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-full bg-[#208253] text-white text-xs font-extrabold flex items-center justify-center shadow-2xs">
+                  <span className="w-7 h-7 rounded-full bg-[#208253] text-white text-xs font-extrabold flex items-center justify-center shadow-sm">
                     3
                   </span>
                   <strong className="text-slate-800 font-bold text-base block">
@@ -499,7 +501,7 @@ export default function AboutPage() {
               {/* Шаг 4 */}
               <div className="bg-[#FAF5EF] rounded-[24px] p-6 border border-[#EFE5DB] space-y-2.5">
                 <div className="flex items-center gap-2.5">
-                  <span className="w-7 h-7 rounded-full bg-[#208253] text-white text-xs font-extrabold flex items-center justify-center shadow-2xs">
+                  <span className="w-7 h-7 rounded-full bg-[#208253] text-white text-xs font-extrabold flex items-center justify-center shadow-sm">
                     4
                   </span>
                   <strong className="text-slate-800 font-bold text-base block">

@@ -110,7 +110,7 @@ export function FamilyTreeGame() {
         </div>
 
         {/* Hearts balance pill */}
-        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FEECEB] border border-[#F8DDD4] text-[#C56557] font-bold text-sm shadow-2xs">
+        <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FEECEB] border border-[#F8DDD4] text-[#C56557] font-bold text-sm shadow-sm">
           <Heart className="w-4 h-4 fill-[#E58A7D] text-[#E58A7D]" />
           <span>{heartsBalance} сердечек</span>
         </div>

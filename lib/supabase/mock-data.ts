@@ -16,6 +16,8 @@ import {
   DoctorAppointment,
   KindergartenQueueApplication
 } from '@/types';
+import { BELARUS_BENEFITS_CONSTANTS } from '@/lib/constants/benefits';
+import { GOMEL_SELMASH_INSTITUTIONS } from '@/lib/constants/social-guide';
 
 export const INITIAL_USER: UserProfile = {
   id: 'usr-bel-001',
@@ -82,7 +84,7 @@ export const MOCK_BENEFITS: Benefit[] = [
     title: 'Единовременное пособие в связи с рождением первого ребенка',
     short_description: 'Выплата в размере 10 бюджетов прожиточного минимума (БПМ) при рождении первого малыша.',
     category: 'birth',
-    base_amount_byn: 4378.00,
+    base_amount_byn: Number((10 * BELARUS_BENEFITS_CONSTANTS.BPM).toFixed(2)),
     payment_period: 'единовременно',
     target_group: 'Семьи при рождении первого ребенка',
     eligibility_conditions: [
@@ -109,7 +111,7 @@ export const MOCK_BENEFITS: Benefit[] = [
     title: 'Единовременное пособие в связи с рождением второго и последующих детей',
     short_description: 'Увеличенная единовременная государственная выплата в размере 14 БПМ.',
     category: 'birth',
-    base_amount_byn: 6129.20,
+    base_amount_byn: Number((14 * BELARUS_BENEFITS_CONSTANTS.BPM).toFixed(2)),
     payment_period: 'единовременно',
     target_group: 'Семьи при рождении второго, третьего и последующих детей',
     eligibility_conditions: [
@@ -135,7 +137,7 @@ export const MOCK_BENEFITS: Benefit[] = [
     title: 'Ежемесячное пособие по уходу за ребенком в возрасте до 3 лет (на первого ребенка)',
     short_description: '35% от среднемесячной заработной платы работников в республике (СЗП).',
     category: 'care_under_3',
-    base_amount_byn: 845.50,
+    base_amount_byn: Number((0.35 * BELARUS_BENEFITS_CONSTANTS.SZP).toFixed(2)),
     payment_period: 'ежемесячно',
     target_group: 'Родители в отпуске по уходу за первым ребенком',
     eligibility_conditions: [
@@ -160,7 +162,7 @@ export const MOCK_BENEFITS: Benefit[] = [
     title: 'Ежемесячное пособие по уходу за ребенком до 3 лет (на второго и последующих)',
     short_description: 'Повышенный размер 40% от среднемесячной заработной платы по стране.',
     category: 'care_under_3',
-    base_amount_byn: 966.30,
+    base_amount_byn: Number((0.40 * BELARUS_BENEFITS_CONSTANTS.SZP).toFixed(2)),
     payment_period: 'ежемесячно',
     target_group: 'Родители с двумя и более детьми в отпуске по уходу',
     eligibility_conditions: [
@@ -185,7 +187,7 @@ export const MOCK_BENEFITS: Benefit[] = [
     title: 'Семейный капитал при рождении третьего или последующих детей',
     short_description: 'Безналичная выплата многодетным семьям в размере 31 480 BYN с правом досрочного использования на жилье, медицину или образование.',
     category: 'family_capital',
-    base_amount_byn: 31480.00,
+    base_amount_byn: BELARUS_BENEFITS_CONSTANTS.FAMILY_CAPITAL,
     payment_period: 'целевое финансирование',
     target_group: 'Многодетные семьи (3 и более несовершеннолетних детей)',
     eligibility_conditions: [
@@ -212,7 +214,7 @@ export const MOCK_BENEFITS: Benefit[] = [
     title: 'Единовременное пособие женщинам, ставшим на учет до 12 недель',
     short_description: 'Поощрительная выплата в размере 100% БПМ за своевременную заботу о здоровье будущего малыша.',
     category: 'birth',
-    base_amount_byn: 530.37,
+    base_amount_byn: BELARUS_BENEFITS_CONSTANTS.BPM,
     payment_period: 'единовременно',
     target_group: 'Женщины, ставшие на медицинский учет до 12-недельного срока',
     eligibility_conditions: [
@@ -237,7 +239,7 @@ export const MOCK_BENEFITS: Benefit[] = [
     title: 'Пособие на детей от 3 до 18 лет в период воспитания ребенка до 3 лет',
     short_description: 'Ежемесячная выплата 50% БПМ семьям со старшими детьми школьного и дошкольного возраста.',
     category: 'child_over_3',
-    base_amount_byn: 218.90,
+    base_amount_byn: Number((0.50 * BELARUS_BENEFITS_CONSTANTS.BPM).toFixed(2)),
     payment_period: 'ежемесячно',
     target_group: 'Семьи, где одновременно есть ребенок до 3 лет и дети от 3 до 18 лет',
     eligibility_conditions: [
@@ -334,6 +336,7 @@ export const MOCK_BENEFITS: Benefit[] = [
 ];
 
 export const MOCK_INSTITUTIONS: Institution[] = [
+  ...GOMEL_SELMASH_INSTITUTIONS,
   {
     id: '00000000-0000-0000-0000-000000000162',
     name: 'Детский ясли-сад № 162',
@@ -892,7 +895,12 @@ export const MOCK_NOTIFICATIONS: NotificationItem[] = [
     id: 'notif-01',
     user_id: 'usr-bel-001',
     title: 'Пособие на ребёнка начислено',
-    message: 'Ежемесячное пособие по уходу за ребёнком до 3 лет в размере 966,30 BYN успешно перечислено на ваш расчётный счёт.',
+    message: `Ежемесячное пособие по уходу за ребёнком до 3 лет в размере ${(
+      Math.round(0.4 * BELARUS_BENEFITS_CONSTANTS.SZP * 100) / 100
+    ).toLocaleString('ru-RU', {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2,
+    })} BYN успешно перечислено на ваш расчётный счёт.`,
     type: 'benefit',
     action_url: '/benefits',
     is_read: false,

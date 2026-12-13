@@ -1,11 +1,12 @@
 import { BenefitCalculationInput, BenefitCalculationResult } from '@/types';
 import { MOCK_BENEFITS } from '@/lib/supabase/mock-data';
+import { BELARUS_BENEFITS_CONSTANTS } from '@/lib/constants/benefits';
 
-// Базовые социально-экономические нормативы Республики Беларусь (ноябрь 2026)
+// Базовые социально-экономические нормативы Республики Беларусь (2026/2027)
 export const BELARUS_ECONOMIC_CONSTANTS = {
-  BPM: 535.70, // Бюджет прожиточного минимума в среднем на душу населения (BYN)
-  SZP: 3099.30, // Среднемесячная заработная плата работников в республике (BYN)
-  FAMILY_CAPITAL_AMOUNT: 31426.00, // Размер семейного капитала (BYN)
+  BPM: BELARUS_BENEFITS_CONSTANTS.BPM, // Бюджет прожиточного минимума (BYN)
+  SZP: BELARUS_BENEFITS_CONSTANTS.SZP, // Среднемесячная заработная плата по РБ (BYN)
+  FAMILY_CAPITAL_AMOUNT: BELARUS_BENEFITS_CONSTANTS.FAMILY_CAPITAL, // Размер семейного капитала (BYN)
 };
 
 export function calculateBelarusFamilyBenefits(input: BenefitCalculationInput): BenefitCalculationResult {
@@ -29,8 +30,8 @@ export function calculateBelarusFamilyBenefits(input: BenefitCalculationInput): 
 
   if (birthBenefit) {
     const amount = child_order === 1
-      ? 10 * BELARUS_ECONOMIC_CONSTANTS.BPM // 4378.00 BYN
-      : 14 * BELARUS_ECONOMIC_CONSTANTS.BPM; // 6129.20 BYN
+      ? 10 * BELARUS_ECONOMIC_CONSTANTS.BPM // 5303.70 BYN
+      : 14 * BELARUS_ECONOMIC_CONSTANTS.BPM; // 7425.18 BYN
 
     lump_sum_total += amount;
     matched_benefits.push({
@@ -93,7 +94,7 @@ export function calculateBelarusFamilyBenefits(input: BenefitCalculationInput): 
         benefit: capitalBenefit,
         amount_byn: family_capital,
         period: 'безналичные целевые средства',
-        note: '31 426 BYN на депозит в ОАО «АСБ Беларусбанк» с ежегодной капитализацией',
+        note: `${BELARUS_BENEFITS_CONSTANTS.FAMILY_CAPITAL_FORMATTED} BYN на депозит в ОАО «АСБ Беларусбанк» с ежегодной капитализацией`,
         qualification_reason: 'Указ Президента Республики Беларусь № 345 «О семейном капитале»'
       });
     }

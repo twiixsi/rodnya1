@@ -40,6 +40,7 @@ import {
 import { useApp } from '@/lib/context/app-context';
 import { HospitalBagGame } from '@/components/games/hospital-bag-game';
 import { Header } from '@/components/Header';
+import { calculatePregnancyStatus, getWeekDetails } from '@/lib/calculations/pregnancy';
 
 interface DoctorItem {
   id: string;
@@ -224,49 +225,105 @@ const PREGNANCY_WEEKS_DATA: Record<number, PregnancyWeekData> = {
 const WEEKS_LIST = [18, 19, 20, 21, 22, 23, 24];
 
 export default function HealthPage() {
-  const { user, childrenList, addDoctorAppointment, vaccines, toggleVaccineStatus, setIsDownloadModalOpen } = useApp();
+  const {
+    user,
+    childrenList,
+    addDoctorAppointment,
+    vaccines,
+    toggleVaccineStatus,
+    setIsDownloadModalOpen,
+    onboardingProfile,
+    isOnboardingLoaded,
+    updatePregnancyLmpDate,
+    unreadMessagesCount,
+  } = useApp();
 
   // Активный раздел (таб): 'doctors' | 'vaccines' | 'pregnancy' | 'birth'
   const [activeTab, setActiveTab] = useState<'doctors' | 'vaccines' | 'pregnancy' | 'birth'>('doctors');
+  const hasAppliedInitialTab = React.useRef(false);
 
   // =========================================================================
-  // 2. УМНАЯ АВТОМАТИЧЕСКАЯ ЛОГИКА ДАТ БЕРЕМЕННОСТИ
+  // 2. УМНАЯ АВТОМАТИЧЕСКАЯ ЛОГИКА ДАТ БЕРЕМЕННОСТИ + СИНХРОНИЗАЦИЯ С ОНБОРДИНГОМ
   // =========================================================================
   const [startDate, setStartDate] = useState<string>('2026-06-18');
   const [selectedWeek, setSelectedWeek] = useState<number>(21);
+  const [calculatedWeek, setCalculatedWeek] = useState<number>(21);
   const [daysToDue, setDaysToDue] = useState<number>(139);
 
   useEffect(() => {
-    try {
-      const today = new Date();
-      // Текущий день в полночь
-      const current = new Date(today.getFullYear(), today.getMonth(), today.getDate());
-      const start = new Date(startDate + 'T00:00:00');
-      
-      const diffInMs = current.getTime() - start.getTime();
-      const totalDaysPassed = Math.floor(diffInMs / (1000 * 60 * 60 * 24));
-      
-      // Дней до родов осталось = 280 - всего дней прошло
-      const daysLeft = Math.max(0, 280 - totalDaysPassed);
-      setDaysToDue(daysLeft);
-      
-      // Акушерская неделя беременности
-      const completedWeeks = Math.floor(totalDaysPassed / 7);
-      let runningWeek = completedWeeks + (totalDaysPassed % 7 > 0 ? 1 : 0);
-      if (runningWeek === 20) {
-        runningWeek = 21;
+    if (!isOnboardingLoaded) return;
+
+    if (onboardingProfile?.stage === 'pregnant' && onboardingProfile.pregnancyLmpDate) {
+      setStartDate(onboardingProfile.pregnancyLmpDate);
+    }
+
+    if (!hasAppliedInitialTab.current) {
+      hasAppliedInitialTab.current = true;
+      const tabParam =
+        typeof window !== 'undefined'
+          ? new URLSearchParams(window.location.search).get('tab')
+          : null;
+      if (
+        tabParam === 'doctors' ||
+        tabParam === 'vaccines' ||
+        tabParam === 'pregnancy' ||
+        tabParam === 'birth'
+      ) {
+        setActiveTab(tabParam);
+      } else if (onboardingProfile?.stage === 'pregnant') {
+        setActiveTab('pregnancy');
       }
-      
-      // Ограничиваем диапазоном 18..24 для активной недели по умолчанию
-      const autoClamped = Math.min(24, Math.max(18, runningWeek));
-      setSelectedWeek(autoClamped);
+    }
+  }, [isOnboardingLoaded, onboardingProfile?.stage, onboardingProfile?.pregnancyLmpDate]);
+
+  useEffect(() => {
+    try {
+      const status = calculatePregnancyStatus(startDate);
+      const exactWeek = Math.min(40, Math.max(1, status.currentWeek));
+      setDaysToDue(status.daysLeft);
+      setCalculatedWeek(exactWeek);
+      setSelectedWeek(exactWeek);
     } catch (e) {
       console.error('Ошибка расчета срока беременности', e);
     }
   }, [startDate]);
 
-  // Данные для выбранной недели
-  const currentWeekData = PREGNANCY_WEEKS_DATA[selectedWeek] || PREGNANCY_WEEKS_DATA[21];
+  const handleStartDateChange = (newDate: string) => {
+    setStartDate(newDate);
+    updatePregnancyLmpDate(newDate);
+  };
+
+  const weeksWindow = React.useMemo(() => {
+    if (calculatedWeek >= 18 && calculatedWeek <= 24) {
+      return WEEKS_LIST;
+    }
+    const start = Math.min(34, Math.max(1, calculatedWeek - 3));
+    return Array.from({ length: 7 }, (_, i) => start + i);
+  }, [calculatedWeek]);
+
+  const selectedTrimester: 1 | 2 | 3 =
+    selectedWeek >= 28 ? 3 : selectedWeek >= 14 ? 2 : 1;
+
+  // Данные для выбранной недели (поддерживает 1–40 недели без падений)
+  const currentWeekData: PregnancyWeekData = React.useMemo(() => {
+    if (PREGNANCY_WEEKS_DATA[selectedWeek]) {
+      return PREGNANCY_WEEKS_DATA[selectedWeek];
+    }
+    const details = getWeekDetails(selectedWeek);
+    const nearestKey = selectedWeek < 18 ? 18 : 24;
+    return {
+      week: selectedWeek,
+      fruit: details.baby_size_fruit,
+      height: `~${details.baby_length_cm} см`,
+      weight:
+        details.baby_weight_g >= 1000
+          ? `~${(details.baby_weight_g / 1000).toFixed(1)} кг`
+          : `~${details.baby_weight_g} г`,
+      description: details.baby_description,
+      recommendations: details.screenings_recommended,
+      imageSrc: PREGNANCY_WEEKS_DATA[nearestKey].imageSrc,
+    };
+  }, [selectedWeek]);
 
   // =========================================================================
   // Стейты записи к врачу
@@ -390,8 +447,8 @@ export default function HealthPage() {
 
           {/* 2. ГОРИЗОНТАЛЬНЫЙ ТАЙМЛАЙН НЕДЕЛЬ (по beremennostTel.jpg) */}
           <div className="pt-1">
-            <div className="flex items-center justify-between gap-1 p-1 bg-[#FEECEB] rounded-full px-2 shadow-2xs">
-              {WEEKS_LIST.map((w) => {
+            <div className="flex items-center justify-between gap-1 p-1 bg-[#FEECEB] rounded-full px-2 shadow-sm">
+              {weeksWindow.map((w) => {
                 const isActive = selectedWeek === w;
                 return (
                   <button
@@ -411,7 +468,7 @@ export default function HealthPage() {
 
             {/* Подпись срока и дней до родов */}
             <p className="text-xs text-slate-600 font-semibold text-center mt-2.5">
-              2 триместр • до родов ~{daysToDue} дней
+              {selectedTrimester} триместр • до родов ~{daysToDue} дней
             </p>
 
             {/* Аккуратное поле изменения даты последних месячных */}
@@ -422,7 +479,7 @@ export default function HealthPage() {
                 <input
                   type="date"
                   value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
+                  onChange={(e) => handleStartDateChange(e.target.value)}
                   className="bg-transparent font-bold text-[#1E3029] focus:outline-none cursor-pointer text-[11px]"
                 />
               </label>
@@ -430,13 +487,13 @@ export default function HealthPage() {
           </div>
 
           {/* 3. КАРТОЧКА: РАЗМЕР МАЛЫША И РАЗВИТИЕ (по beremennostTel.jpg) */}
-          <div className="bg-white rounded-[28px] p-5 border border-orange-100/50 shadow-2xs space-y-4">
+          <div className="bg-white rounded-[28px] p-5 border border-orange-100/50 shadow-sm space-y-4">
             <h2 className="text-lg font-extrabold text-[#1E3029] text-center">
               Размер малыша
             </h2>
 
             {/* Баннер с иллюстрацией фрукта */}
-            <div className="w-full overflow-hidden rounded-2xl shadow-2xs border border-orange-100/30">
+            <div className="w-full overflow-hidden rounded-2xl shadow-sm border border-orange-100/30">
               <img 
                 src={currentWeekData.imageSrc} 
                 alt={currentWeekData.fruit} 
@@ -500,9 +557,11 @@ export default function HealthPage() {
             <Link href="/chats" className="flex flex-col items-center justify-center text-[#8C9C96] hover:text-[#283D38] relative transition-colors">
               <div className="relative">
                 <MessageSquare className="w-5 h-5 stroke-[1.8]" />
-                <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] bg-[#E58A7D] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
-                  1
-                </span>
+                {unreadMessagesCount > 0 && (
+                  <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] bg-[#E58A7D] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
+                    {unreadMessagesCount}
+                  </span>
+                )}
               </div>
               <span className="text-[10px] mt-1 font-medium">Сообщения</span>
             </Link>
@@ -560,7 +619,7 @@ export default function HealthPage() {
             onClick={() => setActiveTab('doctors')}
             className={`px-4 py-2 rounded-full text-xs font-bold shrink-0 transition-all cursor-pointer ${
               activeTab === 'doctors'
-                ? 'bg-[#208253] text-white shadow-2xs'
+                ? 'bg-[#208253] text-white shadow-sm'
                 : 'bg-[#EDE2D4]/70 text-[#6B7C77] hover:text-[#1E3029]'
             }`}
           >
@@ -571,7 +630,7 @@ export default function HealthPage() {
             onClick={() => setActiveTab('vaccines')}
             className={`px-4 py-2 rounded-full text-xs font-semibold shrink-0 transition-all cursor-pointer ${
               activeTab === 'vaccines'
-                ? 'bg-[#208253] text-white shadow-2xs font-bold'
+                ? 'bg-[#208253] text-white shadow-sm font-bold'
                 : 'bg-[#EDE2D4]/70 text-[#6B7C77] hover:text-[#1E3029]'
             }`}
           >
@@ -582,7 +641,7 @@ export default function HealthPage() {
             onClick={() => setActiveTab('pregnancy')}
             className={`px-4 py-2 rounded-full text-xs font-semibold shrink-0 transition-all cursor-pointer ${
               (activeTab as string) === 'pregnancy'
-                ? 'bg-[#208253] text-white shadow-2xs font-bold'
+                ? 'bg-[#208253] text-white shadow-sm font-bold'
                 : 'bg-[#EDE2D4]/70 text-[#6B7C77] hover:text-[#1E3029]'
             }`}
           >
@@ -593,7 +652,7 @@ export default function HealthPage() {
             onClick={() => setActiveTab('birth')}
             className={`px-4 py-2 rounded-full text-xs font-semibold shrink-0 transition-all cursor-pointer ${
               activeTab === 'birth'
-                ? 'bg-[#208253] text-white shadow-2xs font-bold'
+                ? 'bg-[#208253] text-white shadow-sm font-bold'
                 : 'bg-[#EDE2D4]/70 text-[#6B7C77] hover:text-[#1E3029]'
             }`}
           >
@@ -607,7 +666,7 @@ export default function HealthPage() {
             {DOCTORS_DATA.map((doctor) => (
               <div 
                 key={doctor.id}
-                className="bg-white rounded-[24px] p-4.5 shadow-2xs border border-orange-100/40 space-y-3"
+                className="bg-white rounded-[24px] p-4.5 shadow-sm border border-orange-100/40 space-y-3"
               >
                 {/* Шапка карточки: Аватарка + Имя + Рейтинг */}
                 <div className="flex items-start gap-3">
@@ -660,7 +719,7 @@ export default function HealthPage() {
                 <div className="flex items-center gap-2 pt-1">
                   <button
                     onClick={() => handleOpenBooking(doctor, doctor.availableSlotsMobile[0], false)}
-                    className="bg-[#208253] hover:bg-[#186641] text-white py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 flex-1 shadow-2xs transition-colors cursor-pointer"
+                    className="bg-[#208253] hover:bg-[#186641] text-white py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 flex-1 shadow-sm transition-colors cursor-pointer"
                   >
                     <Calendar className="w-4 h-4" />
                     <span>Записаться на приём</span>
@@ -682,7 +741,7 @@ export default function HealthPage() {
         {/* 5. КОНТЕНТ ТАБА: НАЦИОНАЛЬНЫЙ КАЛЕНДАРЬ ПРИВИВОК РЕСПУБЛИКИ БЕЛАРУСЬ */}
         {activeTab === 'vaccines' && (
           <div className="space-y-4 pt-1">
-            <div className="bg-white rounded-3xl p-5 border border-orange-100/50 shadow-2xs space-y-3">
+            <div className="bg-white rounded-3xl p-5 border border-orange-100/50 shadow-sm space-y-3">
               <div className="flex items-center gap-2 text-[#208253]">
                 <Syringe className="w-5 h-5" />
                 <h3 className="font-extrabold text-sm text-[#1E3029]">
@@ -739,7 +798,7 @@ export default function HealthPage() {
           <div className="space-y-4 pt-1">
             <HospitalBagGame />
 
-            <div className="bg-white rounded-3xl p-5 border border-orange-100/50 shadow-2xs space-y-3">
+            <div className="bg-white rounded-3xl p-5 border border-orange-100/50 shadow-sm space-y-3">
               <div className="flex items-center gap-2 text-[#208253]">
                 <Sparkles className="w-5 h-5" />
                 <h3 className="font-extrabold text-sm text-[#1E3029]">
@@ -793,9 +852,11 @@ export default function HealthPage() {
           <Link href="/chats" className="flex flex-col items-center justify-center text-[#8C9C96] hover:text-[#283D38] relative transition-colors">
             <div className="relative">
               <MessageSquare className="w-5 h-5 stroke-[1.8]" />
-              <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] bg-[#E58A7D] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
-                1
-              </span>
+              {unreadMessagesCount > 0 && (
+                <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] bg-[#E58A7D] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
+                  {unreadMessagesCount}
+                </span>
+              )}
             </div>
             <span className="text-[10px] mt-1 font-medium">Сообщения</span>
           </Link>
@@ -855,12 +916,12 @@ export default function HealthPage() {
 
           {/* РЯД ТАБОВ (Фильтры): Четыре аккуратные кнопки-вкладки в один ряд */}
           <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="bg-[#EDE2D4]/60 p-1.5 rounded-full inline-flex items-center gap-2 max-w-full overflow-x-auto shadow-2xs">
+            <div className="bg-[#EDE2D4]/60 p-1.5 rounded-full inline-flex items-center gap-2 max-w-full overflow-x-auto shadow-sm">
               <button
                 onClick={() => setActiveTab('doctors')}
                 className={`px-6 py-2.5 rounded-full text-xs font-bold transition-all flex items-center gap-2 cursor-pointer ${
                   activeTab === 'doctors'
-                    ? 'bg-[#208253] text-white shadow-xs'
+                    ? 'bg-[#208253] text-white shadow-sm'
                     : 'text-[#556862] hover:text-[#1E3029]'
                 }`}
               >
@@ -872,7 +933,7 @@ export default function HealthPage() {
                 onClick={() => setActiveTab('vaccines')}
                 className={`px-6 py-2.5 rounded-full text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
                   activeTab === 'vaccines'
-                    ? 'bg-[#208253] text-white font-bold shadow-xs'
+                    ? 'bg-[#208253] text-white font-bold shadow-sm'
                     : 'text-[#556862] hover:text-[#1E3029]'
                 }`}
               >
@@ -884,7 +945,7 @@ export default function HealthPage() {
                 onClick={() => setActiveTab('pregnancy')}
                 className={`px-6 py-2.5 rounded-full text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
                   activeTab === 'pregnancy'
-                    ? 'bg-[#208253] text-white font-bold shadow-xs'
+                    ? 'bg-[#208253] text-white font-bold shadow-sm'
                     : 'text-[#556862] hover:text-[#1E3029]'
                 }`}
               >
@@ -896,7 +957,7 @@ export default function HealthPage() {
                 onClick={() => setActiveTab('birth')}
                 className={`px-6 py-2.5 rounded-full text-xs font-semibold transition-all flex items-center gap-2 cursor-pointer ${
                   activeTab === 'birth'
-                    ? 'bg-[#208253] text-white font-bold shadow-xs'
+                    ? 'bg-[#208253] text-white font-bold shadow-sm'
                     : 'text-[#556862] hover:text-[#1E3029]'
                 }`}
               >
@@ -907,13 +968,13 @@ export default function HealthPage() {
 
             {/* Быстрый выбор даты последних месячных на десктопе */}
             {activeTab === 'pregnancy' && (
-              <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#E9DACB] shadow-2xs text-xs text-[#556862]">
+              <div className="flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-[#E9DACB] shadow-sm text-xs text-[#556862]">
                 <Calendar className="w-4 h-4 text-[#208253]" />
                 <span className="font-medium">Дата последних месячных:</span>
                 <input
                   type="date"
                   value={startDate}
-                  onChange={(e) => setStartDate(e.target.value)}
+                  onChange={(e) => handleStartDateChange(e.target.value)}
                   className="bg-transparent font-bold text-[#1E3029] focus:outline-none cursor-pointer text-xs"
                 />
               </div>
@@ -934,7 +995,7 @@ export default function HealthPage() {
                     <img 
                       src={doctor.avatarUrl} 
                       alt={doctor.fullName}
-                      className="w-16 h-16 rounded-2xl object-cover shrink-0 border border-orange-100/50 shadow-2xs" 
+                      className="w-16 h-16 rounded-2xl object-cover shrink-0 border border-orange-100/50 shadow-sm" 
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 text-xs">
@@ -978,7 +1039,7 @@ export default function HealthPage() {
                   <div className="flex items-center gap-3 pt-2">
                     <button
                       onClick={() => handleOpenBooking(doctor, doctor.availableSlotsDesktop[0], false)}
-                      className="bg-[#208253] hover:bg-[#186641] text-white py-3 px-6 rounded-2xl font-bold text-xs flex items-center justify-center gap-2 flex-1 shadow-2xs hover:shadow-sm transition-all cursor-pointer"
+                      className="bg-[#208253] hover:bg-[#186641] text-white py-3 px-6 rounded-2xl font-bold text-xs flex items-center justify-center gap-2 flex-1 shadow-sm hover:shadow-sm transition-all cursor-pointer"
                     >
                       <Calendar className="w-4 h-4" />
                       <span>Записаться на приём</span>
@@ -1072,8 +1133,8 @@ export default function HealthPage() {
               <div className="col-span-12 lg:col-span-5 space-y-4">
                 
                 {/* 3. ИНТЕРАКТИВНЫЙ ГОРИЗОНТАЛЬНЫЙ ТАЙМЛАЙН НЕДЕЛЬ (по beremennostPC.jpg) */}
-                <div className="flex items-center justify-between gap-1 p-1 bg-[#FEECEB] rounded-full max-w-md mx-auto shadow-2xs">
-                  {WEEKS_LIST.map((w) => {
+                <div className="flex items-center justify-between gap-1 p-1 bg-[#FEECEB] rounded-full max-w-md mx-auto shadow-sm">
+                  {weeksWindow.map((w) => {
                     const isActive = selectedWeek === w;
                     return (
                       <button
@@ -1093,7 +1154,7 @@ export default function HealthPage() {
 
                 {/* Подпись срока и дней до родов */}
                 <p className="text-xs text-slate-600 font-semibold text-center">
-                  2 триместр • до родов осталось ~{daysToDue} дней
+                  {selectedTrimester} триместр • до родов осталось ~{daysToDue} дней
                 </p>
 
                 {/* КАРТОЧКА «РАЗМЕР МАЛЫША» (по beremennostPC.jpg) */}
@@ -1103,7 +1164,7 @@ export default function HealthPage() {
                   </h2>
 
                   {/* Горизонтальный блок-иллюстрация с фруктом */}
-                  <div className="w-full overflow-hidden rounded-2xl shadow-2xs border border-orange-100/30">
+                  <div className="w-full overflow-hidden rounded-2xl shadow-sm border border-orange-100/30">
                     <img 
                       src={currentWeekData.imageSrc} 
                       alt={currentWeekData.fruit} 
@@ -1236,7 +1297,7 @@ export default function HealthPage() {
       {/* 4. МОДАЛЬНОЕ ОКНО ЗАПИСИ К СПЕЦИАЛИСТУ                                    */}
       {/* ========================================================================= */}
       {selectedDoctor && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/40 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white rounded-[32px] p-6 max-w-lg w-full shadow-2xl border border-orange-100/50 space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-[#F0E4D7]">
               <div>
@@ -1371,7 +1432,7 @@ export default function HealthPage() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 px-4 rounded-xl bg-[#208253] hover:bg-[#186641] text-white text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+                  className="flex-1 py-2.5 px-4 rounded-xl bg-[#208253] hover:bg-[#186641] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer"
                 >
                   Подтвердить запись
                 </button>

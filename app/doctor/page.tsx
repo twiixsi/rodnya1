@@ -125,9 +125,9 @@ export default function DoctorPage() {
 
         <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-16 space-y-6">
           {/* Doctor Header Banner */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EDE2D5] shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EDE2D5] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-[#1F6E54] text-white flex items-center justify-center shadow-xs shrink-0">
+              <div className="w-14 h-14 rounded-2xl bg-[#1F6E54] text-white flex items-center justify-center shadow-sm shrink-0">
                 <Stethoscope className="w-7 h-7" />
               </div>
               <div>
@@ -152,7 +152,7 @@ export default function DoctorPage() {
               <button
                 onClick={() => setActiveTab('chats')}
                 className={`py-2 px-4 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${
-                  activeTab === 'chats' ? 'bg-[#1F6E54] text-white shadow-xs' : 'text-[#556862] hover:text-[#1E3029]'
+                  activeTab === 'chats' ? 'bg-[#1F6E54] text-white shadow-sm' : 'text-[#556862] hover:text-[#1E3029]'
                 }`}
               >
                 <MessageSquare className="w-3.5 h-3.5" />
@@ -161,7 +161,7 @@ export default function DoctorPage() {
               <button
                 onClick={() => setActiveTab('appointments')}
                 className={`py-2 px-4 rounded-xl transition-all flex items-center gap-1.5 cursor-pointer ${
-                  activeTab === 'appointments' ? 'bg-[#1F6E54] text-white shadow-xs' : 'text-[#556862] hover:text-[#1E3029]'
+                  activeTab === 'appointments' ? 'bg-[#1F6E54] text-white shadow-sm' : 'text-[#556862] hover:text-[#1E3029]'
                 }`}
               >
                 <Calendar className="w-3.5 h-3.5" />
@@ -172,7 +172,7 @@ export default function DoctorPage() {
 
           {/* TAB 1: CHATS WITH PATIENTS */}
           {activeTab === 'chats' && (
-            <div className="bg-white rounded-3xl border border-[#EDE2D5] shadow-xs overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[580px]">
+            <div className="bg-white rounded-3xl border border-[#EDE2D5] shadow-sm overflow-hidden grid grid-cols-1 md:grid-cols-12 min-h-[580px]">
               
               {/* Left Column: Patient List (5 cols) */}
               <div className="md:col-span-5 border-r border-[#EDE2D5] flex flex-col">
@@ -263,8 +263,8 @@ export default function DoctorPage() {
                         <div 
                           className={`max-w-md p-3.5 rounded-2xl text-xs leading-relaxed ${
                             isDoctor 
-                              ? 'bg-[#1F6E54] text-white rounded-br-xs shadow-xs' 
-                              : 'bg-white text-[#1E3029] border border-[#EDE2D5] rounded-bl-xs shadow-2xs'
+                              ? 'bg-[#1F6E54] text-white rounded-br-xs shadow-sm' 
+                              : 'bg-white text-[#1E3029] border border-[#EDE2D5] rounded-bl-xs shadow-sm'
                           }`}
                         >
                           <p>{msg.text}</p>
@@ -284,11 +284,11 @@ export default function DoctorPage() {
                     placeholder="Напишите ответ или медицинскую рекомендацию родителю..."
                     value={replyText}
                     onChange={(e) => setReplyText(e.target.value)}
-                    className="flex-1 px-4 py-2.5 rounded-2xl bg-[#F8F1E8] border border-[#E8DDD1] text-xs text-[#1E3029] placeholder-[#8C9C96] outline-hidden focus:border-[#1F6E54]"
+                    className="flex-1 px-4 py-2.5 rounded-2xl bg-[#F8F1E8] border border-[#E8DDD1] text-xs text-[#1E3029] placeholder-[#8C9C96] outline-none focus:border-[#1F6E54]"
                   />
                   <button
                     type="submit"
-                    className="p-2.5 rounded-2xl bg-[#1F6E54] hover:bg-[#185742] text-white transition-colors shadow-xs cursor-pointer"
+                    className="p-2.5 rounded-2xl bg-[#1F6E54] hover:bg-[#185742] text-white transition-colors shadow-sm cursor-pointer"
                     title="Отправить сообщение"
                   >
                     <Send className="w-4 h-4" />
@@ -300,7 +300,7 @@ export default function DoctorPage() {
 
           {/* TAB 2: APPOINTMENTS */}
           {activeTab === 'appointments' && (
-            <div className="bg-white rounded-3xl p-6 border border-[#EDE2D5] shadow-xs space-y-4">
+            <div className="bg-white rounded-3xl p-6 border border-[#EDE2D5] shadow-sm space-y-4">
               <div className="flex items-center justify-between pb-3 border-b border-[#EDE2D5]">
                 <h3 className="font-bold text-base text-[#1E3029]">График онлайн-записей пациентов</h3>
                 <span className="text-xs font-semibold text-[#1F6E54]">Регистратура поликлиники № 1</span>

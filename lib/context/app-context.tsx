@@ -16,8 +16,19 @@ import {
   ModerationProposal,
   VaccineItem,
   DoctorAppointment,
-  KindergartenQueueApplication
+  KindergartenQueueApplication,
+  OnboardingProfile,
+  FamilyPartner,
+  FamilyTask,
+  PartnerReward,
+  RedeemedReward
 } from '@/types';
+import { calculatePregnancyStatus } from '@/lib/calculations/pregnancy';
+import { lmpDateFromWeek } from '@/lib/constants/onboarding';
+import {
+  DEMO_FAMILY_PARTNERS,
+  DEMO_FAMILY_TASKS
+} from '@/lib/constants/social-guide';
 import {
   INITIAL_USER,
   INITIAL_CHILDREN,
@@ -113,6 +124,7 @@ interface AppContextType {
   // Chat
   conversations: Conversation[];
   messages: ChatMessage[];
+  unreadMessagesCount: number;
   sendMessage: (conversationId: string, content: string) => void;
 
   // Benefits
@@ -144,6 +156,37 @@ interface AppContextType {
   addHearts: (amount: number) => void;
   waterFamilyTree: () => void;
   markHospitalBagPacked: () => void;
+
+  // Семейный профиль для двоих и общие задачи
+  familyPartners: FamilyPartner[];
+  inviteFamilyPartner: (
+    data: Omit<FamilyPartner, 'id' | 'status' | 'inviteCode' | 'invitedAt'>
+  ) => FamilyPartner;
+  removeFamilyPartner: (id: string) => void;
+  familyTasks: FamilyTask[];
+  addFamilyTask: (
+    task: Omit<FamilyTask, 'id' | 'completed' | 'createdAt'>
+  ) => void;
+  toggleFamilyTask: (id: string) => void;
+  deleteFamilyTask: (id: string) => void;
+
+  // Бонусные «Сердечки» и витрина скидок партнёров
+  redeemedRewards: RedeemedReward[];
+  redeemPartnerReward: (reward: PartnerReward) => {
+    ok: boolean;
+    message?: string;
+    redeemed?: RedeemedReward;
+  };
+
+  // Smart Start Onboarding
+  onboardingProfile: OnboardingProfile | null;
+  isOnboardingLoaded: boolean;
+  isOnboardingOpen: boolean;
+  setIsOnboardingOpen: (open: boolean) => void;
+  saveOnboardingProfile: (data: Omit<OnboardingProfile, 'completedAt'>) => void;
+  skipOnboarding: () => void;
+  resetOnboarding: () => void;
+  updatePregnancyLmpDate: (lmpDate: string) => void;
 }
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
@@ -166,8 +209,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [documents, setDocuments] = useState<UserDocument[]>([]);
   const [events, setEvents] = useState<FamilyEvent[]>([]);
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
-  const [conversations, setConversations] = useState<Conversation[]>(MOCK_CONVERSATIONS);
-  const [messages, setMessages] = useState<ChatMessage[]>(MOCK_MESSAGES);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [benefits, setBenefits] = useState<Benefit[]>(MOCK_BENEFITS);
   const [vaccines, setVaccines] = useState<VaccineItem[]>(MOCK_VACCINES);
   const [kindergartenApplications, setKindergartenApplications] = useState<KindergartenQueueApplication[]>(MOCK_KINDERGARTEN_APPLICATIONS);
@@ -178,21 +221,82 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
   const [canInstallPWA, setCanInstallPWA] = useState(false);
 
-  // Games & Hearts state (persisted in localStorage)
-  const [heartsBalance, setHeartsBalance] = useState<number>(25);
-  const [treeCareCount, setTreeCareCount] = useState<number>(2);
+  // Games & Hearts state (isolated per user scope in localStorage)
+  const [heartsBalance, setHeartsBalance] = useState<number>(0);
+  const [treeCareCount, setTreeCareCount] = useState<number>(0);
   const [hospitalBagPacked, setHospitalBagPacked] = useState<boolean>(false);
+
+  // Family sharing & partner rewards (isolated per user scope in localStorage)
+  const [familyPartners, setFamilyPartners] = useState<FamilyPartner[]>([]);
+  const [familyTasks, setFamilyTasks] = useState<FamilyTask[]>([]);
+  const [redeemedRewards, setRedeemedRewards] = useState<RedeemedReward[]>([]);
+
+  // Smart Start Onboarding state (persisted in localStorage)
+  const [onboardingProfile, setOnboardingProfile] = useState<OnboardingProfile | null>(null);
+  const [isOnboardingLoaded, setIsOnboardingLoaded] = useState<boolean>(false);
+  const [isOnboardingOpen, setIsOnboardingOpen] = useState<boolean>(false);
+
+  const getProgressScope = () => (isDemoUser ? 'demo' : user?.id || 'guest');
+
+  const loadScopedProgress = (scope: string, defaultHearts = 0, defaultTree = 0) => {
+    try {
+      const savedHearts = localStorage.getItem(`rodnya_hearts_v2_${scope}`);
+      const savedTree = localStorage.getItem(`rodnya_tree_v2_${scope}`);
+      const savedBag = localStorage.getItem(`rodnya_bag_v2_${scope}`);
+      const savedPartners = localStorage.getItem(`rodnya_partners_v1_${scope}`);
+      const savedTasks = localStorage.getItem(`rodnya_tasks_v1_${scope}`);
+      const savedRewards = localStorage.getItem(`rodnya_rewards_v1_${scope}`);
+
+      setHeartsBalance(
+        savedHearts !== null ? Math.max(0, Number(savedHearts) || 0) : defaultHearts
+      );
+      setTreeCareCount(
+        savedTree !== null ? Math.max(0, Number(savedTree) || 0) : defaultTree
+      );
+      setHospitalBagPacked(savedBag === 'true');
+
+      setFamilyPartners(
+        savedPartners !== null
+          ? (JSON.parse(savedPartners) as FamilyPartner[])
+          : scope === 'demo'
+          ? DEMO_FAMILY_PARTNERS
+          : []
+      );
+      setFamilyTasks(
+        savedTasks !== null
+          ? (JSON.parse(savedTasks) as FamilyTask[])
+          : scope === 'demo'
+          ? DEMO_FAMILY_TASKS
+          : []
+      );
+      setRedeemedRewards(
+        savedRewards !== null
+          ? (JSON.parse(savedRewards) as RedeemedReward[])
+          : []
+      );
+    } catch {
+      setHeartsBalance(defaultHearts);
+      setTreeCareCount(defaultTree);
+      setHospitalBagPacked(false);
+      setFamilyPartners(scope === 'demo' ? DEMO_FAMILY_PARTNERS : []);
+      setFamilyTasks(scope === 'demo' ? DEMO_FAMILY_TASKS : []);
+      setRedeemedRewards([]);
+    }
+  };
 
   useEffect(() => {
     try {
-      const savedHearts = localStorage.getItem('rodnya_hearts_balance');
-      const savedTree = localStorage.getItem('rodnya_tree_care');
-      const savedBag = localStorage.getItem('rodnya_hospital_bag_packed');
-      if (savedHearts !== null) setHeartsBalance(Number(savedHearts) || 0);
-      if (savedTree !== null) setTreeCareCount(Number(savedTree) || 0);
-      if (savedBag === 'true') setHospitalBagPacked(true);
+      const savedOnboarding = localStorage.getItem('rodnya_onboarding_profile');
+      if (savedOnboarding) {
+        const parsed = JSON.parse(savedOnboarding) as OnboardingProfile;
+        if (parsed && parsed.stage && parsed.priority && parsed.city) {
+          setOnboardingProfile(parsed);
+        }
+      }
     } catch {
       // ignore storage errors
+    } finally {
+      setIsOnboardingLoaded(true);
     }
   }, []);
 
@@ -310,6 +414,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setFavorites(['inst-01', 'inst-05']);
     setCompletedChecklistItems(['ci-01', 'ci-04', 'ci-05']);
     setNotifications(MOCK_NOTIFICATIONS);
+    setConversations(MOCK_CONVERSATIONS);
+    setMessages(MOCK_MESSAGES);
+    loadScopedProgress('demo', 120, 2);
 
     if (role === 'admin') {
       setUser(DEMO_ADMIN);
@@ -322,6 +429,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // Helper to fetch real user's private data from Supabase
   const loadSupabaseUserData = async (userId: string) => {
+    loadScopedProgress(userId, 0, 0);
+    setConversations([]);
+    setMessages([]);
     try {
       // 1. Fetch user children
       const { data: dbChildren } = await supabase
@@ -456,6 +566,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setDocuments([]);
           setEvents([]);
           setNotifications([]);
+          setConversations([]);
+          setMessages([]);
+          loadScopedProgress('guest', 0, 0);
         }
       });
 
@@ -501,7 +614,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           setDocuments([]);
           setEvents([]);
           setNotifications([]);
+          setConversations([]);
+          setMessages([]);
           localStorage.setItem('rodnya_demo_user', 'none');
+          loadScopedProgress('guest', 0, 0);
         }
       });
 
@@ -519,6 +635,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setDocuments([]);
       setEvents([]);
       setNotifications([]);
+      setConversations([]);
+      setMessages([]);
+      loadScopedProgress('guest', 0, 0);
     }
   }, []);
 
@@ -526,10 +645,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   // Actions
   const startCleanAccount = (userName = 'Новый пользователь', userEmail = 'user@rodnya.by', region = 'г. Минск') => {
+    const newUserId = `usr-fresh-${Date.now()}`;
     localStorage.setItem('rodnya_demo_user', 'clean');
     setIsDemoUser(false);
     setUser({
-      id: `usr-fresh-${Date.now()}`,
+      id: newUserId,
       email: userEmail,
       full_name: userName,
       role: 'user',
@@ -542,9 +662,25 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setEvents([]);
     setFavorites([]);
     setCompletedChecklistItems([]);
+    setConversations([]);
+    setMessages([]);
+    setHeartsBalance(0);
+    setTreeCareCount(0);
+    setHospitalBagPacked(false);
+    setFamilyPartners([]);
+    setFamilyTasks([]);
+    setRedeemedRewards([]);
+    try {
+      localStorage.setItem(`rodnya_hearts_v2_${newUserId}`, '0');
+      localStorage.setItem(`rodnya_tree_v2_${newUserId}`, '0');
+      localStorage.setItem(`rodnya_bag_v2_${newUserId}`, 'false');
+      localStorage.setItem(`rodnya_partners_v1_${newUserId}`, '[]');
+      localStorage.setItem(`rodnya_tasks_v1_${newUserId}`, '[]');
+      localStorage.setItem(`rodnya_rewards_v1_${newUserId}`, '[]');
+    } catch {}
     setNotifications([{
       id: `notif-welcome-${Date.now()}`,
-      user_id: `usr-fresh-${Date.now()}`,
+      user_id: newUserId,
       title: 'Добро пожаловать в «Родныя»!',
       message: 'Ваш чистый рабочий кабинет создан. Добавьте членов семьи и ваших детей для персонального расчёта пособий и отслеживания детских садов.',
       type: 'system',
@@ -568,6 +704,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setFamilyMembers([]);
     setFavorites([]);
     setNotifications([]);
+    setConversations([]);
+    setMessages([]);
+    loadScopedProgress('guest', 0, 0);
 
     if (isSupabaseConfigured && supabase) {
       try {
@@ -820,6 +959,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const unreadNotificationsCount = notifications.filter(n => !n.is_read).length;
+  const unreadMessagesCount = user
+    ? conversations.reduce((acc, c) => acc + c.unread_count, 0)
+    : 0;
 
   const sendMessage = (conversationId: string, content: string) => {
     const newMsg: ChatMessage = {
@@ -855,27 +997,228 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   };
 
   const addHearts = (amount: number) => {
+    const scope = getProgressScope();
     setHeartsBalance(prev => {
       const next = Math.max(0, prev + amount);
-      try { localStorage.setItem('rodnya_hearts_balance', String(next)); } catch {}
+      try { localStorage.setItem(`rodnya_hearts_v2_${scope}`, String(next)); } catch {}
       return next;
     });
   };
 
   const waterFamilyTree = () => {
+    const scope = getProgressScope();
     setTreeCareCount(prev => {
       const next = prev + 1;
-      try { localStorage.setItem('rodnya_tree_care', String(next)); } catch {}
+      try { localStorage.setItem(`rodnya_tree_v2_${scope}`, String(next)); } catch {}
       return next;
     });
     addHearts(10);
   };
 
   const markHospitalBagPacked = () => {
+    const scope = getProgressScope();
     const firstTime = !hospitalBagPacked;
     setHospitalBagPacked(true);
-    try { localStorage.setItem('rodnya_hospital_bag_packed', 'true'); } catch {}
+    try { localStorage.setItem(`rodnya_bag_v2_${scope}`, 'true'); } catch {}
     addHearts(firstTime ? 20 : 5);
+  };
+
+  const inviteFamilyPartner = (
+    data: Omit<FamilyPartner, 'id' | 'status' | 'inviteCode' | 'invitedAt'>
+  ): FamilyPartner => {
+    const scope = getProgressScope();
+    const newPartner: FamilyPartner = {
+      ...data,
+      id: `partner-${Date.now()}`,
+      status: 'invited',
+      inviteCode: `RODNYA-${Math.floor(1000 + Math.random() * 9000)}`,
+      invitedAt: new Date().toISOString(),
+    };
+    setFamilyPartners((prev) => {
+      const next = [...prev, newPartner];
+      try {
+        localStorage.setItem(`rodnya_partners_v1_${scope}`, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+    return newPartner;
+  };
+
+  const removeFamilyPartner = (id: string) => {
+    const scope = getProgressScope();
+    setFamilyPartners((prev) => {
+      const next = prev.filter((p) => p.id !== id);
+      try {
+        localStorage.setItem(`rodnya_partners_v1_${scope}`, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const addFamilyTask = (
+    task: Omit<FamilyTask, 'id' | 'completed' | 'createdAt'>
+  ) => {
+    const scope = getProgressScope();
+    const newTask: FamilyTask = {
+      ...task,
+      id: `task-${Date.now()}`,
+      completed: false,
+      createdAt: new Date().toISOString(),
+    };
+    setFamilyTasks((prev) => {
+      const next = [newTask, ...prev];
+      try {
+        localStorage.setItem(`rodnya_tasks_v1_${scope}`, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const toggleFamilyTask = (id: string) => {
+    const target = familyTasks.find((t) => t.id === id);
+    if (!target) return;
+    const nextCompleted = !target.completed;
+    const scope = getProgressScope();
+
+    setFamilyTasks((prev) => {
+      const next = prev.map((t) =>
+        t.id === id ? { ...t, completed: nextCompleted } : t
+      );
+      try {
+        localStorage.setItem(`rodnya_tasks_v1_${scope}`, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+
+    if (nextCompleted) {
+      addHearts(5);
+    }
+  };
+
+  const deleteFamilyTask = (id: string) => {
+    const scope = getProgressScope();
+    setFamilyTasks((prev) => {
+      const next = prev.filter((t) => t.id !== id);
+      try {
+        localStorage.setItem(`rodnya_tasks_v1_${scope}`, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const redeemPartnerReward = (
+    reward: PartnerReward
+  ): { ok: boolean; message?: string; redeemed?: RedeemedReward } => {
+    if (heartsBalance < reward.costHearts) {
+      const missing = reward.costHearts - heartsBalance;
+      return {
+        ok: false,
+        message: `Недостаточно сердечек: нужно ещё ${missing} ❤️`,
+      };
+    }
+
+    const promoCode = `RODNYA-${reward.codePrefix}-${Math.floor(
+      1000 + Math.random() * 9000
+    )}`;
+    const newRedeemed: RedeemedReward = {
+      id: `rew-${Date.now()}`,
+      rewardId: reward.id,
+      partnerName: reward.partnerName,
+      discountLabel: reward.discountLabel,
+      title: reward.title,
+      costHearts: reward.costHearts,
+      promoCode,
+      redeemedAt: new Date().toISOString(),
+    };
+
+    const scope = getProgressScope();
+    addHearts(-reward.costHearts);
+    setRedeemedRewards((prev) => {
+      const next = [newRedeemed, ...prev];
+      try {
+        localStorage.setItem(`rodnya_rewards_v1_${scope}`, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+
+    return { ok: true, redeemed: newRedeemed };
+  };
+
+  const saveOnboardingProfile = (data: Omit<OnboardingProfile, 'completedAt'>) => {
+    let normalizedData = { ...data };
+    if (normalizedData.stage === 'pregnant') {
+      const lmp =
+        normalizedData.pregnancyLmpDate && /^\d{4}-\d{2}-\d{2}$/.test(normalizedData.pregnancyLmpDate)
+          ? normalizedData.pregnancyLmpDate
+          : lmpDateFromWeek(normalizedData.pregnancyWeek || 21);
+      const status = calculatePregnancyStatus(lmp);
+      normalizedData = {
+        ...normalizedData,
+        pregnancyLmpDate: lmp,
+        pregnancyWeek: status.currentWeek,
+        pregnancyInputMode: normalizedData.pregnancyInputMode || 'week',
+      };
+    }
+
+    const fullProfile: OnboardingProfile = {
+      ...normalizedData,
+      completedAt: new Date().toISOString(),
+      skipped: false,
+    };
+
+    setOnboardingProfile(fullProfile);
+    setIsOnboardingOpen(false);
+    try {
+      localStorage.setItem('rodnya_onboarding_profile', JSON.stringify(fullProfile));
+    } catch {
+      // ignore storage errors
+    }
+
+    if (user) {
+      updateUserProfile({
+        region: fullProfile.city,
+        ...(fullProfile.district ? { district: fullProfile.district } : {}),
+      });
+    }
+  };
+
+  const skipOnboarding = () => {
+    const fallbackProfile: OnboardingProfile = {
+      stage: 'child_under_3',
+      priority: 'benefits',
+      city: user?.region || 'г. Гомель',
+      district: (!user?.region || user.region.includes('Гомель')) ? 'район Сельмаш' : undefined,
+      completedAt: new Date().toISOString(),
+      skipped: true,
+    };
+    setOnboardingProfile(fallbackProfile);
+    setIsOnboardingOpen(false);
+    try {
+      localStorage.setItem('rodnya_onboarding_profile', JSON.stringify(fallbackProfile));
+    } catch {
+      // ignore storage errors
+    }
+  };
+
+  const resetOnboarding = () => {
+    setIsOnboardingOpen(true);
+  };
+
+  const updatePregnancyLmpDate = (lmpDate: string) => {
+    if (!lmpDate || !/^\d{4}-\d{2}-\d{2}$/.test(lmpDate) || !onboardingProfile) return;
+    const status = calculatePregnancyStatus(lmpDate);
+    const updated: OnboardingProfile = {
+      ...onboardingProfile,
+      pregnancyLmpDate: lmpDate,
+      pregnancyWeek: status.currentWeek,
+      pregnancyInputMode: 'lmp_date',
+    };
+    setOnboardingProfile(updated);
+    try {
+      localStorage.setItem('rodnya_onboarding_profile', JSON.stringify(updated));
+    } catch {
+      // ignore storage errors
+    }
   };
 
   return (
@@ -916,6 +1259,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         unreadNotificationsCount,
         conversations,
         messages,
+        unreadMessagesCount,
         sendMessage,
         benefits,
         updateBenefitAmount,
@@ -934,7 +1278,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         hospitalBagPacked,
         addHearts,
         waterFamilyTree,
-        markHospitalBagPacked
+        markHospitalBagPacked,
+        familyPartners,
+        inviteFamilyPartner,
+        removeFamilyPartner,
+        familyTasks,
+        addFamilyTask,
+        toggleFamilyTask,
+        deleteFamilyTask,
+        redeemedRewards,
+        redeemPartnerReward,
+        onboardingProfile,
+        isOnboardingLoaded,
+        isOnboardingOpen,
+        setIsOnboardingOpen,
+        saveOnboardingProfile,
+        skipOnboarding,
+        resetOnboarding,
+        updatePregnancyLmpDate
       }}
     >
       {children}

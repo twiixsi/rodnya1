@@ -24,8 +24,10 @@ import {
   Users,
   Bot,
   Info,
-  ChevronRight
+  ChevronRight,
+  Sparkles
 } from 'lucide-react';
+import { getStageLabel } from '@/lib/constants/onboarding';
 
 // =============================================================================
 // ЕДИНЫЙ ИЗОЛИРОВАННЫЙ БЛОК БРЕНДОВОГО ЛОГОТИПА
@@ -38,33 +40,13 @@ export function BrandLogo({ className = '' }: { className?: string }) {
       className={`flex items-center gap-3.5 group shrink-0 select-none ${className}`}
       title="Родныя — Главная"
     >
-      {/* Точная векторная иконка: сердце с силуэтом семьи (чистый SVG) */}
-      <div className="relative w-10 h-10 transition-transform group-hover:scale-105 shrink-0 flex items-center justify-center">
-        <svg 
-          viewBox="0 0 64 64" 
-          fill="none" 
-          xmlns="http://www.w3.org/2000/svg" 
-          className="w-10 h-10 drop-shadow-2xs"
-        >
-          {/* Контур сердца */}
-          <path 
-            d="M32 58 C13 42, 3 29, 3 18 C3 7, 12 2, 21 2 C27 2, 30 6, 32 10 C34 6, 37 2, 43 2 C52 2, 61 7, 61 18 C61 29, 51 42, 32 58 Z" 
-            stroke="#E58A7D" 
-            strokeWidth="3.5" 
-            strokeLinecap="round" 
-            strokeLinejoin="round" 
-            fill="none"
-          />
-          {/* Мама (слева) */}
-          <circle cx="22" cy="20" r="5" stroke="#34785D" strokeWidth="3" fill="#FFFDF9" />
-          <path d="M12 38 C12 29, 18 27, 22 27 C26 27, 32 29, 32 38" stroke="#34785D" strokeWidth="3" strokeLinecap="round" fill="none" />
-          {/* Папа (справа) */}
-          <circle cx="42" cy="18" r="5" stroke="#245B49" strokeWidth="3" fill="#FFFDF9" />
-          <path d="M32 38 C32 28, 38 26, 42 26 C46 26, 52 28, 52 38" stroke="#245B49" strokeWidth="3" strokeLinecap="round" fill="none" />
-          {/* Ребенок (по центру) */}
-          <circle cx="32" cy="28" r="3.6" stroke="#E58A7D" strokeWidth="2.6" fill="#FFFDF9" />
-          <path d="M25 44 C25 37, 28 35, 32 35 C36 35, 39 37, 39 44" stroke="#E58A7D" strokeWidth="2.6" strokeLinecap="round" fill="none" />
-        </svg>
+      {/* Официальный логотип «Родныя» */}
+      <div className="relative w-11 h-11 transition-transform group-hover:scale-105 shrink-0 flex items-center justify-center">
+        <img
+          src="/images/rodnya-logo.png"
+          alt="Родныя"
+          className="w-full h-full object-contain drop-shadow-sm"
+        />
       </div>
 
       {/* Название и пастельный слоган */}
@@ -216,7 +198,7 @@ export interface HeaderProps {
 
 export function Header({ title, backHref, className = '', mode = 'all' }: HeaderProps) {
   const pathname = usePathname();
-  const { user, setIsDownloadModalOpen } = useApp();
+  const { user, setIsDownloadModalOpen, onboardingProfile, setIsOnboardingOpen } = useApp();
   
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -244,33 +226,23 @@ export function Header({ title, backHref, className = '', mode = 'all' }: Header
       {/* 1. МОБИЛЬНАЯ ШАПКА (block md:hidden)                                       */}
       {/* ========================================================================= */}
       {showMobile && (
-        <header className={`${mode === 'all' ? 'block md:hidden' : 'block'} sticky top-0 z-40 bg-[#FFF9F5]/95 backdrop-blur-md border-b border-[#F0E4D7]/80`}>
+        <header
+          className={`${mode === 'all' ? 'block md:hidden' : 'block'} sticky top-0 z-40 backdrop-blur-md transition-colors ${
+            isHomePage
+              ? 'bg-[#FDF9F2]/75 border-b border-transparent'
+              : 'bg-[#FFF9F5]/95 border-b border-[#F0E4D7]/80'
+          }`}
+        >
         <div className="max-w-md mx-auto px-4 py-2.5 flex items-center justify-between">
           {/* Слева: либо логотип на Главной, либо стрелка возврата + заголовок раздела */}
           {isHomePage ? (
             <Link href="/" className="flex items-center gap-2 select-none group">
-              <div className="relative w-8 h-8 shrink-0 flex items-center justify-center">
-                <svg 
-                  viewBox="0 0 64 64" 
-                  fill="none" 
-                  xmlns="http://www.w3.org/2000/svg" 
-                  className="w-8 h-8 drop-shadow-2xs"
-                >
-                  <path 
-                    d="M32 58 C13 42, 3 29, 3 18 C3 7, 12 2, 21 2 C27 2, 30 6, 32 10 C34 6, 37 2, 43 2 C52 2, 61 7, 61 18 C61 29, 51 42, 32 58 Z" 
-                    stroke="#E58A7D" 
-                    strokeWidth="3.5" 
-                    strokeLinecap="round" 
-                    strokeLinejoin="round" 
-                    fill="none"
-                  />
-                  <circle cx="22" cy="20" r="5" stroke="#34785D" strokeWidth="3" fill="#FFFDF9" />
-                  <path d="M12 38 C12 29, 18 27, 22 27 C26 27, 32 29, 32 38" stroke="#34785D" strokeWidth="3" strokeLinecap="round" fill="none" />
-                  <circle cx="42" cy="18" r="5" stroke="#245B49" strokeWidth="3" fill="#FFFDF9" />
-                  <path d="M32 38 C32 28, 38 26, 42 26 C46 26, 52 28, 52 38" stroke="#245B49" strokeWidth="3" strokeLinecap="round" fill="none" />
-                  <circle cx="32" cy="28" r="3.6" stroke="#E58A7D" strokeWidth="2.6" fill="#FFFDF9" />
-                  <path d="M25 44 C25 37, 28 35, 32 35 C36 35, 39 37, 39 44" stroke="#E58A7D" strokeWidth="2.6" strokeLinecap="round" fill="none" />
-                </svg>
+              <div className="relative w-9 h-9 shrink-0 flex items-center justify-center">
+                <img
+                  src="/images/rodnya-logo.png"
+                  alt="Родныя"
+                  className="w-full h-full object-contain"
+                />
               </div>
               <div>
                 <span className="text-base font-bold text-[#1E3029] tracking-tight block leading-tight">Родныя</span>
@@ -322,38 +294,22 @@ export function Header({ title, backHref, className = '', mode = 'all' }: Header
       {/* ========================================================================= */}
       {showMobile && isMobileMenuOpen && (
         <div 
-          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex justify-end animate-in fade-in duration-200"
+          className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex justify-end animate-in fade-in duration-200"
           onClick={() => setIsMobileMenuOpen(false)}
         >
           <div 
             className="w-[88%] max-w-sm bg-[#FFFDF9] h-full shadow-2xl flex flex-col p-5 pb-20 overflow-y-auto animate-in slide-in-from-right duration-200 text-[#283D38]"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Сверху шторки: логотип-сердце с семьей, название и кнопка закрытия X */}
+            {/* Сверху шторки: официальный логотип «Родныя», название и кнопка закрытия X */}
             <div className="flex items-center justify-between pb-3.5 border-b border-[#F0E4D7]">
               <div className="flex items-center gap-2.5">
-                <div className="relative w-8 h-8 shrink-0 flex items-center justify-center">
-                  <svg 
-                    viewBox="0 0 64 64" 
-                    fill="none" 
-                    xmlns="http://www.w3.org/2000/svg" 
-                    className="w-8 h-8 drop-shadow-2xs"
-                  >
-                    <path 
-                      d="M32 58 C13 42, 3 29, 3 18 C3 7, 12 2, 21 2 C27 2, 30 6, 32 10 C34 6, 37 2, 43 2 C52 2, 61 7, 61 18 C61 29, 51 42, 32 58 Z" 
-                      stroke="#E58A7D" 
-                      strokeWidth="3.5" 
-                      strokeLinecap="round" 
-                      strokeLinejoin="round" 
-                      fill="none"
-                    />
-                    <circle cx="22" cy="20" r="5" stroke="#34785D" strokeWidth="3" fill="#FFFDF9" />
-                    <path d="M12 38 C12 29, 18 27, 22 27 C26 27, 32 29, 32 38" stroke="#34785D" strokeWidth="3" strokeLinecap="round" fill="none" />
-                    <circle cx="42" cy="18" r="5" stroke="#245B49" strokeWidth="3" fill="#FFFDF9" />
-                    <path d="M32 38 C32 28, 38 26, 42 26 C46 26, 52 28, 52 38" stroke="#245B49" strokeWidth="3" strokeLinecap="round" fill="none" />
-                    <circle cx="32" cy="28" r="3.6" stroke="#E58A7D" strokeWidth="2.6" fill="#FFFDF9" />
-                    <path d="M25 44 C25 37, 28 35, 32 35 C36 35, 39 37, 39 44" stroke="#E58A7D" strokeWidth="2.6" strokeLinecap="round" fill="none" />
-                  </svg>
+                <div className="relative w-9 h-9 shrink-0 flex items-center justify-center">
+                  <img
+                    src="/images/rodnya-logo.png"
+                    alt="Родныя"
+                    className="w-full h-full object-contain"
+                  />
                 </div>
                 <span className="font-bold text-lg text-[#1E3029] tracking-tight">Родныя</span>
               </div>
@@ -374,11 +330,19 @@ export function Header({ title, backHref, className = '', mode = 'all' }: Header
               className="py-3.5 border-b border-[#F0E4D7] flex items-center gap-3 group hover:bg-[#FDF8F3] -mx-2 px-2 rounded-2xl transition-colors"
             >
               <div className="w-12 h-12 rounded-full overflow-hidden border-2 border-[#208253] shrink-0 bg-[#EAF5F0] flex items-center justify-center">
-                <img
-                  src={user?.avatar_url || "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=150&q=80"}
-                  alt="Аватар профиля"
-                  className="w-full h-full object-cover"
-                />
+                {user?.avatar_url ? (
+                  <img
+                    src={user.avatar_url}
+                    alt={user.full_name || 'Аватар профиля'}
+                    className="w-full h-full object-cover"
+                  />
+                ) : user ? (
+                  <span className="font-extrabold text-base text-[#208253]">
+                    {(user.full_name || 'П').trim().charAt(0).toUpperCase()}
+                  </span>
+                ) : (
+                  <User className="w-5 h-5 text-[#208253]" />
+                )}
               </div>
               <div className="flex-1 min-w-0">
                 <h3 className="font-bold text-sm text-[#1E3029] truncate group-hover:text-[#208253] transition-colors">
@@ -390,6 +354,33 @@ export function Header({ title, backHref, className = '', mode = 'all' }: Header
               </div>
               <ChevronRight className="w-4 h-4 text-[#C4B2A0] group-hover:text-[#208253] transition-colors shrink-0" />
             </Link>
+
+            {/* Кнопка «Умный старт» в мобильной шторке */}
+            <button
+              type="button"
+              onClick={() => {
+                setIsMobileMenuOpen(false);
+                setIsOnboardingOpen(true);
+              }}
+              className="mt-3 w-full p-2.5 rounded-2xl bg-[#EAF4ED] border border-[#D5E8D8] flex items-center justify-between gap-2 text-left hover:bg-[#DCEEE2] transition-colors cursor-pointer"
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                <Sparkles className="w-4 h-4 text-[#34785D] shrink-0" />
+                <div className="min-w-0">
+                  <span className="text-xs font-bold text-[#1E3029] block truncate">
+                    {onboardingProfile && !onboardingProfile.skipped
+                      ? `Умный старт • ${onboardingProfile.city}`
+                      : 'Настроить «Умный старт»'}
+                  </span>
+                  <span className="text-[10px] text-[#556862] block truncate">
+                    {onboardingProfile && !onboardingProfile.skipped
+                      ? getStageLabel(onboardingProfile.stage)
+                      : 'Этап семьи и ваш город'}
+                  </span>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#34785D] shrink-0" />
+            </button>
 
             {/* По центру: прокручиваемый вертикальный список указанных разделов */}
             <div className="py-4 space-y-1.5 flex-1 overflow-y-auto pr-1">
@@ -409,7 +400,7 @@ export function Header({ title, backHref, className = '', mode = 'all' }: Header
                     }`}
                   >
                     <div className="flex items-center gap-3 min-w-0">
-                      <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-2xs ${sec.bgClass}`}>
+                      <div className={`w-10 h-10 rounded-2xl flex items-center justify-center shrink-0 shadow-sm ${sec.bgClass}`}>
                         <Icon className="w-5 h-5 stroke-[2]" />
                       </div>
                       <div className="min-w-0">
@@ -434,7 +425,7 @@ export function Header({ title, backHref, className = '', mode = 'all' }: Header
                   setIsMobileMenuOpen(false);
                   setIsDownloadModalOpen(true);
                 }}
-                className="w-full py-3.5 px-4 rounded-2xl bg-[#EAF5F0] hover:bg-[#d8ece2] text-[#208253] font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-xs"
+                className="w-full py-3.5 px-4 rounded-2xl bg-[#EAF5F0] hover:bg-[#d8ece2] text-[#208253] font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm"
               >
                 <Download className="w-4 h-4 stroke-[2.2]" />
                 <span>Установить приложение</span>
@@ -454,11 +445,19 @@ export function Header({ title, backHref, className = '', mode = 'all' }: Header
           {/* Слева: Логотип-сердце с семьей и слоганом */}
           <BrandLogo />
 
-          {/* По центру: Статус «Республика Беларусь» с флагом */}
-          <div className="flex items-center gap-2 font-medium text-xs text-[#556862] bg-[#F5EFE9]/80 px-3.5 py-1.5 rounded-full border border-[#E8DDD1] shadow-2xs">
+          {/* По центру: Статус «Республика Беларусь» с флагом и городом «Умного старта» */}
+          <button
+            type="button"
+            onClick={() => setIsOnboardingOpen(true)}
+            title="Настроить этап и город («Умный старт»)"
+            className="flex items-center gap-2 font-medium text-xs text-[#556862] bg-[#F5EFE9]/80 hover:bg-[#EDE2D4] px-3.5 py-1.5 rounded-full border border-[#E8DDD1] shadow-sm transition-colors cursor-pointer"
+          >
             <Building2 className="w-3.5 h-3.5 text-[#208253]" />
-            <span>Республика Беларусь</span>
-            <svg className="w-5 h-3.5 rounded-xs shadow-2xs shrink-0" viewBox="0 0 48 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <span>
+              Республика Беларусь
+              {onboardingProfile?.city ? ` • ${onboardingProfile.city}` : ''}
+            </span>
+            <svg className="w-5 h-3.5 rounded-xs shadow-sm shrink-0" viewBox="0 0 48 32" fill="none" xmlns="http://www.w3.org/2000/svg">
               <rect x="12" y="4" width="32" height="16" fill="#C8232A" rx="1"/>
               <rect x="12" y="20" width="32" height="8" fill="#438C5B" rx="1"/>
               <rect x="4" y="4" width="8" height="24" fill="#FFFFFF" rx="1"/>
@@ -467,13 +466,13 @@ export function Header({ title, backHref, className = '', mode = 'all' }: Header
               <path d="M8 20 L10 22 L8 24 L6 22 Z" fill="#C8232A"/>
               <rect x="4" y="4" width="40" height="24" stroke="#D8C8B8" strokeWidth="1" rx="1" fill="none"/>
             </svg>
-          </div>
+          </button>
 
           {/* Справа: Кнопка «Установить приложение» + Войти / Анна */}
           <div className="flex items-center gap-2.5 shrink-0">
             <button
               onClick={() => setIsDownloadModalOpen(true)}
-              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E5EFE3] hover:bg-[#d5e7d2] text-[#245B49] font-bold text-xs transition-colors shadow-2xs cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#E5EFE3] hover:bg-[#d5e7d2] text-[#245B49] font-bold text-xs transition-colors shadow-sm cursor-pointer"
               title="Установить приложение экосистемы «Родныя» (APK / PWA)"
             >
               <Download className="w-3.5 h-3.5 text-[#34785D]" />
@@ -483,7 +482,7 @@ export function Header({ title, backHref, className = '', mode = 'all' }: Header
             {user ? (
               <Link
                 href="/dashboard"
-                className="flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full border border-[#D5C6B7] bg-white hover:bg-[#F8F1E8] text-[#283D38] font-semibold text-xs transition-colors shadow-2xs"
+                className="flex items-center gap-1.5 px-3.5 sm:px-4 py-1.5 rounded-full border border-[#D5C6B7] bg-white hover:bg-[#F8F1E8] text-[#283D38] font-semibold text-xs transition-colors shadow-sm"
               >
                 <span>{user.full_name.split(' ')[0]}</span>
                 <ChevronDown className="w-3.5 h-3.5 text-[#6B7C77]" />
@@ -491,7 +490,7 @@ export function Header({ title, backHref, className = '', mode = 'all' }: Header
             ) : (
               <Link
                 href="/login"
-                className="px-5 py-1.5 rounded-full border border-[#D5C6B7] bg-white hover:bg-[#F8F1E8] text-[#283D38] font-bold text-xs transition-colors shadow-2xs"
+                className="px-5 py-1.5 rounded-full border border-[#D5C6B7] bg-white hover:bg-[#F8F1E8] text-[#283D38] font-bold text-xs transition-colors shadow-sm"
               >
                 Войти
               </Link>
@@ -500,7 +499,7 @@ export function Header({ title, backHref, className = '', mode = 'all' }: Header
         </header>
 
         {/* Белая капсула меню: основные разделы + выпадающее меню «Ещё» + Поиск + Сообщения + Профиль */}
-        <div className="bg-white rounded-full border border-[#EFE5DB] shadow-xs px-6 py-2.5 flex items-center justify-between gap-4">
+        <div className="bg-white rounded-full border border-[#EFE5DB] shadow-sm px-6 py-2.5 flex items-center justify-between gap-4">
           <nav className="flex items-center gap-4 lg:gap-6 xl:gap-8 text-xs sm:text-sm">
             {DESKTOP_PRIMARY_LINKS.map((link) => {
               const active = isLinkActive(link.href);
@@ -585,14 +584,14 @@ export function Header({ title, backHref, className = '', mode = 'all' }: Header
               title="Сообщения и обращения"
             >
               <MessageSquare className="w-4 h-4" />
-              <span className="absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] bg-[#E54B4B] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5 shadow-2xs">
+              <span className="absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] bg-[#E54B4B] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5 shadow-sm">
                 1
               </span>
             </Link>
 
             <Link
               href={user ? "/dashboard" : "/login"}
-              className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full border border-[#E0D4C8] bg-white hover:bg-[#F8F1E8] text-xs font-semibold text-[#283D38] shadow-2xs transition-colors whitespace-nowrap"
+              className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-full border border-[#E0D4C8] bg-white hover:bg-[#F8F1E8] text-xs font-semibold text-[#283D38] shadow-sm transition-colors whitespace-nowrap"
             >
               <User className="w-3.5 h-3.5 text-[#6B7C77]" />
               <span>Личный кабинет</span>
@@ -606,7 +605,7 @@ export function Header({ title, backHref, className = '', mode = 'all' }: Header
       {/* 4. МОДАЛЬНОЕ ОКНО БЫСТРОГО ПОИСКА                                         */}
       {/* ========================================================================= */}
       {isSearchOpen && (
-        <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-black/40 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-start justify-center pt-20 px-4 bg-black/40 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white rounded-3xl p-6 max-w-xl w-full shadow-2xl border border-orange-100/50 space-y-4">
             <div className="flex items-center justify-between pb-3 border-b border-[#F0E4D7]">
               <div className="flex items-center gap-2 text-sm font-bold text-[#1E3029]">

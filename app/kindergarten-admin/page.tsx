@@ -121,9 +121,9 @@ export default function KindergartenAdminPage() {
 
         <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-16 space-y-6">
           {/* Kindergarten Admin Top Banner */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EDE2D5] shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EDE2D5] shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-[#D44A3A] text-white flex items-center justify-center shadow-xs shrink-0">
+              <div className="w-14 h-14 rounded-2xl bg-[#D44A3A] text-white flex items-center justify-center shadow-sm shrink-0">
                 <Building2 className="w-7 h-7" />
               </div>
               <div>
@@ -189,7 +189,7 @@ export default function KindergartenAdminPage() {
 
               <button
                 onClick={handleSaveSpots}
-                className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#208253] hover:bg-[#186842] text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
+                className="w-full sm:w-auto px-4 py-2.5 rounded-xl bg-[#208253] hover:bg-[#186842] text-white text-xs font-bold transition-all shadow-sm cursor-pointer"
               >
                 {saveSpotsSuccess ? '✓ Обновлено на карте' : 'Сохранить на карте'}
               </button>
@@ -197,7 +197,7 @@ export default function KindergartenAdminPage() {
           </div>
 
           {/* Applications Management Section */}
-          <div className="bg-white rounded-3xl p-6 border border-[#EDE2D5] shadow-xs space-y-4">
+          <div className="bg-white rounded-3xl p-6 border border-[#EDE2D5] shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#EDE2D5]">
               <div>
                 <h3 className="font-bold text-base text-[#1E3029]">
@@ -221,7 +221,7 @@ export default function KindergartenAdminPage() {
                     onClick={() => setStatusFilter(tab.id)}
                     className={`px-3 py-1.5 rounded-xl transition-all cursor-pointer ${
                       statusFilter === tab.id
-                        ? 'bg-[#D44A3A] text-white shadow-xs font-bold'
+                        ? 'bg-[#D44A3A] text-white shadow-sm font-bold'
                         : 'bg-[#F5EEE6] text-[#556862] hover:bg-[#EAE0D5]'
                     }`}
                   >
@@ -320,7 +320,7 @@ export default function KindergartenAdminPage() {
 
                       <button
                         onClick={() => handleUpdateStatus(app.id, 'approved')}
-                        className="px-4 py-1.5 rounded-xl bg-[#208253] hover:bg-[#186842] text-white text-xs font-bold transition-colors shadow-2xs cursor-pointer flex items-center gap-1"
+                        className="px-4 py-1.5 rounded-xl bg-[#208253] hover:bg-[#186842] text-white text-xs font-bold transition-colors shadow-sm cursor-pointer flex items-center gap-1"
                       >
                         <Check className="w-3.5 h-3.5" />
                         <span>Выделить место</span>

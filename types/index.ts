@@ -181,14 +181,28 @@ export interface Institution {
   has_ramp: boolean;
   has_elevator: boolean;
   has_mother_child_room: boolean;
-  rating: number;
-  reviews_count: number;
+  rating?: number;
+  reviews_count?: number;
   website_url?: string;
   badge_text?: string;
   admin_id?: string;
   admin_name?: string;
   admin_role?: 'kindergarten_admin' | 'hobby_admin' | 'doctor' | 'specialist' | 'admin' | string;
   has_online_admin?: boolean;
+  age_groups?: ('0-1' | '1-3' | '3-6' | '6-12')[];
+  interests?: (
+    | 'kindergarten'
+    | 'swimming_sport'
+    | 'creativity_dance'
+    | 'school_prep'
+    | 'kids_shops'
+    | 'medical'
+    | 'one_window'
+  )[];
+  queue_status_label?: string;
+  partner_discount?: string;
+  accessibility_note?: string;
+  verified_source?: string;
 }
 
 export interface VaccineItem {
@@ -325,4 +339,81 @@ export interface ModerationProposal {
   description: string;
   status: 'pending' | 'approved' | 'rejected';
   created_at: string;
+}
+
+export type FamilyStage = 'planning' | 'pregnant' | 'child_under_3' | 'older_children';
+export type FamilyPriority = 'benefits' | 'health' | 'psychology' | 'infrastructure';
+export type PregnancyInputMode = 'week' | 'lmp_date';
+
+export interface OnboardingProfile {
+  stage: FamilyStage;
+  priority: FamilyPriority;
+  city: string;
+  district?: string;
+  pregnancyWeek?: number;
+  pregnancyLmpDate?: string; // YYYY-MM-DD (локальная дата без UTC-сдвига)
+  pregnancyInputMode?: PregnancyInputMode;
+  completedAt: string;
+  skipped?: boolean;
+}
+
+export type ChildAgeGroup = 'all' | '0-1' | '1-3' | '3-6' | '6-12';
+
+export type ChildInterestId =
+  | 'all'
+  | 'kindergarten'
+  | 'swimming_sport'
+  | 'creativity_dance'
+  | 'school_prep'
+  | 'kids_shops'
+  | 'medical'
+  | 'one_window';
+
+export interface FamilyPartner {
+  id: string;
+  name: string;
+  relation: 'father' | 'grandmother' | 'grandfather' | 'guardian';
+  phone?: string;
+  status: 'connected' | 'invited';
+  inviteCode: string;
+  permissions: {
+    calendar: boolean;
+    tasks: boolean;
+    documents: boolean;
+  };
+  invitedAt: string;
+}
+
+export interface FamilyTask {
+  id: string;
+  title: string;
+  assignee: string;
+  dueDate?: string;
+  category: 'household' | 'doctors' | 'kids' | 'shopping';
+  completed: boolean;
+  createdAt: string;
+}
+
+export interface PartnerReward {
+  id: string;
+  partnerName: string;
+  category: 'shop' | 'sport' | 'development' | 'pharmacy';
+  city: string;
+  discountLabel: string;
+  title: string;
+  description: string;
+  costHearts: number;
+  badge: string;
+  codePrefix: string;
+}
+
+export interface RedeemedReward {
+  id: string;
+  rewardId: string;
+  partnerName: string;
+  discountLabel: string;
+  title: string;
+  costHearts: number;
+  promoCode: string;
+  redeemedAt: string;
 }

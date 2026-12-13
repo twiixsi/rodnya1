@@ -67,7 +67,7 @@ export default function DownloadPage() {
 
               <button
                 onClick={triggerPWAInstall}
-                className="px-6 py-4 rounded-2xl bg-white hover:bg-[#F8F1E8] text-[#283D38] border border-[#E9DACB] font-bold text-sm shadow-xs transition-all flex items-center justify-center gap-2.5 cursor-pointer"
+                className="px-6 py-4 rounded-2xl bg-white hover:bg-[#F8F1E8] text-[#283D38] border border-[#E9DACB] font-bold text-sm shadow-sm transition-all flex items-center justify-center gap-2.5 cursor-pointer"
               >
                 <Smartphone className="w-5 h-5 text-[#34785D]" />
                 <span>Установить через браузер (PWA)</span>
@@ -84,7 +84,7 @@ export default function DownloadPage() {
               </div>
               <Link
                 href="/register"
-                className="px-4 py-2 rounded-xl bg-[#208253] hover:bg-[#186842] text-white font-bold text-xs shrink-0 text-center transition-colors shadow-2xs"
+                className="px-4 py-2 rounded-xl bg-[#208253] hover:bg-[#186842] text-white font-bold text-xs shrink-0 text-center transition-colors shadow-sm"
               >
                 Создать чистый аккаунт
               </Link>
@@ -112,7 +112,7 @@ export default function DownloadPage() {
               <div className="bg-[#FFFDF9] rounded-3xl p-4 border border-[#E9DACB] space-y-4">
                 <div className="flex items-center justify-between pb-2 border-b border-[#F0E4D7]">
                   <div className="flex items-center gap-2">
-                    <Image src="/logo-icon.svg" alt="Родныя" width={28} height={28} />
+                    <img src="/images/rodnya-logo.png" alt="Родныя" className="w-7 h-7 object-contain" />
                     <span className="font-bold text-sm text-[#283D38]">Родныя</span>
                   </div>
                   <span className="w-2 h-2 rounded-full bg-emerald-500" />

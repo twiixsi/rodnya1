@@ -64,7 +64,7 @@ interface ServiceCard {
 }
 
 export default function ServicesPage() {
-  const { user, unreadNotificationsCount } = useApp();
+  const { user, unreadNotificationsCount, unreadMessagesCount } = useApp();
   const [activeFilter, setActiveFilter] = useState<CategoryFilter>('all');
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
@@ -273,8 +273,8 @@ export default function ServicesPage() {
           {/* Единая мобильная шапка и Drawer */}
           <Header mode="mobile" title="Сервисы" backHref="/" />
 
-          {/* Заголовок страницы: «Сервисы» + подзаголовок + декоративная линия-сердечко */}
-          <div className="flex items-center justify-between pt-1 pb-2">
+          {/* Заголовок страницы: «Сервисы» + подзаголовок */}
+          <div className="pt-1 pb-2">
             <div>
               <h1 className="text-[28px] sm:text-3xl font-extrabold text-[#193226] tracking-tight leading-none">
                 Сервисы
@@ -282,23 +282,6 @@ export default function ServicesPage() {
               <p className="text-xs sm:text-[13px] text-[#4E6257] font-medium mt-1">
                 Забота о семье — в одном месте ♡
               </p>
-            </div>
-
-            {/* Декоративная тонкая линия-сердечко строго как на макете TelService.png */}
-            <div className="shrink-0 -mr-1">
-              <svg
-                viewBox="0 0 110 50"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
-                className="w-20 h-10 text-[#4D7C66] stroke-current"
-              >
-                <path
-                  d="M 6 36 C 26 34, 46 38, 62 25 C 70 18, 77 9, 87 14 C 92 17, 91 26, 84 29 C 77 32, 72 26, 75 18 C 79 9, 90 7, 97 16 C 104 25, 96 38, 86 41 C 77 44, 69 41, 67 38"
-                  strokeWidth="1.5"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
-              </svg>
             </div>
           </div>
 
@@ -312,7 +295,7 @@ export default function ServicesPage() {
                   onClick={() => setActiveFilter(tab.id)}
                   className={`rounded-full px-3.5 py-1.5 text-xs font-semibold whitespace-nowrap transition-all duration-200 cursor-pointer active:scale-95 ${
                     isActive
-                      ? 'bg-[#208253] text-white shadow-xs'
+                      ? 'bg-[#208253] text-white shadow-sm'
                       : 'bg-[#F5ECE3] text-[#55635C] hover:bg-[#EFE2D6] hover:text-[#283D38]'
                   }`}
                 >
@@ -327,7 +310,7 @@ export default function ServicesPage() {
             {filteredCards.map((card) => (
               <div
                 key={card.id}
-                className={`rounded-[28px] ${card.bgColor} overflow-hidden flex flex-col shadow-2xs hover:shadow-md transition-all duration-300 border ${card.borderColor}`}
+                className={`rounded-[28px] ${card.bgColor} overflow-hidden flex flex-col shadow-sm hover:shadow-md transition-all duration-300 border ${card.borderColor}`}
               >
                 <div>
                   {/* Верхняя акварельная иллюстрация без рамок + градиент снизу в тон карточки */}
@@ -366,11 +349,11 @@ export default function ServicesPage() {
                     <Link
                       key={idx}
                       href={btn.href}
-                      className="w-full bg-white/90 hover:bg-white active:scale-[0.98] transition-all duration-150 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#283D38] flex items-center justify-between shadow-2xs group border border-white/70"
+                      className="w-full bg-white/90 hover:bg-white active:scale-[0.98] transition-all duration-150 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-[#283D38] flex items-center justify-between shadow-sm group border border-white/70"
                     >
                       <div className="flex items-center gap-2.5 min-w-0 flex-1 pr-2">
                         {btn.badge ? (
-                          <span className="w-5 h-5 rounded-full bg-[#E54B4B] text-white text-[9px] font-black flex items-center justify-center shrink-0 tracking-tighter shadow-2xs">
+                          <span className="w-5 h-5 rounded-full bg-[#E54B4B] text-white text-[9px] font-black flex items-center justify-center shrink-0 tracking-tighter shadow-sm">
                             {btn.badge}
                           </span>
                         ) : (
@@ -392,9 +375,9 @@ export default function ServicesPage() {
           </div>
 
           {/* Нижний пастельно-зеленый баннер */}
-          <div className="bg-[#EAF1E8] rounded-2xl p-3.5 sm:p-4 flex items-center justify-between border border-[#DCF0DA]/60 shadow-2xs">
+          <div className="bg-[#EAF1E8] rounded-2xl p-3.5 sm:p-4 flex items-center justify-between border border-[#DCF0DA]/60 shadow-sm">
             <div className="flex items-center gap-2.5 sm:gap-3">
-              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/80 flex items-center justify-center text-[#208253] shrink-0 shadow-2xs">
+              <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-full bg-white/80 flex items-center justify-center text-[#208253] shrink-0 shadow-sm">
                 <Heart className="w-5 h-5 text-[#208253] stroke-[2]" fill="none" />
               </div>
               <div>
@@ -444,9 +427,11 @@ export default function ServicesPage() {
             >
               <div className="relative">
                 <MessageSquare className="w-5 h-5 stroke-[1.8]" />
-                <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] bg-[#E58A7D] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
-                  1
-                </span>
+                {unreadMessagesCount > 0 && (
+                  <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] bg-[#E58A7D] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
+                    {unreadMessagesCount}
+                  </span>
+                )}
               </div>
               <span className="text-[10px] mt-1 font-medium">Сообщения</span>
             </Link>
@@ -476,29 +461,13 @@ export default function ServicesPage() {
         <div className="max-w-7xl mx-auto px-6 pt-6 pb-6 relative z-10">
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6 border-b border-[#EFE5DB] pb-8">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EAF1E8] text-[#208253] text-xs font-bold mb-3 shadow-2xs">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EAF1E8] text-[#208253] text-xs font-bold mb-3 shadow-sm">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#208253]" />
                 <span>Единая государственная поддержка семьи • Беларусь</span>
               </div>
-              <div className="flex items-center gap-4">
-                <h1 className="text-4xl lg:text-5xl font-black text-[#193226] tracking-tight">
-                  Сервисы
-                </h1>
-                {/* Декоративная линия-сердечко */}
-                <svg
-                  viewBox="0 0 110 50"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="w-24 h-12 text-[#4D7C66] stroke-current"
-                >
-                  <path
-                    d="M 6 36 C 26 34, 46 38, 62 25 C 70 18, 77 9, 87 14 C 92 17, 91 26, 84 29 C 77 32, 72 26, 75 18 C 79 9, 90 7, 97 16 C 104 25, 96 38, 86 41 C 77 44, 69 41, 67 38"
-                    strokeWidth="1.6"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                </svg>
-              </div>
+              <h1 className="text-4xl lg:text-5xl font-black text-[#193226] tracking-tight">
+                Сервисы
+              </h1>
               <p className="text-lg text-[#4E6257] font-medium mt-1">
                 Забота о семье — в одном месте ♡
               </p>
@@ -532,7 +501,7 @@ export default function ServicesPage() {
             {filteredCards.map((card) => (
               <div
                 key={card.id}
-                className={`rounded-[28px] ${card.bgColor} overflow-hidden flex flex-col shadow-xs hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 border ${card.borderColor} group`}
+                className={`rounded-[28px] ${card.bgColor} overflow-hidden flex flex-col shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 border ${card.borderColor} group`}
               >
                 {/* Верхняя акварельная иллюстрация без рамок + градиент снизу в тон карточки */}
                 <div className={`relative w-full h-44 overflow-hidden rounded-t-[28px] ${card.bgColor}`}>
@@ -569,11 +538,11 @@ export default function ServicesPage() {
                     <Link
                       key={idx}
                       href={btn.href}
-                      className="w-full bg-white/90 hover:bg-white active:scale-[0.98] transition-all duration-150 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-[#283D38] flex items-center justify-between shadow-2xs group/btn border border-white/70 hover:shadow-xs hover:border-white"
+                      className="w-full bg-white/90 hover:bg-white active:scale-[0.98] transition-all duration-150 rounded-xl px-3.5 py-2.5 text-xs font-semibold text-[#283D38] flex items-center justify-between shadow-sm group/btn border border-white/70 hover:shadow-sm hover:border-white"
                     >
                       <div className="flex items-center gap-2 min-w-0 pr-1">
                         {btn.badge ? (
-                          <span className="w-5 h-5 rounded-full bg-[#E54B4B] text-white text-[9px] font-black flex items-center justify-center shrink-0 tracking-tighter shadow-2xs">
+                          <span className="w-5 h-5 rounded-full bg-[#E54B4B] text-white text-[9px] font-black flex items-center justify-center shrink-0 tracking-tighter shadow-sm">
                             {btn.badge}
                           </span>
                         ) : (
@@ -597,9 +566,9 @@ export default function ServicesPage() {
 
         {/* Нижний десктопный баннер */}
         <div className="max-w-7xl mx-auto px-6 my-10 relative z-10">
-          <div className="bg-[#EAF1E8] rounded-2xl p-6 flex items-center justify-between border border-[#DCF0DA]/80 shadow-xs">
+          <div className="bg-[#EAF1E8] rounded-2xl p-6 flex items-center justify-between border border-[#DCF0DA]/80 shadow-sm">
             <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-full bg-white/90 flex items-center justify-center text-[#208253] shrink-0 shadow-xs">
+              <div className="w-12 h-12 rounded-full bg-white/90 flex items-center justify-center text-[#208253] shrink-0 shadow-sm">
                 <Heart className="w-6 h-6 text-[#208253] stroke-[2.2]" />
               </div>
               <div>
@@ -613,7 +582,7 @@ export default function ServicesPage() {
             </div>
 
             <div className="flex items-center gap-6">
-              <div className="hidden lg:flex items-center gap-3 text-xs text-[#527063] font-medium bg-white/70 px-4 py-2.5 rounded-xl border border-white/60 shadow-2xs">
+              <div className="hidden lg:flex items-center gap-3 text-xs text-[#527063] font-medium bg-white/70 px-4 py-2.5 rounded-xl border border-white/60 shadow-sm">
                 <span>🌾 Государственные сервисы РБ</span>
                 <span className="w-1.5 h-1.5 rounded-full bg-[#208253]" />
                 <span>Круглосуточный доступ</span>

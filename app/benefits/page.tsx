@@ -31,12 +31,14 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/lib/context/app-context';
 import { Header } from '@/components/Header';
+import { BELARUS_BENEFITS_CONSTANTS } from '@/lib/constants/benefits';
+import { OneWindowStatementModal } from '@/components/modals/one-window-statement-modal';
 
 // =========================================================================
-// ТОЧНЫЕ ГОСУДАРСТВЕННЫЕ КОНСТАНТЫ МИНТРУДА РБ (01.11.2026 - 31.01.2027)
+// ТОЧНЫЕ ГОСУДАРСТВЕННЫЕ КОНСТАНТЫ МИНТРУДА РБ (2026/2027)
 // =========================================================================
-const BPM = 530.37; // Бюджет прожиточного минимума в среднем на душу населения (BYN)
-const SZP = 3022.00; // Средняя заработная плата по республике для расчета детских пособий (BYN)
+const BPM = BELARUS_BENEFITS_CONSTANTS.BPM; // Бюджет прожиточного минимума (BYN)
+const SZP = BELARUS_BENEFITS_CONSTANTS.SZP; // Средняя заработная плата по РБ (BYN)
 
 interface PaymentParams {
   childOrder: '1' | '2' | '3+';
@@ -141,7 +143,7 @@ function calculatePayments(params: PaymentParams): PaymentResults {
 }
 
 export default function BenefitsPage() {
-  const { user, setIsDownloadModalOpen } = useApp();
+  const { user, setIsDownloadModalOpen, unreadMessagesCount } = useApp();
 
   // Filter tabs: 'all' | 'birth' | 'under3'
   const [activeFilterTab, setActiveFilterTab] = useState<'all' | 'birth' | 'under3'>('all');
@@ -179,6 +181,9 @@ export default function BenefitsPage() {
   const [isLawyerModalOpen, setIsLawyerModalOpen] = useState(false);
   const [lawyerQuestion, setLawyerQuestion] = useState('');
   const [isQuestionSent, setIsQuestionSent] = useState(false);
+
+  // One Window statement generator modal state
+  const [isStatementModalOpen, setIsStatementModalOpen] = useState(false);
 
   // Dynamic calculation execution
   const calc = calculatePayments({
@@ -287,7 +292,7 @@ export default function BenefitsPage() {
   // РЕНДЕР МОБИЛЬНОГО ИНТЕРФЕЙСА (ДЛЯ ТЕЛЕФОНОВ И ДЕМО-СИМУЛЯТОРА НА ПК)
   // =========================================================================
   const renderMobileContent = (isInsideSimulator = false) => (
-    <div className={`w-full max-w-md mx-auto bg-[#FFF9F5] flex flex-col relative ${isInsideSimulator ? 'min-h-full pb-20' : 'min-h-screen pb-24'} shadow-sm px-4 pt-3 space-y-4 font-sans text-[#283D38]`}>
+    <div className={`w-full max-w-md mx-auto bg-[#FFF9F5] flex flex-col relative overflow-x-hidden ${isInsideSimulator ? 'min-h-full pb-20' : 'min-h-screen pb-24'} shadow-sm px-4 pt-3 space-y-4 font-sans text-[#283D38]`}>
       
       {/* 1. Мобильная шапка и Slide-over Drawer */}
       <Header mode="mobile" />
@@ -307,7 +312,7 @@ export default function BenefitsPage() {
             onClick={() => setActiveFilterTab('all')}
             className={`py-2 rounded-xl transition-all cursor-pointer ${
               activeFilterTab === 'all'
-                ? 'bg-[#208253] text-white shadow-2xs font-bold'
+                ? 'bg-[#208253] text-white shadow-sm font-bold'
                 : 'text-[#6B7C77] hover:text-[#1E3029]'
             }`}
           >
@@ -317,7 +322,7 @@ export default function BenefitsPage() {
             onClick={() => setActiveFilterTab('birth')}
             className={`py-2 rounded-xl transition-all cursor-pointer ${
               activeFilterTab === 'birth'
-                ? 'bg-[#208253] text-white shadow-2xs font-bold'
+                ? 'bg-[#208253] text-white shadow-sm font-bold'
                 : 'text-[#6B7C77] hover:text-[#1E3029]'
             }`}
           >
@@ -327,7 +332,7 @@ export default function BenefitsPage() {
             onClick={() => setActiveFilterTab('under3')}
             className={`py-2 rounded-xl transition-all cursor-pointer ${
               activeFilterTab === 'under3'
-                ? 'bg-[#208253] text-white shadow-2xs font-bold'
+                ? 'bg-[#208253] text-white shadow-sm font-bold'
                 : 'text-[#6B7C77] hover:text-[#1E3029]'
             }`}
           >
@@ -343,7 +348,7 @@ export default function BenefitsPage() {
               <select
                 value={childOrder}
                 onChange={(e) => setChildOrder(e.target.value as '1' | '2' | '3+')}
-                className="w-full bg-[#FFFDF9] border border-[#E8DACB] rounded-xl px-3.5 py-2.5 text-xs text-[#283D38] appearance-none font-medium focus:outline-hidden focus:border-[#208253] cursor-pointer"
+                className="w-full bg-[#FFFDF9] border border-[#E8DACB] rounded-xl px-3.5 py-2.5 text-xs text-[#283D38] appearance-none font-medium focus:outline-none focus:border-[#208253] cursor-pointer"
               >
                 <option value="1">1-й ребёнок</option>
                 <option value="2">2-й ребёнок</option>
@@ -359,7 +364,7 @@ export default function BenefitsPage() {
               <select
                 value={earlyRegistration}
                 onChange={(e) => setEarlyRegistration(e.target.value as 'yes' | 'no')}
-                className="w-full bg-[#FFFDF9] border border-[#E8DACB] rounded-xl px-3.5 py-2.5 text-xs text-[#283D38] appearance-none font-medium focus:outline-hidden focus:border-[#208253] cursor-pointer"
+                className="w-full bg-[#FFFDF9] border border-[#E8DACB] rounded-xl px-3.5 py-2.5 text-xs text-[#283D38] appearance-none font-medium focus:outline-none focus:border-[#208253] cursor-pointer"
               >
                 <option value="yes">Да</option>
                 <option value="no">Нет</option>
@@ -374,7 +379,7 @@ export default function BenefitsPage() {
               <select
                 value={olderChildren}
                 onChange={(e) => setOlderChildren(e.target.value as 'none' | 'standard' | 'disabled')}
-                className="w-full bg-[#FFFDF9] border border-[#E8DACB] rounded-xl px-3.5 py-2.5 text-xs text-[#283D38] appearance-none font-medium focus:outline-hidden focus:border-[#208253] cursor-pointer"
+                className="w-full bg-[#FFFDF9] border border-[#E8DACB] rounded-xl pl-3.5 pr-9 py-2.5 text-xs text-[#283D38] appearance-none font-medium focus:outline-none focus:border-[#208253] cursor-pointer truncate"
               >
                 <option value="none">Нет</option>
                 <option value="standard">Да (50% БПМ: + 265.19 BYN)</option>
@@ -390,7 +395,7 @@ export default function BenefitsPage() {
               <select
                 value={disabilityStatus}
                 onChange={(e) => setDisabilityStatus(e.target.value as 'none' | 'disability')}
-                className="w-full bg-[#FFFDF9] border border-[#E8DACB] rounded-xl px-3.5 py-2.5 text-xs text-[#283D38] appearance-none font-medium focus:outline-hidden focus:border-[#208253] cursor-pointer"
+                className="w-full bg-[#FFFDF9] border border-[#E8DACB] rounded-xl pl-3.5 pr-9 py-2.5 text-xs text-[#283D38] appearance-none font-medium focus:outline-none focus:border-[#208253] cursor-pointer truncate"
               >
                 <option value="none">Нет</option>
                 <option value="disability">Ребенок-инвалид (45% СЗП: 1359.90 BYN)</option>
@@ -405,7 +410,7 @@ export default function BenefitsPage() {
               <select
                 value={motherEmployment}
                 onChange={(e) => setMotherEmployment(e.target.value as 'leave' | 'working')}
-                className="w-full bg-[#FFFDF9] border border-[#E8DACB] rounded-xl px-3.5 py-2.5 text-xs text-[#283D38] appearance-none font-medium focus:outline-hidden focus:border-[#208253] cursor-pointer"
+                className="w-full bg-[#FFFDF9] border border-[#E8DACB] rounded-xl pl-3.5 pr-9 py-2.5 text-xs text-[#283D38] appearance-none font-medium focus:outline-none focus:border-[#208253] cursor-pointer truncate"
               >
                 <option value="leave">Полный декрет (100% выплат)</option>
                 <option value="working">Работа более чем на 0.5 ставки или открыто ИП</option>
@@ -467,7 +472,7 @@ export default function BenefitsPage() {
         {/* Большая зеленая кнопка «Рассчитать» */}
         <button
           onClick={handleCalculate}
-          className="w-full bg-[#208253] hover:bg-[#1a6b43] text-white py-3.5 rounded-xl font-bold transition mt-6 text-xs shadow-xs flex items-center justify-center gap-1.5 cursor-pointer"
+          className="w-full bg-[#208253] hover:bg-[#1a6b43] text-white py-3.5 rounded-xl font-bold transition mt-6 text-xs shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
         >
           <span>Рассчитать</span>
         </button>
@@ -535,6 +540,21 @@ export default function BenefitsPage() {
                 </p>
               )}
             </div>
+
+            {/* Кнопка генератора заявлений в «Одно окно» (Мобильная) */}
+            <div className="pt-2">
+              <button
+                type="button"
+                onClick={() => setIsStatementModalOpen(true)}
+                className="w-full py-3 px-4 rounded-2xl bg-white hover:bg-[#FAF5EE] border border-[#D5E8D8] text-[#208253] font-extrabold text-xs shadow-sm flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <FileText className="w-4 h-4 shrink-0" />
+                <span>Сформировать заявление в «Одно окно»</span>
+              </button>
+              <p className="text-[10.5px] text-[#7A5B53] text-center mt-1.5 leading-snug">
+                Готовый черновик (Пост. № 569{childOrder === '3+' ? ' / № 128' : ''}) и личный список справок
+              </p>
+            </div>
           </div>
         )}
       </div>
@@ -554,7 +574,7 @@ export default function BenefitsPage() {
             className="p-4 rounded-2xl bg-[#EAF5F0] border border-[#D5E8D8] flex items-center justify-between cursor-pointer active:scale-[0.98] transition-transform"
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-[#208253] shadow-2xs shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-[#208253] shadow-sm shrink-0">
                 <FileText className="w-5 h-5" />
               </div>
               <div>
@@ -572,7 +592,7 @@ export default function BenefitsPage() {
             className="p-4 rounded-2xl bg-[#FEECEB] border border-[#F8DDD4] flex items-center justify-between cursor-pointer active:scale-[0.98] transition-transform"
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-[#E07955] shadow-2xs shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-[#E07955] shadow-sm shrink-0">
                 <Wallet className="w-5 h-5" />
               </div>
               <div>
@@ -590,7 +610,7 @@ export default function BenefitsPage() {
             className="p-4 rounded-2xl bg-[#EBF3FC] border border-[#D5E5F7] flex items-center justify-between cursor-pointer active:scale-[0.98] transition-transform"
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-[#2F6D9E] shadow-2xs shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-[#2F6D9E] shadow-sm shrink-0">
                 <Home className="w-5 h-5" />
               </div>
               <div>
@@ -608,7 +628,7 @@ export default function BenefitsPage() {
             className="p-4 rounded-2xl bg-[#FCEEE9] border border-[#F6DDD5] flex items-center justify-between cursor-pointer active:scale-[0.98] transition-transform"
           >
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-[#C75C50] shadow-2xs shrink-0">
+              <div className="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-[#C75C50] shadow-sm shrink-0">
                 <Wallet className="w-5 h-5" />
               </div>
               <div>
@@ -657,7 +677,7 @@ export default function BenefitsPage() {
 
         <div className="space-y-2.5">
           {/* Закон 1 */}
-          <div className="bg-white rounded-2xl border border-[#F0E4D7] overflow-hidden shadow-2xs">
+          <div className="bg-white rounded-2xl border border-[#F0E4D7] overflow-hidden shadow-sm">
             <button
               onClick={() => toggleAccordion('law-1')}
               className="w-full p-4 flex items-center justify-between text-left cursor-pointer"
@@ -680,7 +700,7 @@ export default function BenefitsPage() {
           </div>
 
           {/* Закон 2: Указ № 572 (ОТКРЫТ ПО УМОЛЧАНИЮ) */}
-          <div className={`rounded-2xl transition-all shadow-2xs overflow-hidden ${
+          <div className={`rounded-2xl transition-all shadow-sm overflow-hidden ${
             openLawId === 'law-2'
               ? 'bg-[#F4FAF7] border border-emerald-500/30'
               : 'bg-white border border-[#F0E4D7]'
@@ -707,7 +727,7 @@ export default function BenefitsPage() {
           </div>
 
           {/* Закон 3 */}
-          <div className="bg-white rounded-2xl border border-[#F0E4D7] overflow-hidden shadow-2xs">
+          <div className="bg-white rounded-2xl border border-[#F0E4D7] overflow-hidden shadow-sm">
             <button
               onClick={() => toggleAccordion('law-3')}
               className="w-full p-4 flex items-center justify-between text-left cursor-pointer"
@@ -730,7 +750,7 @@ export default function BenefitsPage() {
           </div>
 
           {/* Закон 4 */}
-          <div className="bg-white rounded-2xl border border-[#F0E4D7] overflow-hidden shadow-2xs">
+          <div className="bg-white rounded-2xl border border-[#F0E4D7] overflow-hidden shadow-sm">
             <button
               onClick={() => toggleAccordion('law-4')}
               className="w-full p-4 flex items-center justify-between text-left cursor-pointer"
@@ -755,7 +775,7 @@ export default function BenefitsPage() {
       </div>
 
       {/* 6. Карточка «Юридическая помощь» */}
-      <div className="bg-[#FAF4ED] rounded-3xl p-5 border border-[#EDE0D2] shadow-xs space-y-3">
+      <div className="bg-[#FAF4ED] rounded-3xl p-5 border border-[#EDE0D2] shadow-sm space-y-3">
         <h3 className="text-base font-bold text-[#1E3029]">Юридическая помощь</h3>
         <p className="text-xs text-[#556862] leading-relaxed">
           Вы можете получить бесплатную консультацию по вопросам семейного законодательства и льгот у наших специалистов
@@ -767,7 +787,7 @@ export default function BenefitsPage() {
         </ol>
         <button
           onClick={() => setIsLawyerModalOpen(true)}
-          className="w-full bg-[#1D8E54] hover:bg-[#177343] text-white py-3 rounded-xl font-bold text-xs transition shadow-xs flex items-center justify-center gap-1.5 cursor-pointer mt-2"
+          className="w-full bg-[#1D8E54] hover:bg-[#177343] text-white py-3 rounded-xl font-bold text-xs transition shadow-sm flex items-center justify-center gap-1.5 cursor-pointer mt-2"
         >
           <span>Задать вопрос юристу</span>
         </button>
@@ -789,9 +809,11 @@ export default function BenefitsPage() {
         <Link href="/chats" className="flex flex-col items-center justify-center text-[#8C9C96] hover:text-[#283D38] relative transition-colors">
           <div className="relative">
             <MessageSquare className="w-5 h-5 stroke-[1.8]" />
-            <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] bg-[#E58A7D] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
-              1
-            </span>
+            {unreadMessagesCount > 0 && (
+              <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] bg-[#E58A7D] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
+                {unreadMessagesCount}
+              </span>
+            )}
           </div>
           <span className="text-[10px] mt-1 font-medium">Сообщения</span>
         </Link>
@@ -839,7 +861,7 @@ export default function BenefitsPage() {
                 onClick={() => setActiveFilterTab('all')}
                 className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeFilterTab === 'all'
-                    ? 'bg-[#208253] text-white shadow-xs'
+                    ? 'bg-[#208253] text-white shadow-sm'
                     : 'bg-[#F5ECE1] text-[#6B7C77] hover:text-[#1E3029]'
                 }`}
               >
@@ -850,7 +872,7 @@ export default function BenefitsPage() {
                 onClick={() => setActiveFilterTab('birth')}
                 className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeFilterTab === 'birth'
-                    ? 'bg-[#208253] text-white shadow-xs'
+                    ? 'bg-[#208253] text-white shadow-sm'
                     : 'bg-[#F5ECE1] text-[#6B7C77] hover:text-[#1E3029]'
                 }`}
               >
@@ -861,7 +883,7 @@ export default function BenefitsPage() {
                 onClick={() => setActiveFilterTab('under3')}
                 className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeFilterTab === 'under3'
-                    ? 'bg-[#208253] text-white shadow-xs'
+                    ? 'bg-[#208253] text-white shadow-sm'
                     : 'bg-[#F5ECE1] text-[#6B7C77] hover:text-[#1E3029]'
                 }`}
               >
@@ -881,7 +903,7 @@ export default function BenefitsPage() {
                   <select
                     value={childOrder}
                     onChange={(e) => setChildOrder(e.target.value as '1' | '2' | '3+')}
-                    className="w-full bg-[#FFFDF9] border border-[#E8DACB] rounded-xl px-4 py-3 text-xs text-[#283D38] font-semibold appearance-none focus:outline-hidden focus:border-[#208253] cursor-pointer shadow-2xs"
+                    className="w-full bg-[#FFFDF9] border border-[#E8DACB] rounded-xl px-4 py-3 text-xs text-[#283D38] font-semibold appearance-none focus:outline-none focus:border-[#208253] cursor-pointer shadow-sm"
                   >
                     <option value="1">1-й ребёнок</option>
                     <option value="2">2-й ребёнок</option>
@@ -900,7 +922,7 @@ export default function BenefitsPage() {
                   <select
                     value={earlyRegistration}
                     onChange={(e) => setEarlyRegistration(e.target.value as 'yes' | 'no')}
-                    className="w-full bg-[#FFFDF9] border border-[#E8DACB] rounded-xl px-4 py-3 text-xs text-[#283D38] font-semibold appearance-none focus:outline-hidden focus:border-[#208253] cursor-pointer shadow-2xs"
+                    className="w-full bg-[#FFFDF9] border border-[#E8DACB] rounded-xl px-4 py-3 text-xs text-[#283D38] font-semibold appearance-none focus:outline-none focus:border-[#208253] cursor-pointer shadow-sm"
                   >
                     <option value="yes">Да</option>
                     <option value="no">Нет</option>
@@ -918,7 +940,7 @@ export default function BenefitsPage() {
                   <select
                     value={olderChildren}
                     onChange={(e) => setOlderChildren(e.target.value as 'none' | 'standard' | 'disabled')}
-                    className="w-full bg-[#FFFDF9] border border-[#E8DACB] rounded-xl px-4 py-3 text-xs text-[#283D38] font-semibold appearance-none focus:outline-hidden focus:border-[#208253] cursor-pointer shadow-2xs"
+                    className="w-full bg-[#FFFDF9] border border-[#E8DACB] rounded-xl px-4 py-3 text-xs text-[#283D38] font-semibold appearance-none focus:outline-none focus:border-[#208253] cursor-pointer shadow-sm"
                   >
                     <option value="none">Нет</option>
                     <option value="standard">Да (50% БПМ: + 265.19 BYN)</option>
@@ -937,7 +959,7 @@ export default function BenefitsPage() {
                   <select
                     value={disabilityStatus}
                     onChange={(e) => setDisabilityStatus(e.target.value as 'none' | 'disability')}
-                    className="w-full bg-[#FFFDF9] border border-[#E8DACB] rounded-xl px-4 py-3 text-xs text-[#283D38] font-semibold appearance-none focus:outline-hidden focus:border-[#208253] cursor-pointer shadow-2xs"
+                    className="w-full bg-[#FFFDF9] border border-[#E8DACB] rounded-xl px-4 py-3 text-xs text-[#283D38] font-semibold appearance-none focus:outline-none focus:border-[#208253] cursor-pointer shadow-sm"
                   >
                     <option value="none">Нет</option>
                     <option value="disability">Ребенок-инвалид (45% СЗП: 1359.90 BYN)</option>
@@ -955,7 +977,7 @@ export default function BenefitsPage() {
                   <select
                     value={motherEmployment}
                     onChange={(e) => setMotherEmployment(e.target.value as 'leave' | 'working')}
-                    className="w-full bg-[#FFFDF9] border border-[#E8DACB] rounded-xl px-4 py-3 text-xs text-[#283D38] font-semibold appearance-none focus:outline-hidden focus:border-[#208253] cursor-pointer shadow-2xs"
+                    className="w-full bg-[#FFFDF9] border border-[#E8DACB] rounded-xl px-4 py-3 text-xs text-[#283D38] font-semibold appearance-none focus:outline-none focus:border-[#208253] cursor-pointer shadow-sm"
                   >
                     <option value="leave">Полный декрет (100% выплат)</option>
                     <option value="working">Работа более чем на 0.5 ставки или открыто ИП (снижение на 50%)</option>
@@ -1103,6 +1125,30 @@ export default function BenefitsPage() {
                   )}
                 </div>
 
+                {/* Кнопка генератора заявлений в «Одно окно» (Десктоп) */}
+                <div className="pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsStatementModalOpen(true)}
+                    className="w-full py-3.5 px-5 rounded-2xl bg-white hover:bg-[#FAF5EE] border border-[#D5E8D8] text-[#208253] font-extrabold text-xs shadow-sm flex items-center justify-between gap-3 transition-colors cursor-pointer group"
+                  >
+                    <div className="flex items-center gap-2.5 text-left">
+                      <div className="w-8 h-8 rounded-xl bg-[#EAF5F0] flex items-center justify-center shrink-0">
+                        <FileText className="w-4 h-4 text-[#208253]" />
+                      </div>
+                      <div>
+                        <span className="block text-[#1E3029]">
+                          Сформировать заявление в «Одно окно» и список справок
+                        </span>
+                        <span className="block text-[11px] font-medium text-[#6B7C77]">
+                          Официальный черновик (Пост. № 569{childOrder === '3+' ? ' и № 128' : ''}), печать в PDF и сохранение
+                        </span>
+                      </div>
+                    </div>
+                    <ArrowRight className="w-4 h-4 text-[#208253] shrink-0 group-hover:translate-x-1 transition-transform" />
+                  </button>
+                </div>
+
               </div>
             )}
 
@@ -1127,7 +1173,7 @@ export default function BenefitsPage() {
                 className="bg-[#EAF5F0] border border-[#D5E8D8] rounded-[24px] p-5 flex items-center justify-between hover:shadow-card hover:-translate-y-0.5 transition-all cursor-pointer group"
               >
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-[#208253] shadow-2xs group-hover:scale-105 transition-transform shrink-0">
+                  <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-[#208253] shadow-sm group-hover:scale-105 transition-transform shrink-0">
                     <FileText className="w-6 h-6" />
                   </div>
                   <div>
@@ -1147,7 +1193,7 @@ export default function BenefitsPage() {
                 className="bg-[#FEECEB] border border-[#F8DDD4] rounded-[24px] p-5 flex items-center justify-between hover:shadow-card hover:-translate-y-0.5 transition-all cursor-pointer group"
               >
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-[#E07955] shadow-2xs group-hover:scale-105 transition-transform shrink-0">
+                  <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-[#E07955] shadow-sm group-hover:scale-105 transition-transform shrink-0">
                     <Wallet className="w-6 h-6" />
                   </div>
                   <div>
@@ -1167,7 +1213,7 @@ export default function BenefitsPage() {
                 className="bg-[#EBF3FC] border border-[#D5E5F7] rounded-[24px] p-5 flex items-center justify-between hover:shadow-card hover:-translate-y-0.5 transition-all cursor-pointer group"
               >
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-[#2F6D9E] shadow-2xs group-hover:scale-105 transition-transform shrink-0">
+                  <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-[#2F6D9E] shadow-sm group-hover:scale-105 transition-transform shrink-0">
                     <Home className="w-6 h-6" />
                   </div>
                   <div>
@@ -1187,7 +1233,7 @@ export default function BenefitsPage() {
                 className="bg-[#FCEEE9] border border-[#F6DDD5] rounded-[24px] p-5 flex items-center justify-between hover:shadow-card hover:-translate-y-0.5 transition-all cursor-pointer group"
               >
                 <div className="flex items-center gap-4">
-                  <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-[#C75C50] shadow-2xs group-hover:scale-105 transition-transform shrink-0">
+                  <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center text-[#C75C50] shadow-sm group-hover:scale-105 transition-transform shrink-0">
                     <Wallet className="w-6 h-6" />
                   </div>
                   <div>
@@ -1225,7 +1271,7 @@ export default function BenefitsPage() {
                   <strong className="text-2xl font-black text-[#283D38] block mt-1">{BPM} BYN</strong>
                   <span className="text-[11px] text-[#8C9C96] block mt-1">Постановление Министерства труда и социальной защиты РБ</span>
                 </div>
-                <div className="w-12 h-12 rounded-2xl bg-[#EAF5F0] text-[#208253] flex items-center justify-center font-bold shrink-0 shadow-2xs">
+                <div className="w-12 h-12 rounded-2xl bg-[#EAF5F0] text-[#208253] flex items-center justify-center font-bold shrink-0 shadow-sm">
                   <ShieldCheck className="w-6 h-6" />
                 </div>
               </div>
@@ -1236,7 +1282,7 @@ export default function BenefitsPage() {
                   <strong className="text-2xl font-black text-[#208253] block mt-1">{SZP} BYN</strong>
                   <span className="text-[11px] text-[#8C9C96] block mt-1">Официальная база расчета выплат на детей в возрасте до 3 лет</span>
                 </div>
-                <div className="w-12 h-12 rounded-2xl bg-[#EBF3FC] text-[#2F6D9E] flex items-center justify-center font-bold shrink-0 shadow-2xs">
+                <div className="w-12 h-12 rounded-2xl bg-[#EBF3FC] text-[#2F6D9E] flex items-center justify-center font-bold shrink-0 shadow-sm">
                   <Scale className="w-6 h-6" />
                 </div>
               </div>
@@ -1263,13 +1309,13 @@ export default function BenefitsPage() {
             <div className="col-span-12 lg:col-span-8 space-y-3.5">
               
               {/* 1. Закон РБ "О государственных пособиях семьям, воспитывающим детей" */}
-              <div className="bg-white rounded-3xl border border-[#F0E4D7] shadow-xs overflow-hidden transition-all">
+              <div className="bg-white rounded-3xl border border-[#F0E4D7] shadow-sm overflow-hidden transition-all">
                 <button
                   onClick={() => toggleAccordion('law-1')}
                   className="w-full p-5 flex items-center justify-between text-left hover:bg-[#FAF4ED] transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-full bg-[#F6EBE2] text-[#8E5B4B] flex items-center justify-center shrink-0 shadow-2xs">
+                    <div className="w-12 h-12 rounded-full bg-[#F6EBE2] text-[#8E5B4B] flex items-center justify-center shrink-0 shadow-sm">
                       <Scale className="w-6 h-6" />
                     </div>
                     <span className="text-base font-bold text-[#283D38]">
@@ -1295,7 +1341,7 @@ export default function BenefitsPage() {
               </div>
 
               {/* 2. Указ Президента РБ № 572 "О семейном капитале" (ОТКРЫТ ПО УМОЛЧАНИЮ) */}
-              <div className={`rounded-3xl shadow-xs overflow-hidden transition-all ${
+              <div className={`rounded-3xl shadow-sm overflow-hidden transition-all ${
                 openLawId === 'law-2'
                   ? 'bg-[#F4FAF7] border border-emerald-500/30'
                   : 'bg-white border border-[#F0E4D7]'
@@ -1305,7 +1351,7 @@ export default function BenefitsPage() {
                   className="w-full p-5 flex items-center justify-between text-left cursor-pointer"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-full bg-[#FEECEB] text-[#C75C50] flex items-center justify-center shrink-0 shadow-2xs">
+                    <div className="w-12 h-12 rounded-full bg-[#FEECEB] text-[#C75C50] flex items-center justify-center shrink-0 shadow-sm">
                       <FileText className="w-6 h-6" />
                     </div>
                     <span className="text-base font-bold text-[#283D38]">
@@ -1332,13 +1378,13 @@ export default function BenefitsPage() {
               </div>
 
               {/* 3. Кодекс РБ о браке и семье */}
-              <div className="bg-white rounded-3xl border border-[#F0E4D7] shadow-xs overflow-hidden transition-all">
+              <div className="bg-white rounded-3xl border border-[#F0E4D7] shadow-sm overflow-hidden transition-all">
                 <button
                   onClick={() => toggleAccordion('law-3')}
                   className="w-full p-5 flex items-center justify-between text-left hover:bg-[#FAF4ED] transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-full bg-[#F6EBE2] text-[#8E5B4B] flex items-center justify-center shrink-0 shadow-2xs">
+                    <div className="w-12 h-12 rounded-full bg-[#F6EBE2] text-[#8E5B4B] flex items-center justify-center shrink-0 shadow-sm">
                       <ShieldCheck className="w-6 h-6" />
                     </div>
                     <span className="text-base font-bold text-[#283D38]">
@@ -1360,13 +1406,13 @@ export default function BenefitsPage() {
               </div>
 
               {/* 4. Постановление Совета Министров РБ № 104 */}
-              <div className="bg-white rounded-3xl border border-[#F0E4D7] shadow-xs overflow-hidden transition-all">
+              <div className="bg-white rounded-3xl border border-[#F0E4D7] shadow-sm overflow-hidden transition-all">
                 <button
                   onClick={() => toggleAccordion('law-4')}
                   className="w-full p-5 flex items-center justify-between text-left hover:bg-[#FAF4ED] transition-colors cursor-pointer"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="w-12 h-12 rounded-full bg-[#EAF2FA] text-[#2F6D9E] flex items-center justify-center shrink-0 shadow-2xs">
+                    <div className="w-12 h-12 rounded-full bg-[#EAF2FA] text-[#2F6D9E] flex items-center justify-center shrink-0 shadow-sm">
                       <FileText className="w-6 h-6" />
                     </div>
                     <span className="text-base font-bold text-[#283D38]">
@@ -1390,7 +1436,7 @@ export default function BenefitsPage() {
             </div>
 
             {/* ПРАВАЯ КОЛОНКА (4 из 12): Юридическая помощь */}
-            <div className="col-span-12 lg:col-span-4 bg-[#FAF4ED] rounded-[32px] p-7 border border-[#EDE0D2] shadow-xs flex flex-col justify-between space-y-6">
+            <div className="col-span-12 lg:col-span-4 bg-[#FAF4ED] rounded-[32px] p-7 border border-[#EDE0D2] shadow-sm flex flex-col justify-between space-y-6">
               <div>
                 <h3 className="text-2xl font-extrabold text-[#1E3029] tracking-tight">
                   Юридическая помощь
@@ -1409,7 +1455,7 @@ export default function BenefitsPage() {
               <div className="pt-2">
                 <button
                   onClick={() => setIsLawyerModalOpen(true)}
-                  className="w-full bg-[#1D8E54] hover:bg-[#177343] text-white py-3.5 rounded-xl font-bold text-sm transition-all shadow-xs flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full bg-[#1D8E54] hover:bg-[#177343] text-white py-3.5 rounded-xl font-bold text-sm transition-all shadow-sm flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <span>Задать вопрос юристу</span>
                 </button>
@@ -1444,13 +1490,13 @@ export default function BenefitsPage() {
       {/* ИНТЕРАКТИВНОЕ МОДАЛЬНОЕ ОКНО ЧЕК-ЛИСТА (ДЕКРЕТНЫЙ ТРЕКЕР С ПРОГРЕСС-БАРОМ)*/}
       {/* ========================================================================= */}
       {activeTrackerModal && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-[#FFFDF9] rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-[#F0E4D7] space-y-5 animate-in zoom-in-95 duration-150">
             
             <div className="flex items-start justify-between gap-3">
               <div className="flex items-center gap-3">
                 <div 
-                  className="w-10 h-10 rounded-2xl flex items-center justify-center text-white font-bold shrink-0 shadow-xs"
+                  className="w-10 h-10 rounded-2xl flex items-center justify-center text-white font-bold shrink-0 shadow-sm"
                   style={{ backgroundColor: activeTrackerModal.color }}
                 >
                   <FileText className="w-5 h-5" />
@@ -1532,7 +1578,7 @@ export default function BenefitsPage() {
               </span>
               <button
                 onClick={() => setActiveTrackerModal(null)}
-                className="px-5 py-2 rounded-xl bg-[#208253] text-white text-xs font-bold hover:bg-[#1a6b43] transition-colors shadow-2xs cursor-pointer"
+                className="px-5 py-2 rounded-xl bg-[#208253] text-white text-xs font-bold hover:bg-[#1a6b43] transition-colors shadow-sm cursor-pointer"
               >
                 Сохранить
               </button>
@@ -1546,7 +1592,7 @@ export default function BenefitsPage() {
       {/* МОДАЛЬНОЕ ОКНО «ЗАДАТЬ ВОПРОС ЮРИСТУ»                                     */}
       {/* ========================================================================= */}
       {isLawyerModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 shadow-2xl border border-[#F0E4D7] space-y-4 animate-in zoom-in-95 duration-150">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -1574,7 +1620,7 @@ export default function BenefitsPage() {
                 value={lawyerQuestion}
                 onChange={(e) => setLawyerQuestion(e.target.value)}
                 placeholder="Опишите вашу ситуацию (например: назначение пособия при увольнении, оформление льготной очереди в садик...)"
-                className="w-full p-3.5 bg-white border border-[#E8DACB] rounded-2xl text-xs text-[#283D38] outline-hidden focus:border-[#1D8E54] resize-none"
+                className="w-full p-3.5 bg-white border border-[#E8DACB] rounded-2xl text-xs text-[#283D38] outline-none focus:border-[#1D8E54] resize-none"
               />
 
               <div className="flex items-center justify-between pt-1">
@@ -1585,7 +1631,7 @@ export default function BenefitsPage() {
                 <button
                   type="submit"
                   disabled={isQuestionSent}
-                  className="px-5 py-2.5 rounded-xl bg-[#1D8E54] text-white text-xs font-bold hover:bg-[#177343] transition-colors shadow-2xs flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  className="px-5 py-2.5 rounded-xl bg-[#1D8E54] text-white text-xs font-bold hover:bg-[#177343] transition-colors shadow-sm flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                 >
                   {isQuestionSent ? (
                     <>
@@ -1604,6 +1650,22 @@ export default function BenefitsPage() {
           </div>
         </div>
       )}
+
+      {/* Модальное окно генератора заявлений в «Одно окно» */}
+      <OneWindowStatementModal
+        isOpen={isStatementModalOpen}
+        onClose={() => setIsStatementModalOpen(false)}
+        params={{
+          childOrder,
+          earlyRegistration,
+          olderChildren,
+          disabilityStatus,
+          motherEmployment,
+          isTwins,
+          isLowIncomeOrSingle,
+        }}
+        results={calc}
+      />
 
     </div>
   );

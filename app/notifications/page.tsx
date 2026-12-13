@@ -74,7 +74,7 @@ export default function NotificationsPage() {
             onClick={() => setFilterType(f.id)}
             className={`px-3.5 py-2 rounded-xl shrink-0 transition-all ${
               filterType === f.id
-                ? 'bg-[#34785D] text-white shadow-xs'
+                ? 'bg-[#34785D] text-white shadow-sm'
                 : 'bg-[#FFFDF9] border border-[#F0E4D7] text-[#6B7C77] hover:bg-[#F8F1E8]'
             }`}
           >
@@ -95,7 +95,7 @@ export default function NotificationsPage() {
                 : 'bg-[#F8F1E8] border-[#E9DACB] opacity-80'
             }`}
           >
-            <div className="w-11 h-11 rounded-2xl bg-white flex items-center justify-center shrink-0 border border-[#E9DACB] shadow-xs">
+            <div className="w-11 h-11 rounded-2xl bg-white flex items-center justify-center shrink-0 border border-[#E9DACB] shadow-sm">
               {getIcon(n.type)}
             </div>
 

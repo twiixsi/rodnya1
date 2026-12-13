@@ -29,6 +29,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '@/lib/context/app-context';
 import { FamilyEvent, Child } from '@/types';
+import { FamilySharingCard } from '@/components/social/family-sharing-card';
 
 export default function FamilyPage() {
   const { 
@@ -194,7 +195,7 @@ export default function FamilyPage() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => setShowAddChildModal(true)}
-              className="px-4 py-2.5 rounded-2xl bg-[#E58A7D] hover:bg-[#D96B5D] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5"
+              className="px-4 py-2.5 rounded-2xl bg-[#E58A7D] hover:bg-[#D96B5D] text-white text-xs font-bold shadow-sm transition-colors flex items-center gap-1.5"
             >
               <UserPlus className="w-4 h-4" />
               <span>Добавить ребёнка</span>
@@ -202,7 +203,7 @@ export default function FamilyPage() {
 
             <button
               onClick={() => setShowAddEventModal(true)}
-              className="px-4 py-2.5 rounded-2xl bg-[#34785D] hover:bg-[#245B49] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5"
+              className="px-4 py-2.5 rounded-2xl bg-[#34785D] hover:bg-[#245B49] text-white text-xs font-bold shadow-sm transition-colors flex items-center gap-1.5"
             >
               <Plus className="w-4 h-4" />
               <span>Событие в календарь</span>
@@ -239,7 +240,7 @@ export default function FamilyPage() {
                 </p>
                 <button
                   onClick={() => setShowAddChildModal(true)}
-                  className="px-4 py-2 bg-[#34785D] hover:bg-[#245B49] text-white text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer"
+                  className="px-4 py-2 bg-[#34785D] hover:bg-[#245B49] text-white text-xs font-bold rounded-xl transition-all shadow-sm cursor-pointer"
                 >
                   + Добавить первого ребёнка
                 </button>
@@ -253,12 +254,12 @@ export default function FamilyPage() {
                   return (
                     <div
                       key={ch.id}
-                      className="p-5 rounded-3xl bg-[#F8F1E8] border border-[#E9DACB] shadow-xs space-y-3.5 hover:border-[#D5C2AF] transition-all"
+                      className="p-5 rounded-3xl bg-[#F8F1E8] border border-[#E9DACB] shadow-sm space-y-3.5 hover:border-[#D5C2AF] transition-all"
                     >
                       {/* Top Header: Photo, Name, Age, Gender, Delete */}
                       <div className="flex items-start justify-between gap-3">
                         <div className="flex items-center gap-3.5 min-w-0">
-                          <div className="w-14 h-14 rounded-2xl overflow-hidden border-2 border-white shadow-xs shrink-0 bg-[#E5EFE3] flex items-center justify-center">
+                          <div className="w-14 h-14 rounded-2xl overflow-hidden border-2 border-white shadow-sm shrink-0 bg-[#E5EFE3] flex items-center justify-center">
                             {ch.photo_url ? (
                               <img
                                 src={ch.photo_url}
@@ -444,18 +445,22 @@ export default function FamilyPage() {
             )}
           </div>
 
-          {/* Family Composition Card */}
-          <div className="bg-[#FFFDF9] rounded-3xl p-6 border border-[#F0E4D7] shadow-soft space-y-3">
-            <h3 className="font-bold text-base text-[#283D38]">Члены семьи</h3>
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              {familyMembers.map((m) => (
-                <div key={m.id} className="p-3 rounded-xl bg-[#F8F1E8] border border-[#E9DACB]">
-                  <span className="font-bold text-[#283D38] block">{m.full_name}</span>
-                  <span className="text-[11px] text-[#6B7C77]">{m.age} лет</span>
-                </div>
-              ))}
+          {/* Семейный профиль для двоих + общие задачи */}
+          <FamilySharingCard showCalendarLink={false} />
+
+          {familyMembers.length > 0 && (
+            <div className="bg-[#FFFDF9] rounded-3xl p-6 border border-[#F0E4D7] shadow-soft space-y-3">
+              <h3 className="font-bold text-base text-[#283D38]">Члены семьи</h3>
+              <div className="grid grid-cols-2 gap-2 text-xs">
+                {familyMembers.map((m) => (
+                  <div key={m.id} className="p-3 rounded-xl bg-[#F8F1E8] border border-[#E9DACB]">
+                    <span className="font-bold text-[#283D38] block">{m.full_name}</span>
+                    <span className="text-[11px] text-[#6B7C77]">{m.age} лет</span>
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Right Column: Interactive Family Calendar */}
@@ -482,7 +487,7 @@ export default function FamilyPage() {
               </p>
               <button
                 onClick={() => setShowAddEventModal(true)}
-                className="px-4 py-2 bg-[#34785D] hover:bg-[#245B49] text-white text-xs font-bold rounded-xl transition-all shadow-xs cursor-pointer"
+                className="px-4 py-2 bg-[#34785D] hover:bg-[#245B49] text-white text-xs font-bold rounded-xl transition-all shadow-sm cursor-pointer"
               >
                 + Запланировать первое событие
               </button>
@@ -569,7 +574,7 @@ export default function FamilyPage() {
               onClick={() => setActiveAgeTab(tab.id as any)}
               className={`px-4 py-2.5 rounded-2xl shrink-0 transition-all ${
                 activeAgeTab === tab.id
-                  ? 'bg-[#34785D] text-white shadow-xs'
+                  ? 'bg-[#34785D] text-white shadow-sm'
                   : 'bg-[#F8F1E8] text-[#6B7C77] hover:bg-[#F0E4D7]'
               }`}
             >
@@ -586,7 +591,7 @@ export default function FamilyPage() {
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {/* Milestones */}
-            <div className="bg-white rounded-2xl p-5 border border-[#E9DACB] shadow-xs space-y-3">
+            <div className="bg-white rounded-2xl p-5 border border-[#E9DACB] shadow-sm space-y-3">
               <span className="text-xs font-bold text-[#34785D] uppercase tracking-wider block">
                 Ключевые навыки (вехи):
               </span>
@@ -601,7 +606,7 @@ export default function FamilyPage() {
             </div>
 
             {/* Recommended Games */}
-            <div className="bg-white rounded-2xl p-5 border border-[#E9DACB] shadow-xs space-y-3">
+            <div className="bg-white rounded-2xl p-5 border border-[#E9DACB] shadow-sm space-y-3">
               <span className="text-xs font-bold text-[#E58A7D] uppercase tracking-wider block">
                 Развивающие игры:
               </span>
@@ -611,7 +616,7 @@ export default function FamilyPage() {
             </div>
 
             {/* Safety */}
-            <div className="bg-white rounded-2xl p-5 border border-[#E9DACB] shadow-xs space-y-3">
+            <div className="bg-white rounded-2xl p-5 border border-[#E9DACB] shadow-sm space-y-3">
               <span className="text-xs font-bold text-[#245B49] uppercase tracking-wider block">
                 Безопасность дома и на улице:
               </span>
@@ -625,7 +630,7 @@ export default function FamilyPage() {
 
       {/* Add Child Modal */}
       {showAddChildModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-[#FFFDF9] rounded-3xl max-w-lg w-full p-6 border border-[#F0E4D7] shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between pb-2 border-b border-[#F0E4D7]">
               <div>
@@ -820,7 +825,7 @@ export default function FamilyPage() {
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-[#34785D] hover:bg-[#245B49] text-white font-bold text-xs shadow-xs transition-colors cursor-pointer"
+                className="w-full py-3 rounded-xl bg-[#34785D] hover:bg-[#245B49] text-white font-bold text-xs shadow-sm transition-colors cursor-pointer"
               >
                 Сохранить профиль ребёнка
               </button>
@@ -831,7 +836,7 @@ export default function FamilyPage() {
 
       {/* Add Event Modal */}
       {showAddEventModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 border border-[#F0E4D7] shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[#F0E4D7]">
               <h3 className="font-bold text-base text-[#283D38]">Запланировать событие</h3>
@@ -891,7 +896,7 @@ export default function FamilyPage() {
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-[#34785D] hover:bg-[#245B49] text-white font-bold text-xs shadow-xs transition-colors"
+                className="w-full py-3 rounded-xl bg-[#34785D] hover:bg-[#245B49] text-white font-bold text-xs shadow-sm transition-colors"
               >
                 Добавить в календарь
               </button>

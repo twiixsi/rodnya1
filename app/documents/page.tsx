@@ -72,7 +72,7 @@ export default function DocumentsPage() {
 
           <button
             onClick={() => setShowUploadModal(true)}
-            className="px-5 py-3 rounded-2xl bg-[#34785D] hover:bg-[#245B49] text-white text-xs font-bold shadow-xs transition-colors flex items-center justify-center gap-2 shrink-0"
+            className="px-5 py-3 rounded-2xl bg-[#34785D] hover:bg-[#245B49] text-white text-xs font-bold shadow-sm transition-colors flex items-center justify-center gap-2 shrink-0"
           >
             <Upload className="w-4 h-4" />
             <span>Загрузить документ</span>
@@ -88,7 +88,7 @@ export default function DocumentsPage() {
               placeholder="Поиск по названию документа..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#F8F1E8] border border-[#E9DACB] text-xs text-[#283D38] placeholder-[#8C9C96] outline-hidden focus:border-[#34785D]"
+              className="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-[#F8F1E8] border border-[#E9DACB] text-xs text-[#283D38] placeholder-[#8C9C96] outline-none focus:border-[#34785D]"
             />
           </div>
 
@@ -97,7 +97,7 @@ export default function DocumentsPage() {
             <button
               onClick={() => setActiveFilter('all')}
               className={`flex-1 py-2 rounded-xl transition-all ${
-                activeFilter === 'all' ? 'bg-[#34785D] text-white shadow-xs' : 'text-[#6B7C77]'
+                activeFilter === 'all' ? 'bg-[#34785D] text-white shadow-sm' : 'text-[#6B7C77]'
               }`}
             >
               Все ({documents.length})
@@ -105,7 +105,7 @@ export default function DocumentsPage() {
             <button
               onClick={() => setActiveFilter('in_process')}
               className={`flex-1 py-2 rounded-xl transition-all ${
-                activeFilter === 'in_process' ? 'bg-[#34785D] text-white shadow-xs' : 'text-[#6B7C77]'
+                activeFilter === 'in_process' ? 'bg-[#34785D] text-white shadow-sm' : 'text-[#6B7C77]'
               }`}
             >
               В обработке
@@ -113,7 +113,7 @@ export default function DocumentsPage() {
             <button
               onClick={() => setActiveFilter('active')}
               className={`flex-1 py-2 rounded-xl transition-all ${
-                activeFilter === 'active' ? 'bg-[#34785D] text-white shadow-xs' : 'text-[#6B7C77]'
+                activeFilter === 'active' ? 'bg-[#34785D] text-white shadow-sm' : 'text-[#6B7C77]'
               }`}
             >
               Полученные
@@ -134,7 +134,7 @@ export default function DocumentsPage() {
           </p>
           <button
             onClick={() => setShowUploadModal(true)}
-            className="px-5 py-2.5 rounded-xl bg-[#34785D] hover:bg-[#245B49] text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-[#34785D] hover:bg-[#245B49] text-white text-xs font-bold transition-all shadow-sm cursor-pointer"
           >
             + Загрузить первый документ
           </button>
@@ -205,7 +205,7 @@ export default function DocumentsPage() {
 
       {/* Upload Document Modal */}
       {showUploadModal && (
-        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
           <div className="bg-[#FFFDF9] rounded-3xl max-w-md w-full p-6 border border-[#F0E4D7] shadow-2xl space-y-4">
             <div className="flex items-center justify-between pb-2 border-b border-[#F0E4D7]">
               <h3 className="font-bold text-base text-[#283D38]">Загрузить документ в папку семьи</h3>
@@ -257,7 +257,7 @@ export default function DocumentsPage() {
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-[#34785D] hover:bg-[#245B49] text-white font-bold text-xs shadow-xs transition-colors"
+                className="w-full py-3 rounded-xl bg-[#34785D] hover:bg-[#245B49] text-white font-bold text-xs shadow-sm transition-colors"
               >
                 Сохранить в хранилище
               </button>

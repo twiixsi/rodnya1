@@ -185,7 +185,7 @@ const MEDIATION_EXERCISES: MediationExercise[] = [
 ];
 
 export default function PsychologyPage() {
-  const { user, addDoctorAppointment, setIsDownloadModalOpen } = useApp();
+  const { user, addDoctorAppointment, setIsDownloadModalOpen, unreadMessagesCount } = useApp();
 
   // Активный таб упражнений медиации: 0, 1 или 2
   const [activeExerciseIndex, setActiveExerciseIndex] = useState<number>(0);
@@ -310,10 +310,10 @@ export default function PsychologyPage() {
       <Header mode="mobile" title="Семейный щит" backHref="/services" />
 
       {/* 2. НЕЖНО-ЗЕЛЕНЫЙ ВЕРХНИЙ БАННЕР (по sosTel.jpg) */}
-      <div className="bg-[#D7EFE6]/70 rounded-[28px] p-5 border border-[#C5E5D8] space-y-3.5 relative overflow-hidden shadow-2xs">
+      <div className="bg-[#D7EFE6]/70 rounded-[28px] p-5 border border-[#C5E5D8] space-y-3.5 relative overflow-hidden shadow-sm">
         
         {/* Бейдж: Семейный щит • Психологическая опора */}
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 border border-[#C5DEC8] text-[#208253] text-[11px] font-bold shadow-2xs">
+        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/80 border border-[#C5DEC8] text-[#208253] text-[11px] font-bold shadow-sm">
           <ShieldAlert className="w-3.5 h-3.5 text-[#208253]" />
           <span>Семейный щит • Психологическая опора</span>
         </div>
@@ -374,7 +374,7 @@ export default function PsychologyPage() {
                 onClick={() => setActiveExerciseIndex(idx)}
                 className={`px-4 py-2 rounded-full text-xs font-bold shrink-0 transition-all cursor-pointer ${
                   isActive
-                    ? 'bg-[#208253] text-white shadow-2xs'
+                    ? 'bg-[#208253] text-white shadow-sm'
                     : 'bg-[#EDE2D4]/70 text-[#556862] hover:text-[#1E3029]'
                 }`}
               >
@@ -400,7 +400,7 @@ export default function PsychologyPage() {
             {currentExercise.steps.map((st) => (
               <div 
                 key={st.stepNumber}
-                className="bg-white rounded-2xl p-4 border border-[#EDE0D2] shadow-2xs space-y-2"
+                className="bg-white rounded-2xl p-4 border border-[#EDE0D2] shadow-sm space-y-2"
               >
                 <h5 className="font-extrabold text-xs text-[#1E3029]">
                   {st.stepTitle}
@@ -437,13 +437,13 @@ export default function PsychologyPage() {
           {PSYCHOLOGY_SPECIALISTS.map((spec) => (
             <div 
               key={spec.id}
-              className="bg-white rounded-[24px] p-4.5 shadow-2xs border border-orange-100/50 space-y-3"
+              className="bg-white rounded-[24px] p-4.5 shadow-sm border border-orange-100/50 space-y-3"
             >
               <div className="flex items-start gap-3">
                 <img 
                   src={spec.avatarUrl} 
                   alt={spec.shortName}
-                  className="w-12 h-12 rounded-2xl object-cover shrink-0 border border-orange-100/50 shadow-2xs" 
+                  className="w-12 h-12 rounded-2xl object-cover shrink-0 border border-orange-100/50 shadow-sm" 
                 />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5 flex-wrap">
@@ -495,7 +495,7 @@ export default function PsychologyPage() {
                     setSelectedSpecialist(spec);
                     setSelectedSlot(spec.availableSlots[0]);
                   }}
-                  className="bg-[#208253] hover:bg-[#186641] text-white py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 flex-1 shadow-2xs transition-colors cursor-pointer"
+                  className="bg-[#208253] hover:bg-[#186641] text-white py-2.5 px-4 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 flex-1 shadow-sm transition-colors cursor-pointer"
                 >
                   <Calendar className="w-4 h-4" />
                   <span>Записаться</span>
@@ -532,9 +532,11 @@ export default function PsychologyPage() {
         <Link href="/chats" className="flex flex-col items-center justify-center text-[#208253] font-bold relative transition-colors">
           <div className="relative">
             <MessageSquare className="w-5 h-5 stroke-[2.5]" />
-            <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] bg-[#E58A7D] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
-              1
-            </span>
+            {unreadMessagesCount > 0 && (
+              <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] bg-[#E58A7D] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
+                {unreadMessagesCount}
+              </span>
+            )}
           </div>
           <span className="text-[10px] mt-1">Сообщения</span>
         </Link>
@@ -572,7 +574,7 @@ export default function PsychologyPage() {
               
               {/* Левая часть: заголовок, описание и надпись от руки */}
               <div className="md:col-span-8 space-y-3.5">
-                <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/80 border border-[#C5DEC8] text-[#208253] text-xs font-bold shadow-2xs">
+                <div className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-white/80 border border-[#C5DEC8] text-[#208253] text-xs font-bold shadow-sm">
                   <ShieldAlert className="w-3.5 h-3.5 text-[#208253]" />
                   <span>Семейный щит • Психологическая опора</span>
                 </div>
@@ -638,7 +640,7 @@ export default function PsychologyPage() {
                     onClick={() => setActiveExerciseIndex(idx)}
                     className={`px-6 py-2.5 rounded-full text-xs font-bold transition-all cursor-pointer ${
                       isActive
-                        ? 'bg-[#208253] text-white shadow-xs'
+                        ? 'bg-[#208253] text-white shadow-sm'
                         : 'bg-[#EDE2D4]/70 text-[#556862] hover:text-[#1E3029] hover:bg-[#EDE2D4]'
                     }`}
                   >
@@ -649,7 +651,7 @@ export default function PsychologyPage() {
             </div>
 
             {/* ПОДЛОЖКА КОНТЕНТА: Мягкий пастельный фон с тремя карточками в один ряд */}
-            <div className="bg-[#F4ECE3] rounded-[28px] p-6 lg:p-8 border border-[#E7D9CB] shadow-2xs space-y-5">
+            <div className="bg-[#F4ECE3] rounded-[28px] p-6 lg:p-8 border border-[#E7D9CB] shadow-sm space-y-5">
               <div>
                 <h3 className="text-xl font-extrabold text-[#1E3029]">
                   {currentExercise.headerTitle}
@@ -664,7 +666,7 @@ export default function PsychologyPage() {
                 {currentExercise.steps.map((st) => (
                   <div
                     key={st.stepNumber}
-                    className="bg-white rounded-2xl p-5 border border-[#EDE0D2] shadow-2xs flex flex-col justify-between space-y-3"
+                    className="bg-white rounded-2xl p-5 border border-[#EDE0D2] shadow-sm flex flex-col justify-between space-y-3"
                   >
                     <h4 className="font-extrabold text-sm text-[#1E3029] pb-2.5 border-b border-[#F4EBE2]">
                       {st.stepTitle}
@@ -710,7 +712,7 @@ export default function PsychologyPage() {
                     <img 
                       src={spec.avatarUrl} 
                       alt={spec.fullName}
-                      className="w-16 h-16 rounded-2xl object-cover shrink-0 border border-orange-100/50 shadow-2xs" 
+                      className="w-16 h-16 rounded-2xl object-cover shrink-0 border border-orange-100/50 shadow-sm" 
                     />
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5 text-xs">
@@ -762,7 +764,7 @@ export default function PsychologyPage() {
                         setSelectedSpecialist(spec);
                         setSelectedSlot(spec.availableSlots[0]);
                       }}
-                      className="bg-[#208253] hover:bg-[#186641] text-white py-3 px-6 rounded-2xl font-bold text-xs flex items-center justify-center gap-2 flex-1 shadow-2xs hover:shadow-sm transition-all cursor-pointer"
+                      className="bg-[#208253] hover:bg-[#186641] text-white py-3 px-6 rounded-2xl font-bold text-xs flex items-center justify-center gap-2 flex-1 shadow-sm hover:shadow-sm transition-all cursor-pointer"
                     >
                       <Calendar className="w-4 h-4" />
                       <span>Записаться на консультацию</span>
@@ -809,7 +811,7 @@ export default function PsychologyPage() {
       {/* 4. МОДАЛЬНОЕ ОКНО ЭКСТРЕННОЙ ПОМОЩИ (SOS) И ОНЛАЙН-ЧАТА                    */}
       {/* ========================================================================= */}
       {showSosModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm animate-in fade-in">
           <div className="bg-[#FFFDF9] rounded-[32px] p-6 lg:p-8 max-w-xl w-full shadow-2xl border border-orange-100/50 space-y-5 max-h-[90vh] overflow-y-auto">
             
             <div className="flex items-center justify-between pb-3 border-b border-[#F0E4D7]">
@@ -848,7 +850,7 @@ export default function PsychologyPage() {
                       <div className={`max-w-[85%] rounded-2xl p-3 text-xs leading-relaxed ${
                         msg.sender === 'user'
                           ? 'bg-[#208253] text-white rounded-tr-none'
-                          : 'bg-white text-[#283D38] border border-[#E8DACB] rounded-tl-none shadow-2xs'
+                          : 'bg-white text-[#283D38] border border-[#E8DACB] rounded-tl-none shadow-sm'
                       }`}>
                         <p>{msg.text}</p>
                         <span className={`text-[9px] block text-right mt-1 ${
@@ -945,7 +947,7 @@ export default function PsychologyPage() {
                 <div className="pt-2 flex flex-col sm:flex-row gap-3">
                   <button
                     onClick={() => setIsAnonymousChatActive(true)}
-                    className="flex-1 py-3 px-5 rounded-xl bg-[#208253] hover:bg-[#186641] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-2xs transition-colors cursor-pointer"
+                    className="flex-1 py-3 px-5 rounded-xl bg-[#208253] hover:bg-[#186641] text-white text-xs font-bold flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
                   >
                     <MessageSquare className="w-4 h-4" />
                     <span>Начать анонимный чат с психологом</span>
@@ -969,7 +971,7 @@ export default function PsychologyPage() {
       {/* 5. МОДАЛЬНОЕ ОКНО ЗАПИСИ К СПЕЦИАЛИСТУ                                    */}
       {/* ========================================================================= */}
       {selectedSpecialist && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/45 backdrop-blur-sm animate-in fade-in">
           <div className="bg-white rounded-[32px] p-6 max-w-lg w-full shadow-2xl border border-orange-100/50 space-y-5">
             <div className="flex items-center justify-between pb-3 border-b border-[#F0E4D7]">
               <div>
@@ -1086,7 +1088,7 @@ export default function PsychologyPage() {
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 px-4 rounded-xl bg-[#208253] hover:bg-[#186641] text-white text-xs font-bold shadow-2xs transition-colors cursor-pointer"
+                  className="flex-1 py-2.5 px-4 rounded-xl bg-[#208253] hover:bg-[#186641] text-white text-xs font-bold shadow-sm transition-colors cursor-pointer"
                 >
                   Подтвердить запись
                 </button>

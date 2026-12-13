@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { 
   User, 
@@ -35,8 +35,14 @@ import {
 import { Header, BrandLogo } from '@/components/Header';
 import { Footer } from '@/components/layout/footer';
 import { FamilyTreeGame } from '@/components/games/family-tree-game';
+import { FamilySharingCard } from '@/components/social/family-sharing-card';
+import { HeartsRewardsModal } from '@/components/social/hearts-rewards-modal';
 import { useApp } from '@/lib/context/app-context';
 import { MOCK_ARTICLES } from '@/lib/supabase/mock-data';
+import {
+  getEffectivePregnancyInfo,
+  lmpDateFromWeek,
+} from '@/lib/constants/onboarding';
 
 const BELARUS_REGIONS = [
   'г. Минск',
@@ -65,29 +71,53 @@ export default function DashboardPage() {
     favorites, 
     institutions, 
     setIsDownloadModalOpen,
-    heartsBalance 
+    heartsBalance,
+    onboardingProfile,
+    updatePregnancyLmpDate,
+    resetOnboarding,
+    unreadMessagesCount,
   } = useApp();
 
   const [showEditProfileModal, setShowEditProfileModal] = useState(false);
   const [showAddChildModal, setShowAddChildModal] = useState(false);
-  const [showInviteModal, setShowInviteModal] = useState(false);
   const [showPregnancyModal, setShowPregnancyModal] = useState(false);
   const [showHeartsModal, setShowHeartsModal] = useState(false);
 
   // Profile edit form state
-  const [editName, setEditName] = useState(user?.full_name || 'Анна Ковалёва');
+  const [editName, setEditName] = useState(user?.full_name || '');
   const [editPhone, setEditPhone] = useState(user?.phone || '+375 (29) 678-43-21');
   const [editRegion, setEditRegion] = useState(user?.region || 'Гомель, РБ');
 
-  // Pregnancy / baby state
-  const [pregnancyWeek, setPregnancyWeek] = useState('21');
-  const [pregnancyDueDate, setPregnancyDueDate] = useState('2027-05-28');
+  // Pregnancy / baby state synced with onboarding
+  const effectivePregnancy =
+    onboardingProfile?.stage === 'pregnant'
+      ? getEffectivePregnancyInfo(onboardingProfile)
+      : null;
 
-  // Invite family member form state
-  const [inviteName, setInviteName] = useState('');
-  const [inviteRelation, setInviteRelation] = useState('grandmother');
-  const [invitePhone, setInvitePhone] = useState('');
-  const [inviteSuccess, setInviteSuccess] = useState(false);
+  const stageBadgeLabel =
+    onboardingProfile?.stage === 'pregnant' && effectivePregnancy
+      ? `${effectivePregnancy.currentWeek} неделя беременности`
+      : onboardingProfile?.stage === 'planning'
+      ? 'Планируем пополнение'
+      : onboardingProfile?.stage === 'child_under_3'
+      ? 'Ребёнок до 3 лет'
+      : onboardingProfile?.stage === 'older_children'
+      ? 'Старшие дети'
+      : 'Семейный профиль';
+
+  const [pregnancyWeek, setPregnancyWeek] = useState(
+    String(effectivePregnancy?.currentWeek || 21)
+  );
+  const [pregnancyDueDate, setPregnancyDueDate] = useState(
+    effectivePregnancy?.estimatedDueDate || ''
+  );
+
+  useEffect(() => {
+    if (effectivePregnancy) {
+      setPregnancyWeek(String(effectivePregnancy.currentWeek));
+      setPregnancyDueDate(effectivePregnancy.estimatedDueDate);
+    }
+  }, [effectivePregnancy?.currentWeek, effectivePregnancy?.estimatedDueDate]);
 
   // Quick child form state
   const [newChildName, setNewChildName] = useState('');
@@ -122,17 +152,6 @@ export default function DashboardPage() {
     setNewChildNotes('');
   };
 
-  const handleInviteSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    setInviteSuccess(true);
-    setTimeout(() => {
-      setInviteSuccess(false);
-      setShowInviteModal(false);
-      setInviteName('');
-      setInvitePhone('');
-    }, 1500);
-  };
-
   return (
     <div className="min-h-screen bg-[#FFF9F5] text-[#283D38] selection:bg-[#208253] selection:text-white font-sans relative">
       
@@ -147,8 +166,8 @@ export default function DashboardPage() {
 
           {!user ? (
             /* ЭКРАН ВЫХОДА / ВХОДА (аккуратно растянут по ширине мобильного экрана без огромных пустых полей) */
-            <div className="w-full bg-white rounded-[28px] p-6 border border-[#EFE5DB] shadow-2xs text-center space-y-5 my-auto">
-              <div className="w-16 h-16 rounded-full bg-[#EAF1E8] text-[#208253] flex items-center justify-center mx-auto shadow-2xs">
+            <div className="w-full bg-white rounded-[28px] p-6 border border-[#EFE5DB] shadow-sm text-center space-y-5 my-auto">
+              <div className="w-16 h-16 rounded-full bg-[#EAF1E8] text-[#208253] flex items-center justify-center mx-auto shadow-sm">
                 <User className="w-8 h-8 stroke-[1.8]" />
               </div>
               <div className="space-y-1.5">
@@ -163,7 +182,7 @@ export default function DashboardPage() {
               <div className="space-y-2.5 pt-2">
                 <button
                   onClick={() => switchUserRole('user')}
-                  className="w-full py-3 px-4 rounded-2xl bg-[#208253] hover:bg-[#196b44] active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-xs cursor-pointer"
+                  className="w-full py-3 px-4 rounded-2xl bg-[#208253] hover:bg-[#196b44] active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
                 >
                   <LogIn className="w-4 h-4 stroke-[2.2]" />
                   <span>Войти как Анна (Демо-профиль)</span>
@@ -191,19 +210,25 @@ export default function DashboardPage() {
               {/* ВЕРХНИЙ БЛОК (Карточка пользователя):
                   Круглый аватар Анны, имя, город (Гомель, РБ), статус («21 неделя беременности») 
                   и плашка бонусного баланса: «Ваши сердечки: 120» с кнопкой обмена на скидки */}
-              <div className="bg-white rounded-[28px] p-4 border border-[#EFE5DB] shadow-2xs space-y-3.5">
+              <div className="bg-white rounded-[28px] p-4 border border-[#EFE5DB] shadow-sm space-y-3.5">
                 <div className="flex items-center gap-3.5">
-                  <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-[#208253] shadow-xs shrink-0 bg-[#EAF1E8] flex items-center justify-center">
-                    <img 
-                      src={user.avatar_url || "https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80"}
-                      alt={user.full_name}
-                      className="w-full h-full object-cover"
-                    />
+                  <div className="w-16 h-16 rounded-full overflow-hidden border-2 border-[#208253] shadow-sm shrink-0 bg-[#EAF1E8] flex items-center justify-center">
+                    {user.avatar_url ? (
+                      <img
+                        src={user.avatar_url}
+                        alt={user.full_name || 'Пользователь'}
+                        className="w-full h-full object-cover"
+                      />
+                    ) : (
+                      <span className="text-xl font-extrabold text-[#208253]">
+                        {(user.full_name || 'П').trim().charAt(0).toUpperCase()}
+                      </span>
+                    )}
                   </div>
 
                   <div className="min-w-0 flex-1">
                     <h2 className="font-bold text-base text-[#1E3029] truncate leading-tight">
-                      {user.full_name || 'Анна Ковалёва'}
+                      {user.full_name || 'Пользователь'}
                     </h2>
 
                     <div className="flex items-center gap-1 text-[11px] text-[#556862] mt-0.5">
@@ -212,9 +237,9 @@ export default function DashboardPage() {
                     </div>
 
                     <div className="mt-1.5">
-                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EAF1E8] text-[#208253] text-[10.5px] font-bold shadow-2xs">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#EAF1E8] text-[#208253] text-[10.5px] font-bold shadow-sm">
                         <Baby className="w-3 h-3 text-[#208253]" />
-                        <span>{pregnancyWeek} неделя беременности</span>
+                        <span>{stageBadgeLabel}</span>
                       </span>
                     </div>
                   </div>
@@ -223,7 +248,7 @@ export default function DashboardPage() {
                 {/* Плашка бонусного баланса: «Ваши сердечки: 120» (векторный Heart из Lucide, никаких эмодзи!) */}
                 <div className="bg-[#FAF5EF] rounded-2xl p-3 border border-[#F0E4D7] flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-[#E58A7D] shadow-2xs shrink-0">
+                    <div className="w-8 h-8 rounded-xl bg-white flex items-center justify-center text-[#E58A7D] shadow-sm shrink-0">
                       <Heart className="w-4 h-4 fill-[#E58A7D] text-[#E58A7D]" />
                     </div>
                     <div className="min-w-0">
@@ -240,7 +265,7 @@ export default function DashboardPage() {
 
                   <button
                     onClick={() => setShowHeartsModal(true)}
-                    className="px-3 py-1.5 rounded-xl bg-[#208253] hover:bg-[#196b44] text-white text-[10.5px] font-bold shrink-0 transition-colors cursor-pointer shadow-2xs active:scale-95"
+                    className="px-3 py-1.5 rounded-xl bg-[#208253] hover:bg-[#196b44] text-white text-[10.5px] font-bold shrink-0 transition-colors cursor-pointer shadow-sm active:scale-95"
                   >
                     Обменять на скидки
                   </button>
@@ -250,59 +275,8 @@ export default function DashboardPage() {
               {/* МИНИ-ИГРА: Вырасти семейное дерево */}
               <FamilyTreeGame />
 
-
-              {/* БЛОК «МОЯ СЕМЬЯ»: Карточка семейного доступа,
-                  где показан подключенный профиль супруга (Папа — подключен) 
-                  и кнопка «+ Пригласить близкого» (для бабушки или папы) */}
-              <div className="bg-white rounded-[28px] p-4 border border-[#EFE5DB] shadow-2xs space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Users className="w-4 h-4 text-[#208253]" />
-                    <h3 className="font-bold text-xs sm:text-sm text-[#1E3029]">
-                      Моя семья и доступ
-                    </h3>
-                  </div>
-                  <span className="text-[10.5px] text-[#208253] font-semibold bg-[#EAF1E8] px-2 py-0.5 rounded-full">
-                    Общий профиль
-                  </span>
-                </div>
-
-                {/* Подключенный профиль супруга */}
-                <div className="p-2.5 rounded-2xl bg-[#FAF5EF] border border-[#F0E4D7] flex items-center justify-between">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="relative w-10 h-10 rounded-full overflow-hidden bg-[#E5EFE3] border border-[#D5E8D8] shrink-0 flex items-center justify-center">
-                      <img
-                        src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80"
-                        alt="Дмитрий Ковалёв"
-                        className="w-full h-full object-cover"
-                      />
-                      <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-[#208253] ring-2 ring-white" />
-                    </div>
-                    <div className="min-w-0">
-                      <h4 className="font-bold text-xs text-[#1E3029] truncate">
-                        Дмитрий Ковалёв
-                      </h4>
-                      <span className="text-[10.5px] text-[#208253] font-semibold flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-[#208253]" />
-                        <span>Папа • подключен</span>
-                      </span>
-                    </div>
-                  </div>
-
-                  <span className="text-[10px] text-[#556862] bg-white px-2 py-1 rounded-xl border border-[#E8DDD1] font-medium shrink-0">
-                    Полный доступ
-                  </span>
-                </div>
-
-                {/* Кнопка «+ Пригласить близкого» */}
-                <button
-                  onClick={() => setShowInviteModal(true)}
-                  className="w-full py-2.5 px-3 rounded-2xl border border-dashed border-[#208253]/40 bg-[#EAF1E8]/40 hover:bg-[#EAF1E8] text-[#208253] font-bold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer active:scale-98"
-                >
-                  <Plus className="w-4 h-4 stroke-[2.2]" />
-                  <span>+ Пригласить близкого (бабушка, папа)</span>
-                </button>
-              </div>
+              {/* Семейный профиль для двоих и общие задачи */}
+              <FamilySharingCard />
 
 
               {/* СПИСОК НАСТРОЕК И ДОКУМЕНТОВ (вертикальные белые плашки с иконками и стрелкой ChevronRight) */}
@@ -311,7 +285,7 @@ export default function DashboardPage() {
                 {/* 1. Мои документы и справки */}
                 <Link
                   href="/documents"
-                  className="bg-white rounded-2xl p-3.5 border border-[#EFE5DB] shadow-2xs hover:shadow-xs active:scale-[0.99] transition-all flex items-center justify-between group"
+                  className="bg-white rounded-2xl p-3.5 border border-[#EFE5DB] shadow-sm hover:shadow-sm active:scale-[0.99] transition-all flex items-center justify-between group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-[#EBF3F9] text-[#2F6D9E] flex items-center justify-center shrink-0">
@@ -329,11 +303,17 @@ export default function DashboardPage() {
                   <ChevronRight className="w-4 h-4 text-[#A2B1AA] group-hover:text-[#208253] group-hover:translate-x-0.5 transition-all shrink-0" />
                 </Link>
 
-                {/* 2. Данные малыша и дата родов */}
+                {/* 2. Данные малыша, этап семьи и дата родов */}
                 <button
                   type="button"
-                  onClick={() => setShowPregnancyModal(true)}
-                  className="w-full bg-white rounded-2xl p-3.5 border border-[#EFE5DB] shadow-2xs hover:shadow-xs active:scale-[0.99] transition-all flex items-center justify-between group cursor-pointer text-left"
+                  onClick={() => {
+                    if (onboardingProfile?.stage === 'pregnant') {
+                      setShowPregnancyModal(true);
+                    } else {
+                      resetOnboarding();
+                    }
+                  }}
+                  className="w-full bg-white rounded-2xl p-3.5 border border-[#EFE5DB] shadow-sm hover:shadow-md active:scale-[0.99] transition-all flex items-center justify-between group cursor-pointer text-left"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-[#FCEAE6] text-[#E26D5C] flex items-center justify-center shrink-0">
@@ -341,10 +321,14 @@ export default function DashboardPage() {
                     </div>
                     <div className="min-w-0">
                       <h4 className="font-bold text-xs sm:text-[13px] text-[#1E3029] group-hover:text-[#E26D5C] transition-colors truncate">
-                        Данные малыша и дата родов
+                        {onboardingProfile?.stage === 'pregnant'
+                          ? 'Срок беременности и дата родов'
+                          : 'Этап семьи и данные малыша'}
                       </h4>
                       <p className="text-[10.5px] text-[#556862] truncate mt-0.5">
-                        {pregnancyWeek} неделя • ПДР: {pregnancyDueDate} • Редактировать
+                        {onboardingProfile?.stage === 'pregnant' && effectivePregnancy
+                          ? `${effectivePregnancy.currentWeek} неделя • ПДР: ${effectivePregnancy.estimatedDueDate} • Изменить`
+                          : `${stageBadgeLabel} • Настроить в «Умном старте»`}
                       </p>
                     </div>
                   </div>
@@ -354,7 +338,7 @@ export default function DashboardPage() {
                 {/* 3. Уведомления и напоминания */}
                 <Link
                   href="/notifications"
-                  className="bg-white rounded-2xl p-3.5 border border-[#EFE5DB] shadow-2xs hover:shadow-xs active:scale-[0.99] transition-all flex items-center justify-between group"
+                  className="bg-white rounded-2xl p-3.5 border border-[#EFE5DB] shadow-sm hover:shadow-sm active:scale-[0.99] transition-all flex items-center justify-between group"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-[#FEF3C7] text-[#D97706] flex items-center justify-center shrink-0">
@@ -381,7 +365,7 @@ export default function DashboardPage() {
                     setEditRegion(user.region);
                     setShowEditProfileModal(true);
                   }}
-                  className="w-full bg-white rounded-2xl p-3.5 border border-[#EFE5DB] shadow-2xs hover:shadow-xs active:scale-[0.99] transition-all flex items-center justify-between group cursor-pointer text-left"
+                  className="w-full bg-white rounded-2xl p-3.5 border border-[#EFE5DB] shadow-sm hover:shadow-sm active:scale-[0.99] transition-all flex items-center justify-between group cursor-pointer text-left"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="w-10 h-10 rounded-xl bg-[#EAF1E8] text-[#208253] flex items-center justify-center shrink-0">
@@ -405,7 +389,7 @@ export default function DashboardPage() {
               <div className="pt-2">
                 <button
                   onClick={logout}
-                  className="w-full py-3 px-4 rounded-2xl bg-white border border-[#F5D5D5] hover:bg-red-50 text-[#C8232A] font-bold text-xs flex items-center justify-center gap-2 transition-colors shadow-2xs cursor-pointer active:scale-98"
+                  className="w-full py-3 px-4 rounded-2xl bg-white border border-[#F5D5D5] hover:bg-red-50 text-[#C8232A] font-bold text-xs flex items-center justify-center gap-2 transition-colors shadow-sm cursor-pointer active:scale-98"
                 >
                   <LogOut className="w-4 h-4 stroke-[2.2]" />
                   <span>Выйти из аккаунта</span>
@@ -437,9 +421,11 @@ export default function DashboardPage() {
             >
               <div className="relative">
                 <MessageSquare className="w-5 h-5 stroke-[1.8]" />
-                <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] bg-[#E54B4B] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
-                  1
-                </span>
+                {unreadMessagesCount > 0 && (
+                  <span className="absolute -top-1 -right-2 min-w-[15px] h-[15px] bg-[#E54B4B] text-white text-[9px] font-bold rounded-full flex items-center justify-center px-0.5">
+                    {unreadMessagesCount}
+                  </span>
+                )}
               </div>
               <span className="text-[10px] mt-1 font-medium">Сообщения</span>
             </Link>
@@ -490,7 +476,11 @@ export default function DashboardPage() {
                     </span>
                   </div>
                   <p className="text-xs text-[#6B7C77]">
-                    {user?.email || 'anna.kovaleva@rodnya.by'} • {user?.region || 'Гомель, РБ'} {user?.phone ? `• ${user.phone}` : ''}
+                    {user
+                      ? `${user.email} • ${user.region || 'Гомель, РБ'}${
+                          user.phone ? ` • ${user.phone}` : ''
+                        }`
+                      : 'Войдите в аккаунт или выберите демо-профиль для синхронизации данных семьи'}
                   </p>
                   <div className="pt-1 flex items-center gap-3 text-xs text-[#556862]">
                     <span>Детей: <b>{childrenList.length}</b></span>
@@ -610,10 +600,38 @@ export default function DashboardPage() {
                   </div>
                 </div>
 
+                {/* Семейный профиль для двоих */}
+                <FamilySharingCard />
+
               </div>
 
               {/* Правая колонка (5 из 12) */}
               <div className="lg:col-span-5 space-y-6">
+
+                {/* Бонусные «Сердечки» */}
+                <div className="bg-[#FFFDF9] rounded-3xl p-5 border border-[#F3DDD5] shadow-soft flex items-center justify-between gap-3">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-2xl bg-[#FEECEB] flex items-center justify-center text-[#E58A7D] shrink-0">
+                      <Heart className="w-5 h-5 fill-[#E58A7D] text-[#E58A7D]" />
+                    </div>
+                    <div className="min-w-0">
+                      <span className="text-[11px] text-[#7A6B5D] font-medium block">
+                        Бонусные сердечки
+                      </span>
+                      <span className="text-base font-black text-[#1E3029]">
+                        {heartsBalance} ❤️
+                      </span>
+                    </div>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => setShowHeartsModal(true)}
+                    className="px-3.5 py-2 rounded-xl bg-[#208253] hover:bg-[#196b44] text-white text-xs font-bold shrink-0 transition-colors cursor-pointer"
+                  >
+                    Обменять на скидки
+                  </button>
+                </div>
                 
                 {/* Документы */}
                 <div className="bg-[#FFFDF9] rounded-3xl p-6 border border-[#F0E4D7] shadow-soft space-y-4">
@@ -683,85 +701,10 @@ export default function DashboardPage() {
       {/* =========================================================================
           МОДАЛЬНЫЕ ОКНА (ОБЩИЕ ДЛЯ ВСЕХ ЭКРАНОВ)
           ========================================================================= */}
-      
-      {/* 1. Модальное окно приглашения близкого (Моя семья) */}
-      {showInviteModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-white rounded-3xl max-w-sm w-full p-6 border border-[#F0E4D7] shadow-2xl space-y-4 animate-in fade-in">
-            <div className="flex items-center justify-between border-b border-[#F0E4D7] pb-3">
-              <div className="flex items-center gap-2 text-sm font-bold text-[#1E3029]">
-                <Users className="w-4 h-4 text-[#208253]" />
-                <span>Пригласить близкого</span>
-              </div>
-              <button
-                onClick={() => setShowInviteModal(false)}
-                className="p-1 rounded-full text-[#6B7C77] hover:bg-[#F8F1E8]"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
 
-            {inviteSuccess ? (
-              <div className="p-4 rounded-2xl bg-[#EAF1E8] text-[#208253] text-center space-y-1 text-xs font-bold">
-                <CheckCircle2 className="w-8 h-8 mx-auto" />
-                <p>Приглашение успешно отправлено!</p>
-              </div>
-            ) : (
-              <form onSubmit={handleInviteSubmit} className="space-y-3 text-xs">
-                <div>
-                  <label className="font-bold text-[#283D38] block mb-1">Кого пригласить?</label>
-                  <select
-                    value={inviteRelation}
-                    onChange={(e) => setInviteRelation(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#283D38] focus:outline-hidden"
-                  >
-                    <option value="father">Папа (супруг)</option>
-                    <option value="grandmother">Бабушка</option>
-                    <option value="grandfather">Дедушка</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="font-bold text-[#283D38] block mb-1">Имя</label>
-                  <input
-                    type="text"
-                    required
-                    placeholder="Например, Ольга Сергеевна"
-                    value={inviteName}
-                    onChange={(e) => setInviteName(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#283D38] focus:outline-hidden"
-                  />
-                </div>
-
-                <div>
-                  <label className="font-bold text-[#283D38] block mb-1">Номер телефона</label>
-                  <input
-                    type="tel"
-                    required
-                    placeholder="+375 (29) 000-00-00"
-                    value={invitePhone}
-                    onChange={(e) => setInvitePhone(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#283D38] focus:outline-hidden"
-                  />
-                </div>
-
-                <div className="pt-2">
-                  <button
-                    type="submit"
-                    className="w-full py-2.5 rounded-xl bg-[#208253] hover:bg-[#196b44] text-white font-bold transition-colors cursor-pointer"
-                  >
-                    Отправить доступ по SMS
-                  </button>
-                </div>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
-
-      {/* 2. Модальное окно редактирования срока беременности / родов */}
+      {/* 1. Модальное окно редактирования срока беременности / родов */}
       {showPregnancyModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
           <div className="bg-white rounded-3xl max-w-sm w-full p-6 border border-[#F0E4D7] shadow-2xl space-y-4 animate-in fade-in">
             <div className="flex items-center justify-between border-b border-[#F0E4D7] pb-3">
               <div className="flex items-center gap-2 text-sm font-bold text-[#1E3029]">
@@ -785,7 +728,7 @@ export default function DashboardPage() {
                   max="42"
                   value={pregnancyWeek}
                   onChange={(e) => setPregnancyWeek(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#283D38] focus:outline-hidden font-bold"
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#283D38] focus:outline-none font-bold"
                 />
               </div>
 
@@ -795,14 +738,18 @@ export default function DashboardPage() {
                   type="date"
                   value={pregnancyDueDate}
                   onChange={(e) => setPregnancyDueDate(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#283D38] focus:outline-hidden font-medium"
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#283D38] focus:outline-none font-medium"
                 />
               </div>
 
               <div className="pt-2">
                 <button
                   type="button"
-                  onClick={() => setShowPregnancyModal(false)}
+                  onClick={() => {
+                    const weekNum = Math.min(40, Math.max(1, Number(pregnancyWeek) || 21));
+                    updatePregnancyLmpDate(lmpDateFromWeek(weekNum));
+                    setShowPregnancyModal(false);
+                  }}
                   className="w-full py-2.5 rounded-xl bg-[#208253] hover:bg-[#196b44] text-white font-bold transition-colors cursor-pointer"
                 >
                   Сохранить изменения
@@ -815,7 +762,7 @@ export default function DashboardPage() {
 
       {/* 3. Модальное окно редактирования профиля */}
       {showEditProfileModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-[#F0E4D7] shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-[#F0E4D7] pb-3">
               <h3 className="font-extrabold text-base text-[#283D38] flex items-center gap-2">
@@ -838,7 +785,7 @@ export default function DashboardPage() {
                   required
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#283D38] focus:outline-hidden"
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#283D38] focus:outline-none"
                 />
               </div>
 
@@ -848,7 +795,7 @@ export default function DashboardPage() {
                   type="text"
                   value={editPhone}
                   onChange={(e) => setEditPhone(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#283D38] focus:outline-hidden"
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#283D38] focus:outline-none"
                 />
               </div>
 
@@ -857,7 +804,7 @@ export default function DashboardPage() {
                 <select
                   value={editRegion}
                   onChange={(e) => setEditRegion(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#283D38] focus:outline-hidden"
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#283D38] focus:outline-none"
                 >
                   {BELARUS_REGIONS.map((r) => (
                     <option key={r} value={r}>{r}</option>
@@ -887,7 +834,7 @@ export default function DashboardPage() {
 
       {/* 4. Модальное окно добавления ребенка */}
       {showAddChildModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
           <div className="bg-white rounded-3xl max-w-md w-full p-6 border border-[#F0E4D7] shadow-xl space-y-4">
             <div className="flex items-center justify-between border-b border-[#F0E4D7] pb-3">
               <h3 className="font-extrabold text-base text-[#283D38] flex items-center gap-2">
@@ -911,7 +858,7 @@ export default function DashboardPage() {
                   placeholder="Михаил"
                   value={newChildName}
                   onChange={(e) => setNewChildName(e.target.value)}
-                  className="w-full px-3 py-2.5 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#283D38] focus:outline-hidden"
+                  className="w-full px-3 py-2.5 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#283D38] focus:outline-none"
                 />
               </div>
 
@@ -923,7 +870,7 @@ export default function DashboardPage() {
                     required
                     value={newChildBirthDate}
                     onChange={(e) => setNewChildBirthDate(e.target.value)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#283D38] focus:outline-hidden"
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#283D38] focus:outline-none"
                   />
                 </div>
 
@@ -932,7 +879,7 @@ export default function DashboardPage() {
                   <select
                     value={newChildGender}
                     onChange={(e) => setNewChildGender(e.target.value as any)}
-                    className="w-full px-3 py-2.5 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#283D38] focus:outline-hidden"
+                    className="w-full px-3 py-2.5 rounded-xl bg-[#FAF5EF] border border-[#E9DACB] text-[#283D38] focus:outline-none"
                   >
                     <option value="female">Девочка</option>
                     <option value="male">Мальчик</option>
@@ -960,46 +907,11 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Модальное окно программы «Сердечки» */}
-      {showHeartsModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-xs">
-          <div className="bg-[#FFFDF9] rounded-3xl max-w-sm w-full p-6 border border-[#F0E4D7] shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-[#F0E4D7] pb-3">
-              <div className="flex items-center gap-2 text-sm font-bold text-[#1E3029]">
-                <Heart className="w-5 h-5 fill-[#E58A7D] text-[#E58A7D]" />
-                <span>Бонусные сердечки</span>
-              </div>
-              <button
-                onClick={() => setShowHeartsModal(false)}
-                className="p-1.5 rounded-full hover:bg-[#F5ECE1] text-[#6B7C77] cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="space-y-3 text-xs text-[#283D38] leading-relaxed">
-              <div className="bg-[#FEECEB] border border-[#F8DDD4] rounded-2xl p-3.5 flex items-center justify-between">
-                <span className="font-semibold text-[#556862]">Ваш текущий баланс:</span>
-                <span className="text-base font-black text-[#C56557]">{heartsBalance} ❤️</span>
-              </div>
-              <p>
-                Сердечки начисляются за ежедневную заботу о семейном дереве (+10 ❤️) и сбор сумки в роддом (+20 ❤️).
-              </p>
-              <p className="text-[#6B7C77]">
-                На этапе масштабирования платформы сердечки можно будет обменивать на скидки у партнёров (детские магазины, аптеки, развивающие центры).
-              </p>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => setShowHeartsModal(false)}
-              className="w-full py-2.5 rounded-xl bg-[#208253] hover:bg-[#196b44] text-white font-bold text-xs cursor-pointer"
-            >
-              Понятно
-            </button>
-          </div>
-        </div>
-      )}
+      {/* Модальное окно программы «Сердечки» и скидок партнёров */}
+      <HeartsRewardsModal
+        isOpen={showHeartsModal}
+        onClose={() => setShowHeartsModal(false)}
+      />
 
     </div>
   );

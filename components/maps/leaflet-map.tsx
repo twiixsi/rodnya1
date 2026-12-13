@@ -198,7 +198,7 @@ export default function LeafletMap({
   const currentLng = selectedInstitution ? selectedInstitution.coordinates[1] : center[1];
 
   return (
-    <div className="relative w-full h-full min-h-[480px] lg:min-h-[580px] rounded-3xl overflow-hidden border border-[#EDE2D5] shadow-xs">
+    <div className="relative w-full h-full min-h-[480px] lg:min-h-[580px] rounded-3xl overflow-hidden border border-[#EDE2D5] shadow-sm">
       {/* Real Map Canvas */}
       <div 
         ref={mapContainerRef} 
@@ -230,7 +230,7 @@ export default function LeafletMap({
             href={`https://yandex.by/maps/?pt=${currentLng},${currentLat}&z=16&l=map`}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white text-[#283D38] text-[11px] font-bold shadow-md border border-[#E8DDD1] flex items-center gap-1.5 backdrop-blur-xs transition-all hover:scale-[1.02]"
+            className="px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white text-[#283D38] text-[11px] font-bold shadow-md border border-[#E8DDD1] flex items-center gap-1.5 backdrop-blur-sm transition-all hover:scale-[1.02]"
             title="Открыть этот район в реальных Яндекс Картах"
           >
             <span className="w-2 h-2 rounded-full bg-red-600 inline-block" />
@@ -242,7 +242,7 @@ export default function LeafletMap({
             href={`https://www.google.com/maps?q=${currentLat},${currentLng}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white text-[#283D38] text-[11px] font-bold shadow-md border border-[#E8DDD1] flex items-center gap-1.5 backdrop-blur-xs transition-all hover:scale-[1.02]"
+            className="px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white text-[#283D38] text-[11px] font-bold shadow-md border border-[#E8DDD1] flex items-center gap-1.5 backdrop-blur-sm transition-all hover:scale-[1.02]"
             title="Открыть этот район в реальных Google Maps"
           >
             <span className="w-2 h-2 rounded-full bg-blue-600 inline-block" />
@@ -253,7 +253,7 @@ export default function LeafletMap({
 
         <button
           onClick={handleResetCenter}
-          className="pointer-events-auto px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white text-[#283D38] text-[11px] font-semibold shadow-md border border-[#E8DDD1] flex items-center gap-1 backdrop-blur-xs transition-all"
+          className="pointer-events-auto px-3 py-1.5 rounded-xl bg-white/95 hover:bg-white text-[#283D38] text-[11px] font-semibold shadow-md border border-[#E8DDD1] flex items-center gap-1 backdrop-blur-sm transition-all"
           title="Сфокусировать на выбранном объекте"
         >
           <Navigation className="w-3 h-3 text-[#34785D]" />

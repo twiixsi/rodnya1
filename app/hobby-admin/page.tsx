@@ -95,9 +95,9 @@ export default function HobbyAdminPage() {
 
         <main className="max-w-7xl mx-auto px-4 sm:px-6 pt-4 pb-16 space-y-6">
           {/* Top Banner */}
-          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EDE2D5] shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="bg-white rounded-3xl p-6 sm:p-8 border border-[#EDE2D5] shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="flex items-center gap-4">
-              <div className="w-14 h-14 rounded-2xl bg-[#2A67B1] text-white flex items-center justify-center shadow-xs shrink-0">
+              <div className="w-14 h-14 rounded-2xl bg-[#2A67B1] text-white flex items-center justify-center shadow-sm shrink-0">
                 <Palette className="w-7 h-7" />
               </div>
               <div>
@@ -120,7 +120,7 @@ export default function HobbyAdminPage() {
             <div className="flex items-center gap-3">
               <Link
                 href="/chats"
-                className="px-4 py-2.5 rounded-2xl bg-[#2A67B1] hover:bg-[#1E5291] text-white text-xs font-bold transition-all shadow-xs flex items-center gap-2"
+                className="px-4 py-2.5 rounded-2xl bg-[#2A67B1] hover:bg-[#1E5291] text-white text-xs font-bold transition-all shadow-sm flex items-center gap-2"
               >
                 <MessageSquare className="w-4 h-4" />
                 <span>Открыть сообщения с родителями</span>
@@ -131,7 +131,7 @@ export default function HobbyAdminPage() {
           {/* Sections Overview Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {sections.map(sec => (
-              <div key={sec.id} className="bg-white p-5 rounded-3xl border border-[#EDE2D5] shadow-xs space-y-2">
+              <div key={sec.id} className="bg-white p-5 rounded-3xl border border-[#EDE2D5] shadow-sm space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-[10px] font-bold text-[#6B7C77] bg-[#FAF4EC] px-2.5 py-0.5 rounded-full">
                     {sec.ageRange}
@@ -166,7 +166,7 @@ export default function HobbyAdminPage() {
           </div>
 
           {/* Enrolled Students Table */}
-          <div className="bg-white rounded-3xl p-6 border border-[#EDE2D5] shadow-xs space-y-4">
+          <div className="bg-white rounded-3xl p-6 border border-[#EDE2D5] shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#EDE2D5]">
               <div>
                 <h3 className="font-bold text-base text-[#1E3029]">
@@ -213,7 +213,7 @@ export default function HobbyAdminPage() {
                   <div className="flex items-center gap-2">
                     <Link
                       href={`/chats?parentPhone=${encodeURIComponent(student.parentPhone)}&parentName=${encodeURIComponent(student.parentName)}`}
-                      className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#FAF4EC] border border-[#EDE2D5] text-xs font-bold text-[#1E3029] flex items-center gap-1.5 transition-colors shadow-2xs"
+                      className="px-3.5 py-2 rounded-xl bg-white hover:bg-[#FAF4EC] border border-[#EDE2D5] text-xs font-bold text-[#1E3029] flex items-center gap-1.5 transition-colors shadow-sm"
                     >
                       <MessageSquare className="w-3.5 h-3.5 text-[#2A67B1]" />
                       <span>Написать родителю</span>
